@@ -18,7 +18,7 @@
     :root { --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f; --rosa: #f8135b; --creme: #fff6e6; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-    body { font: 600 14px/1.5 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--creme) radial-gradient(#e9dcc4 2px, transparent 2.4px) 0 0 / 14px 14px; overflow-x: hidden; }
+    body { font: 600 14px/1.5 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--creme); overflow-x: hidden; }
     img, svg { display: block; max-width: 100%; }
     a { color: inherit; text-decoration: none; }
     a:focus-visible { outline: 4px solid var(--azul); outline-offset: 4px; }
@@ -39,13 +39,21 @@
     .topo .pular { position: absolute; left: 60%; top: 1%; width: 40%; height: 98%; }
 
     /* UM JOGO SÓ SEU */
-    .venda { position: relative; display: flex; align-items: center; gap: 32px; margin-top: 22px; min-height: 206px; padding: 26px 260px 26px 40px; background: var(--amarelo); border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; overflow: hidden; }
-    .venda::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 5deg at 88% 70%, rgba(255, 246, 230, .32) 0 11deg, transparent 11deg 22deg); }
+    .venda { position: relative; display: flex; align-items: center; gap: 32px; margin-top: 22px; min-height: 206px; padding: 26px 260px 26px 40px; background: var(--preto); color: var(--creme); border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; overflow: hidden; }
+    .venda::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 5deg at 88% 70%, rgba(255, 246, 230, .06) 0 11deg, transparent 11deg 22deg); }
     .venda > div, .venda .btn { position: relative; }
     .venda > div { flex: 1; }
     .venda p { margin-top: 8px; font-size: 15px; }
-    .venda > img { position: absolute; right: 34px; top: 8px; height: 330px; width: auto; transform-origin: 50% 70%; animation: danca 2.6s ease-in-out infinite; }
-    @keyframes danca { 50% { transform: rotate(4deg) translateY(-4px); } }
+    .venda > img { position: absolute; right: 34px; top: 8px; height: 330px; width: auto; transform-origin: 50% 85%; animation: chama 1.6s ease-in-out infinite;
+      filter: drop-shadow(2.5px 0 0 var(--creme)) drop-shadow(-2.5px 0 0 var(--creme)) drop-shadow(0 2.5px 0 var(--creme)) drop-shadow(0 -2.5px 0 var(--creme)); }
+    /* personagem chamando pro botão: inclina pro lado dele e dá pulinhos */
+    @keyframes chama { 0%, 100% { transform: rotate(0) translateY(0); } 15% { transform: rotate(-7deg) translateY(-12px); } 30% { transform: rotate(-3deg) translateY(0); } 45% { transform: rotate(-8deg) translateY(-10px); } 60% { transform: rotate(0) translateY(0); } }
+    .venda .balao { position: absolute; right: 250px; top: 22px; z-index: 1; padding: 6px 14px; font-weight: 800; font-size: 14px; color: var(--preto); background: var(--creme); border: 4px solid var(--preto); border-radius: 14px 16px 13px 17px; box-shadow: 0 0 0 3px var(--creme); rotate: -6deg; animation: balao 1.6s ease-in-out infinite; }
+    .venda .balao::after { content: ""; position: absolute; right: -14px; bottom: 6px; border: 8px solid transparent; border-left: 12px solid var(--creme); }
+    @keyframes balao { 0%, 60%, 100% { scale: 1; } 15%, 45% { scale: 1.12; } }
+    .venda .btn { color: var(--preto); box-shadow: 0 6px 0 #2a8a4c; animation: cutuca 1.6s ease-in-out infinite; }
+    .venda .btn:hover { box-shadow: 0 8px 0 #2a8a4c; }
+    @keyframes cutuca { 0%, 60%, 100% { translate: 0 0; } 20% { translate: -5px 0; } 40% { translate: 3px 0; } }
     .btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; padding: 0 26px; font-weight: 800; font-size: 15px; text-align: center; line-height: 1.2; background: var(--verde); border: 4px solid var(--preto); border-radius: 14px 17px 13px 18px; box-shadow: 0 6px 0 var(--preto); transition: transform .12s, box-shadow .12s; }
     .btn svg { width: 24px; height: 24px; flex: none; }
     .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--preto); }
@@ -96,6 +104,8 @@
       .venda > div { max-width: 62%; }
       .venda p { font-size: 13.5px; }
       .venda > img { right: -6px; top: 12px; height: 240px; }
+      .venda .balao { right: 22px; top: auto; bottom: 92px; font-size: 11px; padding: 4px 10px; border-width: 3px; rotate: 4deg; }
+      .venda .balao::after { right: auto; left: 50%; bottom: -16px; margin-left: -8px; border: 8px solid transparent; border-top: 10px solid var(--creme); }
       .venda .btn { width: 100%; padding: 0 12px; }
       #jogos { padding: 34px 0 40px; }
       .grade { gap: 16px; }
@@ -112,7 +122,7 @@
 
   <nav class="miolo" aria-label="Principal">
     <a href="/" aria-label="PRISMO"><img src="prismo-logo.svg" alt="PRISMO" width="148" height="34"></a>
-    <div><a href="#jogos">Jogos</a><a href="#um-jogo-so-seu">Um jogo só seu</a><a href="https://www.instagram.com/prismo.br/" target="_blank" rel="noopener">@prismo.br</a></div>
+    <div><a href="#jogos">Jogos</a><a href="#um-jogo-so-seu">Um jogo só seu</a><a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a></div>
   </nav>
 
   <!-- TOPO -->
@@ -126,14 +136,15 @@
     <!-- VENDA: o número do WhatsApp fica no link do botão -->
     <section id="um-jogo-so-seu" class="venda">
       <img src="img/personagem.webp" width="600" height="880" alt="">
+      <span class="balao" aria-hidden="true">clica aqui!</span>
       <div><h2>Quer um jogo só seu?</h2><p>Pra dar de presente ou pra animar o teu negócio.</p></div>
-      <a class="btn" href="https://wa.me/5548988715330?text=Oi%21%20Vim%20pelo%20site%20da%20PRISMO%20e%20quero%20um%20jogo%20s%C3%B3%20meu%20%3A%29" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20.8l1.4-4.6A8.8 8.8 0 1 1 8 19.5z"/><path d="M9 8.2c-.6 2.6 3 6.7 6 6.6l1-1.6-2.1-1.2-1 .9c-.9-.4-1.600-1.100-2-2l.9-1-1-2.100z" fill="currentColor" stroke-width="1"/></svg>Chamar no WhatsApp</a>
+      <a class="btn" href="https://wa.me/5548988715330?text=Oi%21%20Vim%20pelo%20site%20da%20PRISMO%20e%20quero%20um%20jogo%20s%C3%B3%20meu%20%3A%29" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20.8l1.4-4.6A8.8 8.8 0 1 1 8 19.5z"/><path d="M9 8.2c-.6 2.6 3 6.7 6 6.6l1-1.6-2.1-1.2-1 .9c-.9-.4-1.600-1.100-2-2l.9-1-1-2.100z" fill="currentColor" stroke-width="1"/></svg>Quero!</a>
     </section>
   </header>
 
   <!-- JOGOS: os quatro primeiros aparecem maiores -->
   <main id="jogos" class="miolo">
-    <h2>Projetinhos</h2>
+    <h2>Todos os jogos</h2>
     <div class="grade">
 
       <!-- Torre de Lanche -->
@@ -1082,7 +1093,7 @@
   </main>
 
   <footer id="contato">
-    <div class="miolo"><span>Feito com muito café e carinho ❤️ PRISMO 2026 &copy; Todos os direitos reservados.</span><span><a href="https://www.linkedin.com/in/karlavizone/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.instagram.com/prismo.br/" target="_blank" rel="noopener noreferrer">Instagram</a></span></div>
+    <div class="miolo"><span>Feito com muito café e carinho ❤️ PRISMO 2026 &copy; Todos os direitos reservados.</span><span><a href="https://www.linkedin.com/in/karlavizone/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener noreferrer">Instagram</a></span></div>
   </footer>
 
 </body>
