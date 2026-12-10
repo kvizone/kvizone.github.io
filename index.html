@@ -67,15 +67,15 @@
     .jogo:hover, .jogo:focus-visible { transform: translate(-3px, -5px) rotate(-.5deg); box-shadow: 7px 9px 0 var(--preto); z-index: 1; }
     .jogo:nth-child(even):hover { transform: translate(-3px, -5px) rotate(.5deg); }
     .jogo:active { transform: none; box-shadow: none; }
-    .jogo:nth-child(1), .jogo:nth-child(4) { grid-column: span 7; }
-    .jogo:nth-child(2), .jogo:nth-child(3) { grid-column: span 5; }
+    .jogo:nth-child(1) { grid-column: span 7; }
+    .jogo:nth-child(2) { grid-column: span 5; }
     .capa { aspect-ratio: 2 / 1; overflow: hidden; border-bottom: 5px solid var(--preto); }
-    .jogo:nth-child(-n + 4) .capa { aspect-ratio: auto; height: 340px; }
+    .jogo:nth-child(-n + 2) .capa { aspect-ratio: auto; height: 340px; }
     .capa img, .capa svg { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; transition: scale .35s; }
     .jogo:hover .capa > * { scale: 1.04; }
     .legenda { flex: 1; padding: 13px 18px 17px; }
     .legenda h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px; margin-bottom: 4px; }
-    .jogo:nth-child(-n + 4) h3 { font-size: 22px; }
+    .jogo:nth-child(-n + 2) h3 { font-size: 22px; }
     .legenda p { font-size: 13px; line-height: 1.45; }
     .tag { font-size: 11px; line-height: 1.5; padding: 2px 10px; border: 2.5px solid var(--preto); border-radius: 99px; background: var(--verde); white-space: nowrap; }
     .tag.grupo { background: var(--amarelo); }
@@ -91,7 +91,9 @@
       .venda { padding-right: 210px; flex-direction: column; align-items: flex-start; gap: 18px; }
       .venda > img { right: 10px; }
       .jogo, .jogo:nth-child(n) { grid-column: span 6; }
+      .jogo:nth-child(1) { grid-column: span 12; }
       .jogo:nth-child(n) .capa { aspect-ratio: 2 / 1; height: auto; }
+      .jogo:nth-child(1) .capa { aspect-ratio: 2.4 / 1; }
     }
     @media (max-width: 760px) {
       .miolo { width: calc(100% - 28px); }
@@ -111,7 +113,7 @@
       .grade { gap: 16px; }
       .jogo:nth-child(n) { grid-column: 1 / -1; }
       .jogo:nth-child(n) .capa { aspect-ratio: 2 / 1; height: auto; }
-      .jogo:nth-child(-n + 4) h3 { font-size: 18px; }
+      .jogo:nth-child(-n + 2) h3 { font-size: 18px; }
       .novo { left: 9px; top: 9px; padding: 1px 9px; font-size: 11px; border-width: 3px; }
       footer a { padding: 10px 18px 10px 0; }
     }
@@ -142,7 +144,7 @@
     </section>
   </header>
 
-  <!-- JOGOS: os quatro primeiros aparecem maiores -->
+  <!-- JOGOS: os dois primeiros aparecem maiores -->
   <main id="jogos" class="miolo">
     <h2>Todos os jogos</h2>
     <div class="grade">
@@ -163,6 +165,15 @@
         </div>
         <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Se Vira! <span class="tag grupo">em grupo</span></h3><p>Jogo de situações hipotéticas (ou não).</p></div>
+      </a>
+
+      <!-- Paciência -->
+      <a class="jogo" href="https://www.prismo.space/jogos/paciencia/" target="_blank" rel="noopener">
+        <div class="capa" style="background: #ffb11f">
+          <img src="card-paciencia.webp" alt="" loading="lazy" style="image-rendering: auto;">
+        </div>
+        <span class="novo">NOVO!</span>
+        <div class="legenda"><h3>Paciência <span class="tag ">1 player</span></h3><p>Feche o baralho antes do gato derrubar tudo.</p></div>
       </a>
 
       <!-- Tacada -->
