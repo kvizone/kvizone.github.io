@@ -6,19 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;800&display=swap" rel="stylesheet">
 
   <style>
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Press Start 2P', cursive;
+      font-family: 'Unbounded', system-ui, sans-serif;
     }
 
     body {
       background: #f4f4f4;
       color: #111;
+      font-weight: 300;
       line-height: 1.8;
     }
 
@@ -64,13 +65,13 @@
     }
 
     .hero-left h1 {
-      font-size: 28px;
+      font-size: 44px;
       margin-bottom: 20px;
       line-height: 1.3;
     }
 
     .hero-left p {
-      font-size: 12px;
+      font-size: 16px;
       margin-bottom: 30px;
       max-width: 450px;
     }
@@ -82,7 +83,7 @@
       background: transparent;
       text-decoration: none;
       color: #000;
-      font-size: 10px;
+      font-size: 12px;
       font-weight: bold;
       transition: all 0.2s ease;
       cursor: pointer;
@@ -131,7 +132,7 @@
     }
 
     .projects h2 {
-      font-size: 20px;
+      font-size: 28px;
       margin-bottom: 40px;
     }
 
@@ -186,18 +187,19 @@
     }
 
     .card-body h3 {
-      font-size: 16px;
+      font-size: 20px;
       margin-bottom: 15px;
     }
 
     .card-body p {
-      font-size: 10px;
+      font-size: 14px;
+      line-height: 1.5;
       margin-bottom: 20px;
       flex-grow: 1;
     }
 
     .card-body .btn {
-      font-size: 10px;
+      font-size: 12px;
       padding: 8px 16px;
       align-self: flex-start;
     }
@@ -229,8 +231,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10px;
-      font-weight: bold;
+      font-size: 12px;
     }
 
     /* RESPONSIVIDADE */
@@ -274,6 +275,26 @@
         text-align: center;
       }
     }
+
+    /* TIPOGRAFIA: títulos Unbounded ExtraBold, textos Unbounded Light */
+    h1, h2, h3 { font-weight: 800; letter-spacing: -0.01em; }
+    p, .btn, .card-header, .footer, .tag { font-weight: 300; }
+    .btn { font-weight: 800; }
+
+    /* TAGS DOS CARDS */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      border: 2px solid #000;
+      border-radius: 999px;
+      background: #fff;
+    }
+    .tag.grupo { background: #ffe3ec; }
+    .tag.dois { background: #e3ecff; }
+    .tag.um { background: #e6f8ec; }
   </style>
 </head>
 <body>
@@ -383,6 +404,7 @@
           </svg>
         </div>
         <div class="card-body">
+          <div class="tags"><span class="tag grupo">em grupo</span></div>
           <h3>Perdidos no Espaço</h3>
           <!-- Texto com exatamente 63 caracteres -->
           <p>Jogo colaborativo em grupo com desafios em mímica.</p>
@@ -400,6 +422,7 @@
           <img src="https://i.postimg.cc/pV91vN6G/card-robot-runner.png" alt="Robot Runner">
         </div>
         <div class="card-body">
+          <div class="tags"><span class="tag um">1 player</span></div>
           <h3>Robot Runner</h3>
           <p>Capture as pombas e desvie das IAs.</p>
           <a href="https://www.prismo.space/cat.robot/" target="_blank" class="btn">Jogar</a>
@@ -416,6 +439,7 @@
           <img src="https://i.postimg.cc/c1K5Wqb5/card-sevira.png" alt="Sevira!">
         </div>
         <div class="card-body">
+          <div class="tags"><span class="tag grupo">em grupo</span></div>
           <h3>Se Vira!</h3>
           <p>Jogo de situações hipotéticas (ou não).</p>
           <a href="https://www.prismo.space/se_vira/" target="_blank" class="btn">Jogar</a>
@@ -515,6 +539,7 @@
           </svg>
         </div>
         <div class="card-body">
+          <div class="tags"><span class="tag dois">1-2 players</span></div>
           <h3>Tacada</h3>
           <p>Sinuca de bolso com ranking do mês.</p>
           <a href="https://www.prismo.space/jogos/sinuca/" target="_blank" class="btn">Jogar</a>
@@ -588,6 +613,7 @@
           </svg>
         </div>
         <div class="card-body">
+          <div class="tags"><span class="tag um">1 player</span></div>
           <h3>Life Snake</h3>
           <p>A cobrinha clássica com placar de recordes.</p>
           <a href="https://www.prismo.space/life-snake/" target="_blank" class="btn">Jogar</a>
@@ -682,6 +708,7 @@
           </svg>
         </div>
         <div class="card-body">
+          <div class="tags"><span class="tag um">1 player</span></div>
           <h3>Picking Panic</h3>
           <p>Separe, embale e despache antes do turno acabar.</p>
           <a href="https://www.prismo.space/picking-panic/" target="_blank" class="btn">Jogar</a>
