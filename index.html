@@ -48,7 +48,7 @@
       filter: drop-shadow(2.5px 0 0 var(--creme)) drop-shadow(-2.5px 0 0 var(--creme)) drop-shadow(0 2.5px 0 var(--creme)) drop-shadow(0 -2.5px 0 var(--creme)); }
     /* personagem chamando pro botão: inclina pro lado dele e dá pulinhos */
     @keyframes chama { 0%, 100% { transform: rotate(0) translateY(0); } 15% { transform: rotate(-7deg) translateY(-12px); } 30% { transform: rotate(-3deg) translateY(0); } 45% { transform: rotate(-8deg) translateY(-10px); } 60% { transform: rotate(0) translateY(0); } }
-    .venda .balao { position: absolute; right: 250px; top: 22px; z-index: 1; padding: 6px 14px; font-weight: 800; font-size: 14px; color: var(--preto); background: var(--creme); border: 4px solid var(--preto); border-radius: 14px 16px 13px 17px; box-shadow: 0 0 0 3px var(--creme); rotate: -6deg; animation: balao 1.6s ease-in-out infinite; }
+    .venda .balao { position: absolute; right: 250px; top: 10px; z-index: 1; padding: 6px 14px; font-weight: 800; font-size: 14px; color: var(--preto); background: var(--creme); border: 4px solid var(--preto); border-radius: 14px 16px 13px 17px; box-shadow: 0 0 0 3px var(--creme); rotate: -6deg; animation: balao 1.6s ease-in-out infinite; }
     .venda .balao::after { content: ""; position: absolute; right: -14px; bottom: 6px; border: 8px solid transparent; border-left: 12px solid var(--creme); }
     @keyframes balao { 0%, 60%, 100% { scale: 1; } 15%, 45% { scale: 1.12; } }
     .venda .btn { color: var(--preto); box-shadow: 0 6px 0 #2a8a4c; animation: cutuca 1.6s ease-in-out infinite; }
@@ -90,6 +90,8 @@
     @media (max-width: 1000px) {
       .venda { padding-right: 210px; flex-direction: column; align-items: flex-start; gap: 18px; }
       .venda > img { right: 10px; }
+      .venda .balao { right: auto; left: 340px; top: auto; bottom: 34px; rotate: -4deg; }
+      .venda .balao::after { right: auto; left: -14px; bottom: 8px; border: 8px solid transparent; border-right: 12px solid var(--creme); }
       .jogo, .jogo:nth-child(n) { grid-column: span 6; }
       .jogo:nth-child(1) { grid-column: span 12; }
       .jogo:nth-child(n) .capa { aspect-ratio: 2 / 1; height: auto; }
@@ -106,7 +108,7 @@
       .venda > div { max-width: 62%; }
       .venda p { font-size: 13.5px; }
       .venda > img { right: -6px; top: 12px; height: 240px; }
-      .venda .balao { right: 22px; top: auto; bottom: 92px; font-size: 11px; padding: 4px 10px; border-width: 3px; rotate: 4deg; }
+      .venda .balao { left: auto; right: 22px; top: auto; bottom: 92px; font-size: 11px; padding: 4px 10px; border-width: 3px; rotate: 4deg; }
       .venda .balao::after { right: auto; left: 50%; bottom: -16px; margin-left: -8px; border: 8px solid transparent; border-top: 10px solid var(--creme); }
       .venda .btn { width: 100%; padding: 0 12px; }
       #jogos { padding: 34px 0 40px; }
@@ -140,7 +142,7 @@
       <img src="img/personagem.webp" width="600" height="880" alt="">
       <span class="balao" aria-hidden="true">clica aqui!</span>
       <div><h2>Quer um jogo só seu?</h2><p>Pra dar de presente ou pra animar o teu negócio.</p></div>
-      <a class="btn" href="https://wa.me/5548988715330?text=Oi%21%20Vim%20pelo%20site%20da%20PRISMO%20e%20quero%20um%20jogo%20s%C3%B3%20meu%20%3A%29" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20.8l1.4-4.6A8.8 8.8 0 1 1 8 19.5z"/><path d="M9 8.2c-.6 2.6 3 6.7 6 6.6l1-1.6-2.1-1.2-1 .9c-.9-.4-1.600-1.100-2-2l.9-1-1-2.100z" fill="currentColor" stroke-width="1"/></svg>Quero!</a>
+      <a class="btn" href="https://wa.me/5548988715330?text=Oi%21%20Vim%20pelo%20site%20da%20PRISMO%20e%20quero%20um%20jogo%20s%C3%B3%20meu%20%3A%29" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20.8l1.4-4.6A8.8 8.8 0 1 1 8 19.5z"/><path d="M9 8.2c-.6 2.6 3 6.7 6 6.6l1-1.6-2.1-1.2-1 .9c-.9-.4-1.600-1.100-2-2l.9-1-1-2.100z" fill="currentColor" stroke-width="1"/></svg>Falar no WhatsApp</a>
     </section>
   </header>
 
