@@ -132,13 +132,17 @@
 
     /* BANNERS: jogo personalizado + horóscopo */
     .banners { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
-    .banners .venda { margin-top: 0; }
-    @media (min-width: 1001px) {
-      .banners .venda { padding: 26px 200px 26px 32px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px; }
-      .banners .venda h2 { font-size: 30px; }
-      .banners .venda > img { right: 6px; top: 18px; height: 300px; }
-      .banners .venda .balao { right: 160px; top: auto; bottom: 74px; rotate: -4deg; }
-    }
+    .cafe-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 250px; padding: 24px 220px 24px 30px; color: var(--creme); background: var(--rosa) repeating-conic-gradient(from 3deg at 80% 70%, #dd0c4e 0 10deg, transparent 10deg 20deg); border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; cursor: pointer; }
+    .cafe-card > * { position: relative; }
+    .cafe-card .chip { font-weight: 800; font-size: 11px; letter-spacing: .04em; padding: 5px 11px; color: var(--preto); background: var(--amarelo); border: 3px solid var(--preto); border-radius: 99px; box-shadow: 0 3px 0 var(--preto); rotate: -2deg; }
+    .cafe-card h2 { font-size: 29px; line-height: 1.05; }
+    .cafe-card p { font-size: 13.5px; line-height: 1.5; max-width: 36ch; }
+    .cafe-card .doar { margin-top: 4px; min-height: 46px; padding: 0 20px; font: 800 14px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--amarelo); border: 4px solid var(--preto); border-radius: 12px; box-shadow: 0 5px 0 var(--preto); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+    .cafe-card:hover .doar { transform: translateY(-2px); box-shadow: 0 7px 0 var(--preto); }
+    .cafe-card .xicara { position: absolute; right: 22px; bottom: 14px; width: 190px; }
+    .cafe-card .xicara svg { display: block; width: 100%; height: auto; animation: vapor 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+    .fim-venda { padding-bottom: 48px; }
+    .fim-venda .venda { margin-top: 0; }
     .horo { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 250px; padding: 22px 190px 24px 30px; color: var(--creme); background: #2a1c6e; border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; cursor: pointer; }
     .horo::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 84% 60%, rgba(185, 163, 255, .1) 0 10deg, transparent 10deg 20deg); }
     .horo > * { position: relative; }
@@ -183,6 +187,12 @@
     @media (max-width: 760px) {
       .banners { gap: 16px; margin-top: 18px; }
       .horo { min-height: 0; padding: 20px 20px 22px; }
+      .cafe-card { min-height: 0; padding: 20px 20px 22px; }
+      .cafe-card h2 { font-size: 24px; max-width: 62%; }
+      .cafe-card p { max-width: 62%; font-size: 13px; }
+      .cafe-card .xicara { width: 118px; right: 10px; top: 52px; bottom: auto; }
+      .cafe-card .doar { align-self: stretch; }
+      .fim-venda { padding-bottom: 34px; }
       .horo .rata { width: 132px; right: -4px; bottom: auto; top: 44px; }
       .horo h2 { font-size: 26px; max-width: 60%; white-space: normal; }
       .horo .assina, .horo .signo { max-width: 62%; }
@@ -264,13 +274,15 @@
     </div>
 
     <div class="banners">
-    <!-- VENDA: o número do WhatsApp fica no link do botão -->
-    <section id="um-jogo-so-seu" class="venda">
-      <img src="img/personagem.webp" width="600" height="880" alt="">
-      <span class="balao" aria-hidden="true">clica aqui!</span>
-      <div><h2>Quer um jogo só seu?</h2><p>Pra dar de presente ou pra animar o teu negócio.</p></div>
-      <a class="btn" href="https://wa.me/5548988715330?text=Oi%21%20Vim%20pelo%20site%20da%20PRISMO%20e%20quero%20um%20jogo%20s%C3%B3%20meu%20%3A%29" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20.8l1.4-4.6A8.8 8.8 0 1 1 8 19.5z"/><path d="M9 8.2c-.6 2.6 3 6.7 6 6.6l1-1.6-2.1-1.2-1 .9c-.9-.4-1.600-1.100-2-2l.9-1-1-2.100z" fill="currentColor" stroke-width="1"/></svg>Falar no WhatsApp</a>
+    <!-- CAFÉ: abre o mesmo popup do botão "Doar um café" do menu -->
+    <section class="cafe-card" id="card-cafe" aria-labelledby="cafe-card-titulo">
+      <span class="chip">APOIE A PRISMO</span>
+      <h2 id="cafe-card-titulo">Me paga um cafezinho?</h2>
+      <p>Os jogos são grátis e feitos à base de café. Qualquer valor ajuda a nascer o próximo.</p>
+      <button type="button" class="doar">Doar um café ☕</button>
+      <div class="xicara" aria-hidden="true"><svg viewBox="0 0 160 150" aria-hidden="true"><g stroke="#171614" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M58 30q-10-12 0-22M80 26q-10-12 0-22M102 30q-10-12 0-22" fill="none" stroke="#fff6e6" stroke-width="6"/><ellipse cx="80" cy="132" rx="62" ry="12" fill="#dfd5cd"/><path d="M118 66q30-4 28 24t-34 26" fill="none" stroke-width="16"/><path d="M118 66q30-4 28 24t-34 26" fill="none" stroke="#ffb11f" stroke-width="7"/><path d="M30 48h100l-8 66q-2 16-18 16H56q-16 0-18-16z" fill="#ffb11f"/><ellipse cx="80" cy="48" rx="50" ry="10" fill="#7b3a22"/><ellipse cx="62" cy="84" rx="5" ry="7" fill="#171614" stroke="none"/><ellipse cx="96" cy="84" rx="5" ry="7" fill="#171614" stroke="none"/><path d="M70 98q9 10 18 0z" fill="#f8135b"/><ellipse cx="50" cy="96" rx="7" ry="4" fill="#f8135b" stroke="none" opacity=".5"/><ellipse cx="110" cy="96" rx="7" ry="4" fill="#f8135b" stroke="none" opacity=".5"/></g></svg></div>
     </section>
+
 
     <!-- HORÓSCOPO: os textos da semana ficam no HOROSCOPO, lá no script do fim da página -->
     <section class="horo" id="banner-horo" aria-labelledby="horo-titulo">
@@ -1208,6 +1220,16 @@
     </div>
   </main>
 
+  <div class="miolo fim-venda">
+  <!-- VENDA: o número do WhatsApp fica no link do botão -->
+    <section id="um-jogo-so-seu" class="venda">
+      <img src="img/personagem.webp" width="600" height="880" alt="">
+      <span class="balao" aria-hidden="true">clica aqui!</span>
+      <div><h2>Quer um jogo só seu?</h2><p>Pra dar de presente ou pra animar o teu negócio.</p></div>
+      <a class="btn" href="https://wa.me/5548988715330?text=Oi%21%20Vim%20pelo%20site%20da%20PRISMO%20e%20quero%20um%20jogo%20s%C3%B3%20meu%20%3A%29" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20.8l1.4-4.6A8.8 8.8 0 1 1 8 19.5z"/><path d="M9 8.2c-.6 2.6 3 6.7 6 6.6l1-1.6-2.1-1.2-1 .9c-.9-.4-1.600-1.100-2-2l.9-1-1-2.100z" fill="currentColor" stroke-width="1"/></svg>Falar no WhatsApp</a>
+    </section>
+  </div>
+
   <footer id="contato">
     <div class="miolo"><span>Feito com muito café e carinho ❤️ PRISMO 2026 &copy; Todos os direitos reservados.</span><span><a href="https://www.linkedin.com/in/karlavizone/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener noreferrer">Instagram</a></span></div>
   </footer>
@@ -1332,6 +1354,7 @@
       }
       mostrar(escolhido, false);
       $("banner-horo").addEventListener("click", () => d.showModal());
+      $("card-cafe").addEventListener("click", () => $("cafe").showModal());
       d.querySelector(".fechar").addEventListener("click", () => d.close());
       d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
     })();
