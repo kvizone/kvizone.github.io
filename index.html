@@ -132,15 +132,49 @@
 
     /* BANNERS: jogo personalizado + horóscopo */
     .banners { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
-    .cafe-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-height: 250px; padding: 24px 220px 24px 30px; color: var(--creme); background: var(--rosa) repeating-conic-gradient(from 3deg at 80% 70%, #dd0c4e 0 10deg, transparent 10deg 20deg); border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; cursor: pointer; }
+    .cafe-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 300px; padding: 22px 250px 22px 28px; color: var(--preto); background: #dfd5cd repeating-conic-gradient(from 3deg at 80% 70%, rgba(255, 246, 230, .45) 0 10deg, transparent 10deg 20deg); border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; }
     .cafe-card > * { position: relative; }
     .cafe-card .chip { font-weight: 800; font-size: 11px; letter-spacing: .04em; padding: 5px 11px; color: var(--preto); background: var(--amarelo); border: 3px solid var(--preto); border-radius: 99px; box-shadow: 0 3px 0 var(--preto); rotate: -2deg; }
-    .cafe-card h2 { font-size: 29px; line-height: 1.05; }
-    .cafe-card p { font-size: 13.5px; line-height: 1.5; max-width: 36ch; }
-    .cafe-card .doar { margin-top: 4px; min-height: 46px; padding: 0 20px; font: 800 14px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--amarelo); border: 4px solid var(--preto); border-radius: 12px; box-shadow: 0 5px 0 var(--preto); cursor: pointer; transition: transform .12s, box-shadow .12s; }
-    .cafe-card:hover .doar { transform: translateY(-2px); box-shadow: 0 7px 0 var(--preto); }
-    .cafe-card .xicara { position: absolute; right: 22px; bottom: 14px; width: 190px; }
-    .cafe-card .xicara svg { display: block; width: 100%; height: auto; animation: vapor 2.4s ease-in-out infinite; transform-origin: 50% 100%; }
+    .cafe-card h2 { font-size: 26px; line-height: 1.08; }
+    .cafe-card .montar, .cafe-card .prep, .cafe-card .servido { display: none; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .cafe-card[data-etapa="montar"] .montar, .cafe-card[data-etapa="prep"] .prep, .cafe-card[data-etapa="servido"] .servido { display: flex; }
+    .cafe-card .ops { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cafe-card .ops button { padding: 6px 10px; font: 800 11px/1.1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--creme); border: 3px solid var(--preto); border-radius: 10px; cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; }
+    .cafe-card .ops button:hover { transform: translateY(-1px); }
+    .cafe-card .ops button[aria-pressed="true"] { background: var(--verde); transform: translateY(-2px); box-shadow: 0 3px 0 var(--preto); }
+    .cafe-card .acao { margin-top: 6px; min-height: 46px; padding: 0 18px; font: 800 14px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--amarelo); border: 4px solid var(--preto); border-radius: 12px; box-shadow: 0 5px 0 var(--preto); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+    .cafe-card .acao:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--preto); }
+    .cafe-card .acao:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--preto); }
+    .cafe-card .outro { padding: 6px 0; font: 600 11px "Unbounded", system-ui, sans-serif; color: var(--preto); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+    .cafe-card .barra { width: min(300px, 100%); height: 22px; margin-top: 4px; overflow: hidden; background: var(--creme); border: 4px solid var(--preto); border-radius: 99px; }
+    .cafe-card .barra i { display: block; height: 100%; width: 0; background: #7a4a2a repeating-linear-gradient(45deg, #9a6438 0 10px, #7a4a2a 10px 20px); background-size: 28px 28px; animation: listra .6s linear infinite; }
+    @keyframes listra { to { background-position: 28px 0; } }
+    .cafe-card .prep p, .cafe-card .servido p { max-width: 34ch; font-size: 13px; line-height: 1.45; }
+    .cafe-card .xic, .cafe-card .maq { position: absolute; right: 22px; bottom: 16px; width: 210px; transition: opacity .3s, transform .4s cubic-bezier(.2, 1.5, .4, 1); }
+    .cafe-card .maq { right: 14px; bottom: 0; width: 230px; opacity: 0; transform: translateY(30px); pointer-events: none; }
+    .cafe-card[data-etapa="prep"] .maq { opacity: 1; transform: none; }
+    .cafe-card[data-etapa="prep"] .xic { opacity: 0; transform: scale(.6); }
+    .cafe-card .cara, .cafe-card .coracao, .cafe-card .vapor { display: none; }
+    .cafe-card[data-etapa="servido"] .cara, .cafe-card[data-etapa="servido"] .coracao, .cafe-card[data-etapa="servido"] .vapor { display: block; }
+    .cafe-card[data-etapa="servido"] .interroga { display: none; }
+    .cafe-card[data-etapa="servido"] .corpo, .cafe-card[data-etapa="servido"] .asa { fill: var(--amarelo); stroke: var(--amarelo); }
+    .cafe-card[data-etapa="servido"] .corpo { stroke: var(--preto); }
+    .cafe-card[data-etapa="servido"] .topo-x { fill: #c98f5a; }
+    .cafe-card[data-etapa="servido"] .xic { animation: serve .7s cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes serve { from { transform: translateY(40px) scale(.7) rotate(-8deg); opacity: 0; } }
+    .cafe-card .vapor { animation: vapor 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .cafe-card .jato { stroke-dasharray: 80; stroke-dashoffset: 80; }
+    .cafe-card .liquido { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+    .cafe-card[data-etapa="prep"] .jato { animation: jato 3.6s linear forwards; }
+    .cafe-card[data-etapa="prep"] .liquido { animation: enche 3.6s ease-in forwards; }
+    .cafe-card[data-etapa="prep"] .luz { animation: pisca .5s steps(2) infinite; }
+    .cafe-card[data-etapa="prep"] .maq svg, .cafe-card[data-etapa="prep"] .maq { animation: treme .12s linear infinite; }
+    @keyframes jato { 8% { stroke-dashoffset: 0; } 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -80; } }
+    @keyframes enche { 0%, 10% { transform: scaleY(0); } 90%, 100% { transform: scaleY(1); } }
+    @keyframes treme { 50% { translate: 1px 0; } }
+    .cafe-card .confete { position: absolute; inset: 0; pointer-events: none; }
+    .cafe-card .confete i { position: absolute; top: -20px; width: 10px; height: 14px; border: 2px solid var(--preto); border-radius: 2px; animation: cai 1.6s ease-in forwards; }
+    @keyframes cai { to { transform: translateY(360px) rotate(540deg); opacity: .2; } }
     .fim-venda { padding-bottom: 48px; }
     .fim-venda .venda { margin-top: 0; }
     .horo { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 250px; padding: 22px 190px 24px 30px; color: var(--creme); background: #2a1c6e; border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; cursor: pointer; }
@@ -187,11 +221,13 @@
     @media (max-width: 760px) {
       .banners { gap: 16px; margin-top: 18px; }
       .horo { min-height: 0; padding: 20px 20px 22px; }
-      .cafe-card { min-height: 0; padding: 20px 20px 22px; }
-      .cafe-card h2 { font-size: 24px; max-width: 62%; }
-      .cafe-card p { max-width: 62%; font-size: 13px; }
-      .cafe-card .xicara { width: 118px; right: 10px; top: 52px; bottom: auto; }
-      .cafe-card .doar { align-self: stretch; }
+      .cafe-card { min-height: 0; padding: 20px 18px 22px; }
+      .cafe-card h2 { font-size: 22px; max-width: 64%; }
+      .cafe-card .xic { width: 112px; right: 10px; top: 14px; bottom: auto; }
+      .cafe-card .maq { width: 120px; right: 6px; top: 6px; bottom: auto; }
+      .cafe-card .prep p, .cafe-card .servido p { max-width: 64%; }
+      .cafe-card .barra { width: 60%; }
+      .cafe-card .acao { align-self: stretch; }
       .fim-venda { padding-bottom: 34px; }
       .horo .rata { width: 132px; right: -4px; bottom: auto; top: 44px; }
       .horo h2 { font-size: 26px; max-width: 60%; white-space: normal; }
@@ -274,13 +310,21 @@
     </div>
 
     <div class="banners">
-    <!-- CAFÉ: abre o mesmo popup do botão "Doar um café" do menu -->
-    <section class="cafe-card" id="card-cafe" aria-labelledby="cafe-card-titulo">
-      <span class="chip">APOIE A PRISMO</span>
-      <h2 id="cafe-card-titulo">Me paga um cafezinho?</h2>
-      <p>Os jogos são grátis e feitos à base de café. Qualquer valor ajuda a nascer o próximo.</p>
-      <button type="button" class="doar">Doar um café ☕</button>
-      <div class="xicara" aria-hidden="true"><svg viewBox="0 0 160 150" aria-hidden="true"><g stroke="#171614" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M58 30q-10-12 0-22M80 26q-10-12 0-22M102 30q-10-12 0-22" fill="none" stroke="#fff6e6" stroke-width="6"/><ellipse cx="80" cy="132" rx="62" ry="12" fill="#dfd5cd"/><path d="M118 66q30-4 28 24t-34 26" fill="none" stroke-width="16"/><path d="M118 66q30-4 28 24t-34 26" fill="none" stroke="#ffb11f" stroke-width="7"/><path d="M30 48h100l-8 66q-2 16-18 16H56q-16 0-18-16z" fill="#ffb11f"/><ellipse cx="80" cy="48" rx="50" ry="10" fill="#7b3a22"/><ellipse cx="62" cy="84" rx="5" ry="7" fill="#171614" stroke="none"/><ellipse cx="96" cy="84" rx="5" ry="7" fill="#171614" stroke="none"/><path d="M70 98q9 10 18 0z" fill="#f8135b"/><ellipse cx="50" cy="96" rx="7" ry="4" fill="#f8135b" stroke="none" opacity=".5"/><ellipse cx="110" cy="96" rx="7" ry="4" fill="#f8135b" stroke="none" opacity=".5"/></g></svg></div>
+    <!-- MONTE SEU CAFÉ: a pessoa escolhe, a máquina prepara e o botão final abre o popup do Pix -->
+    <section class="cafe-card" id="card-cafe" data-etapa="montar" aria-labelledby="cafe-card-titulo" aria-live="polite">
+      <span class="chip" id="cafe-chip">MONTE SEU CAFÉ</span>
+      <h2 id="cafe-card-titulo">Qual vai ser hoje?</h2>
+      <div class="montar">
+        <div class="ops" data-grupo="base" role="radiogroup" aria-label="Café"><button type="button" data-v="Expresso">Expresso</button><button type="button" data-v="Coado" aria-pressed="true">Coado</button><button type="button" data-v="Cappuccino">Cappuccino</button></div>
+        <div class="ops" data-grupo="leite" role="radiogroup" aria-label="Leite"><button type="button" data-v="Sem">Sem leite</button><button type="button" data-v="Vaca" aria-pressed="true">Leite</button><button type="button" data-v="Aveia">Aveia</button></div>
+        <div class="ops" data-grupo="extra" role="group" aria-label="Extras"><button type="button" data-v="Canela" aria-pressed="true">Canela</button><button type="button" data-v="Chantilly">Chantilly</button><button type="button" data-v="Açúcar">Açúcar</button></div>
+        <button type="button" class="acao" id="cafe-preparar">Preparar ☕</button>
+      </div>
+      <div class="prep"><div class="barra"><i id="cafe-barra"></i></div><p id="cafe-frase"></p></div>
+      <div class="servido"><p>Esse foi por minha conta. O próximo, de verdade, pode ser por sua? Qualquer valor ajuda a nascer outro jogo.</p><button type="button" class="acao" id="cafe-pagar">Pagar um café pra PRISMO ☕</button><button type="button" class="outro" id="cafe-outro">Fazer outro</button></div>
+      <svg class="xic" viewBox="0 0 200 190" aria-hidden="true"><g stroke="#171614" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g class="vapor"><path d="M70 40q-10-12 0-22M100 34q-10-12 0-22M130 40q-10-12 0-22" fill="none" stroke="#fff6e6" stroke-width="6"/></g><ellipse cx="100" cy="170" rx="80" ry="14" fill="#fff6e6"/><path d="M150 80q36-4 34 28t-40 30" fill="none" stroke-width="16"/><path class="asa" d="M150 80q36-4 34 28t-40 30" fill="none" stroke="#fff6e6" stroke-width="6"/><path class="corpo" d="M36 64h128l-12 96q-2 10-12 10h-80q-10 0-12-10z" fill="#fff6e6"/><ellipse class="topo-x" cx="100" cy="64" rx="64" ry="12" fill="#fff6e6"/><path class="coracao" d="M88 60q-6-10 4-12q8 0 8 8q0-8 8-8q10 2 4 12l-12 8z" fill="#fff6e6" stroke-width="3"/></g><text class="interroga" x="100" y="128" font-family="Unbounded, sans-serif" font-weight="800" font-size="34" text-anchor="middle" fill="#dfd5cd">?</text><g class="cara"><path d="M68 110q8-8 16 0M116 110q8-8 16 0" fill="none" stroke="#171614" stroke-width="4" stroke-linecap="round"/><path d="M86 124q14 16 28 0z" fill="#f8135b" stroke="#171614" stroke-width="3" stroke-linejoin="round"/><ellipse cx="62" cy="126" rx="8" ry="5" fill="#f8135b" opacity=".55"/><ellipse cx="138" cy="126" rx="8" ry="5" fill="#f8135b" opacity=".55"/></g></svg>
+      <svg class="maq" viewBox="0 0 240 280" aria-hidden="true"><g stroke="#171614" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><rect x="30" y="20" width="180" height="70" rx="14" fill="#a8a4b3"/><circle class="luz" cx="70" cy="55" r="14" fill="#53d37e"/><circle cx="110" cy="55" r="10" fill="#ffb11f"/><rect x="140" y="44" width="50" height="22" rx="6" fill="#171614"/><rect x="44" y="90" width="152" height="24" fill="#5a5560"/><path d="M106 114h28v14h-28z" fill="#5a5560"/><rect x="30" y="240" width="180" height="26" rx="6" fill="#5a5560"/></g><text id="cafe-pct" x="165" y="61" font-family="Unbounded, sans-serif" font-size="13" font-weight="800" fill="#53d37e" text-anchor="middle">0%</text><path class="jato" d="M120 130v80" stroke="#7a4a2a" stroke-width="9" stroke-linecap="round"/><g stroke="#171614" stroke-width="5" stroke-linejoin="round"><path d="M72 170h96l-8 66q-2 6 -8 6h-64q-6 0 -8 -6z" fill="#fff6e6"/><path d="M168 186q24-2 22 20t-26 20" fill="none" stroke-width="12"/><path d="M168 186q24-2 22 20t-26 20" fill="none" stroke="#fff6e6" stroke-width="4"/></g><path class="liquido" d="M78 176h84l-7 60q-1 4 -6 4h-58q-5 0 -6 -4z" fill="#7a4a2a"/><path d="M72 170h96l-8 66q-2 6 -8 6h-64q-6 0 -8 -6z" fill="none" stroke="#171614" stroke-width="5" stroke-linejoin="round"/></svg>
+      <div class="confete" aria-hidden="true"></div>
     </section>
 
 
@@ -1354,9 +1398,57 @@
       }
       mostrar(escolhido, false);
       $("banner-horo").addEventListener("click", () => d.showModal());
-      $("card-cafe").addEventListener("click", () => $("cafe").showModal());
       d.querySelector(".fechar").addEventListener("click", () => d.close());
       d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+    })();
+
+    /* ============================================================
+       MONTE SEU CAFÉ
+       ============================================================ */
+    (() => {
+      const card = document.getElementById("card-cafe"); if (!card) return;
+      const $ = (id) => document.getElementById(id);
+      const FRASES = {
+        base: { Expresso: "Pressão máxima. Igual segunda-feira.", Coado: "Passando no coador de pano da vó.", Cappuccino: "Batendo a espuma com vontade." },
+        leite: { Sem: "Sem leite. Raiz.", Vaca: "Esquentando o leite.", Aveia: "Esquentando o leite de aveia. A Madame Ratô aprova." },
+        extra: { Canela: "Jogando a canela com fé.", Chantilly: "Chantilly até a borda.", "Açúcar": "Duas colheres. Ninguém tá olhando." },
+      };
+      const grupo = (g) => [...card.querySelectorAll(`[data-grupo="${g}"] button`)];
+      card.querySelectorAll(".ops button").forEach((b) => b.addEventListener("click", () => {
+        const g = b.parentElement.dataset.grupo;
+        if (g === "extra") b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+        else grupo(g).forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      }));
+      const escolhido = (g) => grupo(g).filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.v);
+      function nomeDoCafe() {
+        const base = escolhido("base")[0] || "Coado", leite = escolhido("leite")[0] || "Sem", extras = escolhido("extra").map((e) => e.toLowerCase());
+        const partes = []; if (leite === "Vaca") partes.push("leite"); if (leite === "Aveia") partes.push("leite de aveia"); partes.push(...extras);
+        const com = partes.length ? " com " + (partes.length > 1 ? partes.slice(0, -1).join(", ") + " e " + partes[partes.length - 1] : partes[0]) : "";
+        return base.toLowerCase() + com;
+      }
+      let timers = [];
+      function etapa(e, chip, titulo) { card.dataset.etapa = e; $("cafe-chip").textContent = chip; $("cafe-card-titulo").textContent = titulo; }
+      $("cafe-preparar").addEventListener("click", () => {
+        const base = escolhido("base")[0] || "Coado", leite = escolhido("leite")[0] || "Sem", extras = escolhido("extra");
+        const passos = [
+          ["Moendo os grãos", FRASES.base[base]],
+          [leite === "Sem" ? "Caprichando" : "Esquentando o leite", [FRASES.leite[leite], ...extras.map((x) => FRASES.extra[x])].join(" ")],
+          ["Servindo", leite === "Sem" ? "Assoprando pra não queimar a sua língua." : "Desenhando um coraçãozinho no leite. Ficou meio torto, mas é amor."],
+        ];
+        etapa("prep", "PREPARANDO...", passos[0][0]); $("cafe-frase").textContent = passos[0][1];
+        const barra = $("cafe-barra"), pct = $("cafe-pct"), dur = 3800, t0 = performance.now();
+        (function anda(t) { const k = Math.min(1, (t - t0) / dur); barra.style.width = (k * 100).toFixed(1) + "%"; pct.textContent = Math.round(k * 100) + "%"; if (k < 1 && card.dataset.etapa === "prep") requestAnimationFrame(anda); })(t0);
+        timers.push(setTimeout(() => { $("cafe-card-titulo").textContent = passos[1][0]; $("cafe-frase").textContent = passos[1][1]; }, 1300));
+        timers.push(setTimeout(() => { $("cafe-chip").textContent = "QUASE..."; $("cafe-card-titulo").textContent = passos[2][0]; $("cafe-frase").textContent = passos[2][1]; }, 2600));
+        timers.push(setTimeout(() => {
+          etapa("servido", "SAIU!", "Seu " + nomeDoCafe() + " tá servido.");
+          const conf = card.querySelector(".confete"); conf.replaceChildren();
+          const cores = ["#ffb11f", "#f8135b", "#0134a7", "#53d37e", "#fff6e6"];
+          for (let k = 0; k < 26; k++) { const i = document.createElement("i"); i.style.left = (Math.random() * 100).toFixed(1) + "%"; i.style.background = cores[k % cores.length]; i.style.animationDelay = (Math.random() * .5).toFixed(2) + "s"; i.style.rotate = (Math.random() * 180).toFixed(0) + "deg"; conf.append(i); }
+        }, dur + 150));
+      });
+      $("cafe-pagar").addEventListener("click", () => $("cafe").showModal());
+      $("cafe-outro").addEventListener("click", () => { timers.forEach(clearTimeout); timers = []; card.querySelector(".confete").replaceChildren(); etapa("montar", "MONTE SEU CAFÉ", "Qual vai ser hoje?"); });
     })();
   </script>
 
