@@ -61,7 +61,20 @@
 
     /* JOGOS */
     #jogos { padding: 52px 0 60px; scroll-margin-top: 0; }
-    #jogos h2 { margin-bottom: 22px; }
+    #jogos h2 { margin-bottom: 14px; }
+    .filtro { display: flex; gap: 10px; margin-bottom: 24px; }
+    .filtro button { flex: none; display: flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; font: 800 13px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--creme); border: 3px solid var(--preto); border-radius: 99px; cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; }
+    .filtro button:hover { transform: translateY(-2px); box-shadow: 0 3px 0 var(--preto); }
+    .filtro button[aria-pressed="true"] { background: var(--c, var(--preto)); color: var(--t, var(--creme)); box-shadow: 0 4px 0 var(--preto); transform: translateY(-2px); }
+    .filtro button span { font-size: 10px; min-width: 20px; padding: 3px 5px; text-align: center; border-radius: 99px; background: rgba(23, 22, 20, .12); }
+    .filtro button[aria-pressed="true"] span { background: rgba(255, 246, 230, .3); }
+    .filtro button:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+    .grade.filtrada .jogo { grid-column: span 4; }
+    .grade.filtrada .jogo .capa { aspect-ratio: 2 / 1; height: auto; }
+    .grade.filtrada .jogo h3 { font-size: 18px; }
+    .jogo[hidden] { display: none; }
+    .jogo.entra { animation: entra .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes entra { from { opacity: 0; transform: translateY(14px) scale(.97); } }
     .grade { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
     .jogo { position: relative; grid-column: span 4; display: flex; flex-direction: column; border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; overflow: hidden; background: var(--creme); transition: transform .2s cubic-bezier(.2, 1.6, .4, 1), box-shadow .2s; }
     .jogo:hover, .jogo:focus-visible { transform: translate(-3px, -5px) rotate(-.5deg); box-shadow: 7px 9px 0 var(--preto); z-index: 1; }
@@ -96,6 +109,8 @@
       .jogo:nth-child(1) { grid-column: span 12; }
       .jogo:nth-child(n) .capa { aspect-ratio: 2 / 1; height: auto; }
       .jogo:nth-child(1) .capa { aspect-ratio: 2.4 / 1; }
+      .grade.filtrada .jogo { grid-column: span 6; }
+      .grade.filtrada .jogo .capa { aspect-ratio: 2 / 1; }
     }
     @media (max-width: 760px) {
       .miolo { width: calc(100% - 28px); }
@@ -113,6 +128,11 @@
       .venda .btn { width: 100%; padding: 0 12px; }
       #jogos { padding: 34px 0 40px; }
       .grade { gap: 16px; }
+      #jogos h2 { margin-bottom: 10px; }
+      .filtro { gap: 6px; margin-bottom: 16px; }
+      .filtro button { flex: 1 1 auto; justify-content: center; min-height: 40px; padding: 0 6px; font-size: 11px; border-width: 2.5px; letter-spacing: -.01em; white-space: nowrap; }
+      .filtro button span { display: none; }
+      .grade.filtrada .jogo { grid-column: 1 / -1; }
       .jogo:nth-child(n) { grid-column: 1 / -1; }
       .jogo:nth-child(n) .capa { aspect-ratio: 2 / 1; height: auto; }
       .jogo:nth-child(-n + 2) h3 { font-size: 18px; }
@@ -132,7 +152,7 @@
   <!-- TOPO -->
   <header class="miolo">
     <div class="topo">
-      <h1><picture><source media="(max-width: 760px)" srcset="img/topo-celular.webp" width="1080" height="1194"><img src="img/topo.webp" width="2432" height="920" alt="Bora jogar?" fetchpriority="high"></picture></h1>
+      <h1><picture><source media="(max-width: 760px)" srcset="img/topo-celular.webp?v=2" width="1080" height="1194"><img src="img/topo.webp?v=2" width="2432" height="920" alt="Bora jogar?" fetchpriority="high"></picture></h1>
       <p>Jogos indie e projetos diversos para testar e se divertir :D</p>
       <a class="pular" href="#jogos" aria-label="Ver os jogos"></a>
     </div>
@@ -149,6 +169,13 @@
   <!-- JOGOS: os dois primeiros aparecem maiores -->
   <main id="jogos" class="miolo">
     <h2>Todos os jogos</h2>
+    <!-- FILTRO: os botões saem das etiquetas dos cards (1 player, 1-2 players, em grupo) -->
+    <div class="filtro" role="group" aria-label="Filtrar por jogadores">
+      <button type="button" data-f="todos" aria-pressed="true">Todos <span></span></button>
+      <button type="button" data-f="1" aria-pressed="false" style="--c: var(--verde); --t: var(--preto)">1 player <span></span></button>
+      <button type="button" data-f="2" aria-pressed="false" style="--c: #8fd3ff; --t: var(--preto)">2 players <span></span></button>
+      <button type="button" data-f="grupo" aria-pressed="false" style="--c: var(--amarelo); --t: var(--preto)">Em grupo <span></span></button>
+    </div>
     <div class="grade">
 
       <!-- Torre de Lanche -->
@@ -1037,6 +1064,26 @@
   <footer id="contato">
     <div class="miolo"><span>Feito com muito café e carinho ❤️ PRISMO 2026 &copy; Todos os direitos reservados.</span><span><a href="https://www.linkedin.com/in/karlavizone/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener noreferrer">Instagram</a></span></div>
   </footer>
+
+  <script>
+    // Filtro por número de jogadores. "1-2 players" aparece em 1 e em 2.
+    (() => {
+      const grade = document.querySelector(".grade"), jogos = [...grade.querySelectorAll(".jogo")], botoes = [...document.querySelectorAll(".filtro button")];
+      jogos.forEach((j) => {
+        const t = j.querySelector(".tag").textContent.toLowerCase();
+        j.dataset.jog = t.includes("grupo") ? "grupo" : t.includes("2") ? "1 2" : "1";
+      });
+      const cabe = (j, f) => f === "todos" || j.dataset.jog.split(" ").includes(f);
+      botoes.forEach((b) => { b.querySelector("span").textContent = jogos.filter((j) => cabe(j, b.dataset.f)).length; });
+      botoes.forEach((b) => b.addEventListener("click", () => {
+        const f = b.getAttribute("aria-pressed") === "true" && b.dataset.f !== "todos" ? "todos" : b.dataset.f;
+        botoes.forEach((x) => x.setAttribute("aria-pressed", x.dataset.f === f));
+        grade.classList.toggle("filtrada", f !== "todos");
+        jogos.forEach((j) => { j.hidden = !cabe(j, f); j.classList.remove("entra"); void j.offsetWidth; if (!j.hidden) j.classList.add("entra"); });
+        const ativo = botoes.find((x) => x.dataset.f === f); ativo.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      }));
+    })();
+  </script>
 
 </body>
 </html>
