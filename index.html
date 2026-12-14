@@ -235,7 +235,7 @@
     .maq-card .estoque { font-size: 13px; font-weight: 800; color: var(--amarelo); }
     .maq-card .jogar { margin-top: 4px; min-height: 46px; padding: 0 20px; font: 800 14px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--verde); border: 4px solid var(--preto); border-radius: 12px; box-shadow: 0 5px 0 var(--preto); cursor: pointer; transition: transform .12s, box-shadow .12s; }
     .maq-card:hover .jogar { transform: translateY(-2px); box-shadow: 0 7px 0 var(--preto); }
-    .maq-card .maq-img { position: absolute; right: 10px; bottom: -40px; width: 210px; height: auto; transition: transform .3s; }
+    .maq-card .maq-img { position: absolute; right: 22px; bottom: 18px; width: 176px; height: auto; transition: transform .3s; }
     .maq-card:hover .maq-img { transform: translateY(-6px) rotate(-2deg); }
     .maq-card .est { position: absolute; font-size: 18px; color: var(--creme); animation: pisca 2.4s ease-in-out infinite; }
     #maq-d { width: min(1180px, 100vw); height: min(820px, 100dvh); max-width: 100vw; max-height: 100dvh; margin: auto; padding: 0; overflow: hidden; background: #1b1450; border: 0; border-radius: 30px; }
@@ -246,7 +246,7 @@
       .maq-card { min-height: 0; padding: 20px 18px 22px; }
       .maq-card h2 { font-size: 25px; max-width: 62%; }
       .maq-card p { max-width: 62%; font-size: 13px; }
-      .maq-card .maq-img { width: 128px; right: 4px; top: 30px; bottom: auto; }
+      .maq-card .maq-img { width: 112px; right: 10px; top: 46px; bottom: auto; }
       .maq-card .jogar { align-self: stretch; }
       .entrar-btn span { display: none; }
       .entrar-btn { width: 44px; padding: 0; justify-content: center; }
@@ -344,7 +344,6 @@
       <span class="chip">NOVIDADE · MÁQUINA DO DIA</span>
       <h2 id="maq-titulo">Pegue seu bichinho do dia</h2>
       <p>A mesma máquina para todo mundo. Quando alguém pega um bichinho, ele some para todos.</p>
-      <span class="estoque" id="maq-estoque" hidden></span>
       <button type="button" class="jogar" id="abrir-maquina">Jogar na máquina</button>
       <img class="maq-img" src="img/maquina.webp" width="458" height="620" alt="" loading="lazy">
     </section>
@@ -1532,10 +1531,6 @@
       };
       C.B.aoMudarConta((c) => { info = c; desenhar(); });
       C.B.aoMudarEu((p) => { eu = p; desenhar(); });
-      C.B.aoMudarMaquina((maq) => {
-        const n = maq ? Object.values(maq.estoque || {}).reduce((x, y) => x + y, 0) : 0, el = $("maq-estoque");
-        el.hidden = !maq; el.textContent = n ? (n === 1 ? "1 bichinho na máquina agora" : n + " bichinhos na máquina agora") : "A máquina está vazia. Logo enchemos!";
-      });
       return C;
     }).catch((e) => { console.error(e); });
     $("nav-entrar").addEventListener("click", async () => (await pronto)?.abrir("entrar"));
