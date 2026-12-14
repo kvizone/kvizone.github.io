@@ -238,6 +238,37 @@
     .maq-card .maq-img { position: absolute; right: 22px; bottom: 18px; width: 176px; height: auto; transition: transform .3s; }
     .maq-card:hover .maq-img { transform: translateY(-6px) rotate(-2deg); }
     .maq-card .est { position: absolute; font-size: 18px; color: var(--creme); animation: pisca 2.4s ease-in-out infinite; }
+    /* POPUP DE LANÇAMENTO da máquina: aparece uma vez por pessoa */
+    #lanca { width: min(840px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden; color: var(--creme); background: #1b1450; border: 0; border-radius: 30px; }
+    #lanca::backdrop { background: rgba(15, 10, 45, .7); }
+    #lanca[open] { display: flex; align-items: center; animation: abre .38s cubic-bezier(.2, 1.5, .4, 1); }
+    #lanca::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 255, 255, .07) 0 10deg, transparent 10deg 20deg); pointer-events: none; }
+    #lanca > * { position: relative; }
+    #lanca .l-img { width: 330px; height: auto; margin: 30px 10px 0 44px; flex: none; }
+    #lanca .l-txt { padding: 50px 54px 40px 22px; }
+    #lanca .l-selo { display: inline-block; padding: 5px 12px; font-weight: 800; font-size: 11px; color: var(--preto); background: var(--amarelo); border-radius: 99px; }
+    #lanca h2:focus { outline: none; }
+    #lanca h2 { margin: 12px 0; font-size: 40px; line-height: 1.05; }
+    #lanca p { margin: 0; font-size: 15px; line-height: 1.5; opacity: .85; max-width: 330px; }
+    #lanca .l-fic { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-weight: 800; font-size: 13px; }
+    #lanca .l-fic i { display: grid; place-items: center; width: 22px; height: 22px; font: 800 10px/1 "Unbounded", sans-serif; font-style: normal; color: var(--preto); background: var(--amarelo); border-radius: 50%; box-shadow: inset 0 -3px 0 #d98e00; }
+    #lanca .l-jogar { display: block; width: 300px; height: 56px; margin-top: 22px; font: 800 15px/1 "Unbounded", system-ui, sans-serif; color: var(--creme); background: #f8135b; border: 0; border-radius: 99px; cursor: pointer; transition: transform .12s; }
+    #lanca .l-jogar:hover { transform: translateY(-2px); }
+    #lanca .l-depois { display: block; width: 300px; margin-top: 12px; padding: 6px; font: 800 13px "Unbounded", system-ui, sans-serif; color: var(--creme); opacity: .75; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    #lanca .l-x { position: absolute; top: 20px; right: 20px; width: 38px; height: 38px; font: 800 15px/1 system-ui, sans-serif; color: var(--creme); background: rgba(255, 246, 230, .14); border: 0; border-radius: 50%; cursor: pointer; }
+    #lanca .l-curto { display: none; }
+    @media (max-width: 760px) {
+      #lanca[open] { flex-direction: column; text-align: center; }
+      #lanca .l-img { order: 2; width: 200px; margin: 0 auto; }
+      #lanca .l-txt { display: contents; }
+      #lanca .l-selo { order: 1; margin: 26px auto 8px; }
+      #lanca h2 { order: 3; font-size: 27px; margin: 8px 22px; }
+      #lanca p { order: 4; margin: 0 22px; font-size: 13px; max-width: none; }
+      #lanca .l-longo { display: none; } #lanca .l-curto { display: inline; }
+      #lanca .l-fic { order: 5; justify-content: center; }
+      #lanca .l-jogar { order: 6; width: calc(100% - 44px); margin: 16px 22px 0; }
+      #lanca .l-depois { order: 7; width: auto; margin: 10px auto 22px; }
+    }
     #maq-d { width: min(1180px, 100vw); height: min(820px, 100dvh); max-width: 100vw; max-height: 100dvh; margin: auto; padding: 0; overflow: hidden; background: #1b1450; border: 0; border-radius: 30px; }
     #maq-d::backdrop { background: rgba(15, 10, 45, .7); }
     #maq-d iframe { display: block; width: 100%; height: 100%; border: 0; }
@@ -1495,6 +1526,18 @@
   </script>
 
   <!-- MÁQUINA DE BICHINHOS: abre por cima da página. Conta e login vêm do mesmo código da máquina (jogos/maquina/conta.js) -->
+  <dialog id="lanca" aria-labelledby="lanca-t">
+    <img class="l-img" src="img/maquina.webp" width="458" height="620" alt="">
+    <div class="l-txt">
+      <span class="l-selo">NOVIDADE</span>
+      <h2 id="lanca-t" tabindex="-1" autofocus>Chegou a máquina de bichinhos!</h2>
+      <p><span class="l-longo">A mesma máquina para todo mundo. Pegue um bichinho por dia e complete sua coleção antes que acabe.</span><span class="l-curto">Pegue um bichinho por dia e complete sua coleção.</span></p>
+      <div class="l-fic" aria-hidden="true"><i>P</i><i>P</i><i>P</i><i>P</i><i>P</i><span><span class="l-longo">5 fichas grátis para começar</span><span class="l-curto">5 fichas grátis</span></span></div>
+      <button class="l-jogar" type="button">JOGAR AGORA</button>
+      <button class="l-depois" type="button">Depois</button>
+    </div>
+    <button class="l-x" type="button" aria-label="Fechar">✕</button>
+  </dialog>
   <dialog id="maq-d" aria-label="Máquina de bichinhos"><iframe title="Máquina de bichinhos PRISMO" allow="fullscreen"></iframe></dialog>
   <script type="module">
     const BASE = "/jogos/maquina/";
@@ -1505,6 +1548,17 @@
     d.addEventListener("close", () => { fr.src = "about:blank"; });
     addEventListener("message", (e) => { if (e.origin === location.origin && e.data === "maquina:fechar") fecharMaquina(); });
     $("card-maquina").addEventListener("click", () => abrirMaquina());
+
+    // popup de lançamento: uma vez por pessoa
+    const lanca = $("lanca"), CHAVE = "prismo-popup-maquina";
+    const visto = () => { try { localStorage.setItem(CHAVE, "1"); } catch (e) { /* sem localStorage */ } };
+    lanca.querySelector(".l-jogar").addEventListener("click", () => { lanca.close(); abrirMaquina(); });
+    lanca.querySelector(".l-depois").addEventListener("click", () => lanca.close());
+    lanca.querySelector(".l-x").addEventListener("click", () => lanca.close());
+    lanca.addEventListener("click", (e) => { if (e.target === lanca) lanca.close(); });
+    lanca.addEventListener("close", visto);
+    let jaViu = true; try { jaViu = localStorage.getItem(CHAVE) === "1"; } catch (e) { /* sem localStorage */ }
+    if (!jaViu && !/[?&]sempopup/.test(location.search)) setTimeout(() => { if (!document.querySelector("dialog[open]")) { lanca.showModal(); visto(); } }, 900);
 
     // menu da conta
     const menu = $("nav-menu"), euBtn = $("nav-eu-btn");
