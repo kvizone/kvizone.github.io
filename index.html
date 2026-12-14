@@ -113,6 +113,7 @@
     @keyframes jato { 8% { stroke-dashoffset: 0; } 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -80; } }
     @keyframes enche { 0%, 10% { transform: scaleY(0); } 90%, 100% { transform: scaleY(1); } }
     @keyframes treme { 50% { translate: 1px 0; } }
+    @keyframes treme-maq { 0%, 100% { translate: -50% 0; } 50% { translate: calc(-50% + 1.5px) 0; } }
     @keyframes cai { to { transform: translateY(360px) rotate(540deg); opacity: .2; } }
     .fim-venda { padding-bottom: 48px; }
     .fim-venda .venda { margin-top: 0; }
@@ -181,7 +182,7 @@
     .cafe-card .faixa { position: relative; align-self: stretch; height: 170px; margin: 0 -22px 4px; overflow: hidden; background: var(--rosa) repeating-conic-gradient(from 3deg at 50% 100%, #dd0c4e 0 10deg, transparent 10deg 20deg); }
     .cafe-card .xic, .cafe-card .maq { position: absolute; left: 50%; bottom: -6px; width: 170px; translate: -50% 0; transition: opacity .3s, transform .4s cubic-bezier(.2, 1.5, .4, 1); }
     .cafe-card .maq { width: 180px; bottom: -40px; opacity: 0; transform: translateY(30px); }
-    .cafe-card[data-etapa="prep"] .maq { opacity: 1; transform: none; animation: treme .12s linear infinite; }
+    .cafe-card[data-etapa="prep"] .maq { opacity: 1; transform: none; animation: treme-maq .12s linear infinite; }
     .cafe-card[data-etapa="prep"] .xic { opacity: 0; transform: scale(.6); }
     .cafe-card .chip { font-weight: 800; font-size: 11px; letter-spacing: .04em; padding: 5px 12px; color: var(--preto); background: var(--amarelo); border-radius: 99px; }
     .cafe-card h2 { font-size: 24px; line-height: 1.1; }
