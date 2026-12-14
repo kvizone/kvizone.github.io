@@ -375,8 +375,8 @@
     <section class="maq-card" id="card-maquina" aria-labelledby="maq-titulo">
       <span class="est" aria-hidden="true" style="left: 46%; top: 22px">✦</span><span class="est" aria-hidden="true" style="right: 28px; top: 40px; font-size: 13px; animation-delay: .9s">✦</span>
       <span class="chip">NOVIDADE · MÁQUINA DE BICHINHO</span>
-      <h2 id="maq-titulo">Pegue seu bichinho do dia</h2>
-      <p>A mesma máquina para todo mundo. Quando alguém pega um bichinho, ele some para todos.</p>
+      <h2 id="maq-titulo">Pegue seu bichinho!</h2>
+      <p>Receba fichas para jogar e completar sua coleção.</p>
       <button type="button" class="jogar" id="abrir-maquina">Jogar na máquina</button>
       <img class="maq-img" src="img/maquina.webp" width="458" height="620" alt="" loading="lazy">
     </section>
@@ -1548,6 +1548,7 @@
     function abrirMaquina(extra = "") { fr.src = BASE + "?embed" + extra; d.showModal(); fecharMenu(); }
     function fecharMaquina() { d.close(); }
     d.addEventListener("close", () => { fr.src = "about:blank"; });
+    d.addEventListener("click", (e) => { if (e.target === d) fecharMaquina(); });   // clicar fora fecha
     addEventListener("message", (e) => { if (e.origin === location.origin && e.data === "maquina:fechar") fecharMaquina(); });
     $("card-maquina").addEventListener("click", () => abrirMaquina());
 
