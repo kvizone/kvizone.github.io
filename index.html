@@ -225,7 +225,7 @@
     #cafe .nao { margin-top: 2px; padding: 6px; font: 600 12px "Unbounded", system-ui, sans-serif; color: var(--preto); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-    /* MÁQUINA DO DIA: card no lugar do café, abre a máquina por cima da página */
+    /* MÁQUINA DE BICHINHO: card no lugar do café, abre a máquina por cima da página */
     .maq-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 300px; padding: 22px 230px 24px 28px; color: var(--creme); background: #1b1450; border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; cursor: pointer; }
     .maq-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(rgba(255, 255, 255, .12) 1.5px, transparent 1.8px) 0 0 / 22px 22px; }
     .maq-card > * { position: relative; }
@@ -338,10 +338,10 @@
     </div>
 
     <div class="banners">
-    <!-- MÁQUINA DO DIA: o card abre a máquina de bichinhos (jogos/maquina) num popup de tela cheia -->
+    <!-- MÁQUINA DE BICHINHO: o card abre a máquina de bichinhos (jogos/maquina) num popup de tela cheia -->
     <section class="maq-card" id="card-maquina" aria-labelledby="maq-titulo">
       <span class="est" aria-hidden="true" style="left: 46%; top: 22px">✦</span><span class="est" aria-hidden="true" style="right: 28px; top: 40px; font-size: 13px; animation-delay: .9s">✦</span>
-      <span class="chip">NOVIDADE · MÁQUINA DO DIA</span>
+      <span class="chip">NOVIDADE · MÁQUINA DE BICHINHO</span>
       <h2 id="maq-titulo">Pegue seu bichinho do dia</h2>
       <p>A mesma máquina para todo mundo. Quando alguém pega um bichinho, ele some para todos.</p>
       <button type="button" class="jogar" id="abrir-maquina">Jogar na máquina</button>
