@@ -353,6 +353,67 @@
       footer a { padding: 10px 18px 10px 0; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+    /* ===== ANIVERSÁRIO (popup especial de um dia, para uma pessoa) ===== */
+    #niver { width: min(460px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 26px 22px 22px; overflow: hidden; color: var(--creme); text-align: center; background: #1b1450; border: 0; border-radius: 30px; }
+    #niver::backdrop { background: rgba(15, 10, 45, .75); }
+    #niver[open] { display: block; animation: abre .38s cubic-bezier(.2, 1.5, .4, 1); }
+    #niver::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 40%, rgba(255, 255, 255, .06) 0 10deg, transparent 10deg 20deg); pointer-events: none; }
+    #niver > * { position: relative; }
+    #niver .n-selo { display: inline-block; padding: 5px 12px; font-weight: 800; font-size: 11px; color: var(--preto); background: var(--amarelo); border-radius: 99px; }
+    #niver h2 { margin: 10px 0 4px; font-size: 28px; line-height: 1.1; }
+    #niver h2:focus { outline: none; }
+    #niver .n-txt { margin: 0 auto; max-width: 340px; min-height: 2.9em; font-size: 14px; line-height: 1.45; opacity: .9; }
+    #niver .n-x { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; font: 800 14px/1 system-ui, sans-serif; color: var(--creme); background: rgba(255, 246, 230, .14); border: 0; border-radius: 50%; cursor: pointer; z-index: 3; }
+    #niver .n-cena { position: relative; width: 300px; height: 250px; margin: 6px auto 0; }
+    #niver .n-mesa { position: absolute; left: -10px; right: -10px; bottom: 6px; height: 16px; background: #f8135b; border-radius: 99px; }
+    #niver .n-bolo { position: absolute; z-index: 1; left: 150px; bottom: 18px; width: 140px; transform-origin: 50% 100%; }
+    #niver .n-bolo.amassa { animation: n-amassa .9s ease-out; }
+    #niver .n-cratera { opacity: 0; transition: opacity .2s; }
+    #niver .n-bolo.comido .n-cratera { opacity: 1; }
+    #niver .n-chama { position: absolute; z-index: 1; left: 213px; bottom: 166px; width: 16px; height: 26px; margin-left: -8px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff6c0 0 25%, #ffb11f 45%, #f8135b 100%); transform-origin: 50% 100%; animation: n-fogo .18s infinite alternate; cursor: pointer; filter: drop-shadow(0 0 10px #ffb11f); }
+    #niver .n-chama::after { content: ""; position: absolute; inset: -22px -20px -8px; }
+    #niver .n-chama.apagou { animation: n-apaga .35s forwards; }
+    #niver .n-fumaca { position: absolute; left: 213px; bottom: 170px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #cfc8e6; opacity: 0; pointer-events: none; }
+    #niver .n-fumaca.sobe { animation: n-fuma 1.4s ease-out forwards; }
+    #niver .n-gata { position: absolute; left: 0; bottom: 14px; width: 150px; height: 150px; transform-origin: 50% 70%; }
+    #niver .n-gata img { width: 100%; height: 100%; display: block; }
+    #niver .n-gata.respira { animation: n-respira 1.6s ease-in-out infinite; }
+    #niver .n-gata.palhaco { animation: n-palhaco 2.4s cubic-bezier(.4, 0, .3, 1) forwards; }
+    #niver .n-gata.reverencia { animation: n-reverencia 1.2s ease-in-out 2; }
+    #niver .n-chapeu { position: absolute; left: 70px; top: -6px; width: 44px; transform: rotate(18deg); transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), top .5s cubic-bezier(.3, 1.6, .5, 1); }
+    #niver .n-gata.torto .n-chapeu { top: 34px; transform: rotate(-35deg); }
+    #niver .n-glace { position: absolute; inset: 0; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .3s cubic-bezier(.3, 1.8, .5, 1); pointer-events: none; }
+    #niver .n-gata.lambuzada .n-glace { opacity: 1; transform: none; }
+    #niver .n-mic { display: block; width: 100%; max-width: 300px; height: 54px; margin: 16px auto 0; font: 800 14px/1 "Unbounded", system-ui, sans-serif; color: var(--creme); background: #f8135b; border: 0; border-radius: 99px; cursor: pointer; transition: transform .12s; }
+    #niver .n-mic:hover { transform: translateY(-2px); }
+    #niver .n-mic[hidden] { display: none; }
+    #niver .n-dica { margin: 10px 0 0; font-size: 12px; opacity: .7; }
+    #niver .n-dica[hidden] { display: none; }
+    #niver .n-forca { width: 200px; height: 8px; margin: 12px auto 0; overflow: hidden; background: rgba(255, 246, 230, .15); border-radius: 99px; }
+    #niver .n-forca[hidden] { display: none; }
+    #niver .n-forca i { display: block; width: 0; height: 100%; background: var(--amarelo); border-radius: 99px; transition: width .08s; }
+    #niver .n-conf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+    #niver .n-conf i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: n-cai linear forwards; }
+    @keyframes n-fogo { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.92, 1.08) rotate(3deg); } }
+    @keyframes n-apaga { to { transform: scale(.1, .2); opacity: 0; } }
+    @keyframes n-fuma { 0% { opacity: .8; transform: none; } 100% { opacity: 0; transform: translate(-14px, -90px) scale(4); } }
+    @keyframes n-respira { 50% { transform: scale(1.03, .97); } }
+    @keyframes n-amassa { 0% { transform: none; } 20% { transform: scale(1.18, .72); } 45% { transform: scale(.94, 1.08); } 70% { transform: scale(1.03, .97); } 100% { transform: none; } }
+    @keyframes n-palhaco {
+      0% { transform: none; }
+      12% { transform: translate(-6px, 10px) scale(1.1, .85); }
+      34% { transform: translate(70px, -120px) rotate(-30deg); }
+      50% { transform: translate(140px, -175px) rotate(-170deg) scale(.95); }
+      58% { transform: translate(146px, -126px) rotate(-180deg) scale(1.05, .9); }
+      68% { transform: translate(146px, -130px) rotate(-178deg); }
+      80% { transform: translate(90px, -110px) rotate(-340deg); }
+      92% { transform: translate(10px, 6px) rotate(-360deg) scale(1.12, .86); }
+      100% { transform: rotate(-360deg); }
+    }
+    @keyframes n-reverencia { 0%, 100% { transform: rotate(-360deg); } 40% { transform: rotate(-345deg) translateY(10px); } 60% { transform: rotate(-375deg) translateY(4px); } }
+    @keyframes n-cai { to { transform: translateY(620px) rotate(720deg); } }
+    @media (max-width: 380px) { #niver .n-cena { transform: scale(.9); transform-origin: 50% 0; margin-bottom: -24px; } #niver h2 { font-size: 24px; } }
   </style>
 </head>
 <body>
@@ -1540,6 +1601,166 @@
     </div>
     <button class="l-x" type="button" aria-label="Fechar">✕</button>
   </dialog>
+  <!-- ANIVERSÁRIO: popup de um dia só, para uma pessoa (veja o script logo abaixo). Teste com ?niver na URL -->
+  <dialog id="niver" aria-labelledby="niver-t">
+    <span class="n-selo">HOJE É SEU DIA</span>
+    <h2 id="niver-t" tabindex="-1" autofocus>Feliz aniversário, Noe!</h2>
+    <p class="n-txt">A gata preparou um bolo. Faça um pedido e assopre a vela!</p>
+    <div class="n-cena">
+      <div class="n-mesa"></div>
+      <svg class="n-bolo" viewBox="0 0 140 150" aria-hidden="true"><g stroke="#171614" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="70" cy="142" rx="68" ry="7" fill="#fff6e6"/>
+        <rect x="8" y="82" width="124" height="56" rx="10" fill="#ffb11f"/>
+        <path d="M8 96q0-14 14-14h96q14 0 14 14v6q-6 10-12 0q-6 12-14 0q-8 14-16 0q-8 12-16 0q-8 14-16 0q-8 12-16 0q-8 14-16 0q-6 10-10 0z" fill="#ff8fb8"/>
+        <rect x="22" y="40" width="96" height="46" rx="10" fill="#ffb11f"/>
+        <path d="M22 54q0-14 14-14h68q14 0 14 14v4q-6 10-12 0q-7 12-14 0q-7 13-14 0q-7 12-14 0q-7 13-14 0q-6 10-10 0z" fill="#fff6e6"/>
+        <rect x="58" y="4" width="10" height="38" rx="3" fill="#fff6e6"/>
+        <path d="M58 14l10-6M58 26l10-6M58 38l10-6" stroke="#0134a7" stroke-width="3"/>
+        <g fill="#f8135b" stroke-width="3"><circle cx="34" cy="112" r="4"/><circle cx="70" cy="118" r="4"/><circle cx="106" cy="112" r="4"/></g>
+        <g class="n-cratera"><path d="M34 44q10-12 36-10q26-2 36 10q-4 12-36 12q-32 0-36-12z" fill="#7a4a2a"/><g fill="#fff6e6" stroke-width="3"><circle cx="20" cy="30" r="5"/><circle cx="118" cy="24" r="4"/><circle cx="128" cy="44" r="3"/><circle cx="10" cy="52" r="3"/></g></g>
+      </g></svg>
+      <div class="n-chama" role="button" aria-label="Chama da vela: toque para apagar"></div>
+      <div class="n-fumaca"></div>
+      <div class="n-gata respira">
+        <img src="/jogos/maquina/img/gata.webp" width="150" height="150" alt="A gata preta da PRISMO">
+        <svg class="n-glace" viewBox="0 0 150 150" aria-hidden="true"><g stroke="#171614" stroke-width="3" stroke-linejoin="round">
+          <path d="M44 58q8-10 18-4q10-8 22-2q12-6 20 4q6 10-2 16q4 10-8 12q-6 8-16 2q-10 6-18-2q-12 2-14-10q-8-8-2-16z" fill="#fff6e6"/>
+          <path d="M58 74q4 8 0 14q-4-6 0-14z" fill="#fff6e6"/>
+          <circle cx="92" cy="60" r="5" fill="#ff8fb8"/><circle cx="54" cy="66" r="4" fill="#ff8fb8"/>
+          <circle cx="76" cy="28" r="8" fill="#f8135b"/><path d="M76 20q2-10 10-12" fill="none"/>
+        </g></svg>
+        <svg class="n-chapeu" viewBox="0 0 44 50" aria-hidden="true"><g stroke="#171614" stroke-width="3" stroke-linejoin="round"><path d="M4 46L22 8l18 38z" fill="#53d37e"/><path d="M10 34l20 0M15 22h12" stroke="#fff6e6" stroke-width="4"/><path d="M4 46L22 8l18 38z" fill="none"/><circle cx="22" cy="7" r="6" fill="#ffb11f"/></g></svg>
+      </div>
+      <div class="n-conf"></div>
+    </div>
+    <div class="n-forca" hidden><i></i></div>
+    <button class="n-mic" type="button">ASSOPRAR NO MICROFONE</button>
+    <p class="n-dica">ou toque na chama</p>
+    <button class="n-x" type="button" aria-label="Fechar">✕</button>
+  </dialog>
+  <script>
+    (() => {
+      // Quem, quando e uma vez só. Para ver o popup em qualquer dia, abra o site com ?niver no endereço.
+      const DIA = "2026-12-16", UID = "nx0ryyzgrpWASY01OtX0ks6mjZF2", NOME = "NOEMATUNA", CHAVE = "prismo-niver-noe-2026";
+      const d = document.getElementById("niver"); if (!d) return;
+      const q = (s) => d.querySelector(s);
+      const chama = q(".n-chama"), fumaca = q(".n-fumaca"), gata = q(".n-gata"), bolo = q(".n-bolo"), btn = q(".n-mic"), dica = q(".n-dica"), forca = q(".n-forca"), barra = forca.querySelector("i"), txt = q(".n-txt"), conf = q(".n-conf");
+      const teste = /[?&]niver\b/.test(location.search);
+      const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+      const ler = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      let mostrou = false;
+
+      function talvez(info) {
+        if (mostrou) return;
+        if (!teste) {
+          const ehEle = (info && info.uid === UID) || ler("prismo-meu-nome") === NOME;
+          if (hoje() !== DIA || !ehEle || ler(CHAVE)) return;
+        }
+        mostrou = true; abrirQuandoLivre();
+      }
+      function abrirQuandoLivre() {
+        const aberto = document.querySelector("dialog[open]");
+        if (aberto && aberto !== d) { aberto.addEventListener("close", () => setTimeout(abrirQuandoLivre, 300), { once: true }); return; }
+        d.showModal();
+        if (!teste) try { localStorage.setItem(CHAVE, "1"); } catch (e) { /* sem localStorage */ }
+      }
+      window.prismoNiver = talvez;
+      setTimeout(() => talvez(null), teste ? 500 : 1200);
+
+      // ---------- som ----------
+      let ac = null;
+      const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch (e) { ac = null; } return ac; };
+      function nota(f, t0, dur, tipo = "triangle", vol = .18) {
+        const a = audio(); if (!a) return;
+        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+        o.type = tipo; o.frequency.setValueAtTime(f, t); o.connect(g); g.connect(a.destination);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        o.start(t); o.stop(t + dur + .05); return o;
+      }
+      function ruido(t0, dur, de, ate, vol = .3) {
+        const a = audio(); if (!a) return;
+        const n = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), c = n.getChannelData(0);
+        for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
+        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
+        s.buffer = n; f.type = "lowpass"; f.frequency.setValueAtTime(de, t); f.frequency.exponentialRampToValueAtTime(ate, t + dur);
+        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+        s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
+      }
+      const somApagou = () => ruido(0, .5, 3000, 300, .25);
+      const somFesta = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, .08 + i * .11, .28, "square", .07));
+      const somSplat = () => { ruido(0, .35, 900, 80, .5); nota(90, 0, .3, "sine", .4); };
+      const somBoing = () => { const o = nota(220, 0, .45, "sine", .25); if (o) o.frequency.exponentialRampToValueAtTime(660, ac.currentTime + .3); };
+      const somMiau = () => { const o = nota(600, 0, .6, "sawtooth", .08); if (o) { o.frequency.linearRampToValueAtTime(900, ac.currentTime + .2); o.frequency.linearRampToValueAtTime(500, ac.currentTime + .6); } };
+
+      // ---------- vela ----------
+      let estado = "acesa", toques = 0, mic = null, laco = 0;
+      function forcaChama(k) { chama.style.scale = (1 - k * .6) + " " + (1 - k * .3); chama.style.rotate = (-k * 45) + "deg"; }
+      chama.addEventListener("click", () => {
+        if (estado !== "acesa") return; audio();
+        toques++; forcaChama(toques / 3.5); ruido(0, .18, 2000, 400, .12);
+        if (toques >= 3) apagar();
+      });
+      btn.addEventListener("click", async () => {
+        if (estado === "fim") { d.close(); return; }
+        if (estado !== "acesa" || mic) return;
+        audio();
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+          const a = audio(), fonte = a.createMediaStreamSource(s), an = a.createAnalyser();
+          an.fftSize = 1024; fonte.connect(an); mic = { s, an };
+          const buf = new Float32Array(an.fftSize);
+          let base = 0, amostras = 0, sopro = 0, antes = performance.now();
+          btn.textContent = "ASSOPRE AGORA!"; dica.textContent = "Chegue perto do microfone e assopre com vontade"; forca.hidden = false;
+          const passo = (agora) => {
+            const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
+            an.getFloatTimeDomainData(buf);
+            let r = 0; for (const v of buf) r += v * v; r = Math.sqrt(r / buf.length);
+            if (amostras < 20) { base = (base * amostras + r) / (amostras + 1); amostras++; }
+            const limite = Math.max(.08, base * 4), k = Math.min(1, Math.max(0, (r - base) / (limite * 2)));
+            sopro = r > limite ? sopro + dt * 1.6 : Math.max(0, sopro - dt * .8);
+            forcaChama(Math.max(k, sopro * .8)); barra.style.width = Math.min(100, sopro * 100) + "%";
+            if (sopro >= 1) { apagar(); return; }
+            laco = requestAnimationFrame(passo);
+          };
+          laco = requestAnimationFrame(passo);
+        } catch (e) {
+          btn.hidden = true; dica.textContent = "Sem microfone? Toque 3 vezes na chama para apagar.";
+        }
+      });
+      function pararMic() { cancelAnimationFrame(laco); if (mic) { mic.s.getTracks().forEach((t) => t.stop()); mic = null; } }
+
+      function confete() {
+        const cores = ["#f8135b", "#ffb11f", "#53d37e", "#0134a7", "#fff6e6", "#ff8fb8"];
+        for (let i = 0; i < 46; i++) {
+          const c = document.createElement("i");
+          c.style.left = Math.random() * 100 + "%"; c.style.background = cores[i % cores.length];
+          c.style.animationDuration = 1.6 + Math.random() * 1.6 + "s"; c.style.animationDelay = Math.random() * .5 + "s";
+          conf.append(c); setTimeout(() => c.remove(), 4000);
+        }
+      }
+      function apagar() {
+        if (estado !== "acesa") return; estado = "festa";
+        pararMic(); forca.hidden = true; btn.hidden = true; dica.hidden = true;
+        chama.style.scale = ""; chama.style.rotate = ""; chama.classList.add("apagou"); fumaca.classList.add("sobe"); somApagou();
+        setTimeout(() => { confete(); somFesta(); txt.textContent = "Uhuu! Pedido feito. Ei, gata, o que você vai..."; }, 450);
+        setTimeout(() => {
+          gata.classList.remove("respira"); gata.classList.add("palhaco"); somMiau();
+          setTimeout(() => { bolo.classList.add("amassa", "comido"); gata.classList.add("lambuzada"); somSplat(); txt.textContent = "NÃO! A gata pulou de cara no bolo!"; }, 1390);
+          setTimeout(somBoing, 1900);
+          setTimeout(() => {
+            gata.classList.remove("palhaco"); gata.style.transform = "rotate(-360deg)"; gata.classList.add("torto", "reverencia"); somFesta();
+            txt.textContent = "Ela diz que só estava conferindo se o bolo estava bom. Feliz aniversário, Noe! Que seu ano seja doce (e com menos pelo de gata no bolo).";
+            btn.textContent = "VALEU, GATA!"; btn.hidden = false; estado = "fim";
+          }, 2500);
+        }, 1300);
+      }
+
+      // fechar: X, clicar fora ou Esc
+      q(".n-x").addEventListener("click", () => d.close());
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+      d.addEventListener("close", pararMic);
+    })();
+  </script>
   <dialog id="maq-d" aria-label="Máquina de bichinhos"><iframe title="Máquina de bichinhos PRISMO" allow="fullscreen"></iframe></dialog>
   <script type="module">
     const BASE = "/jogos/maquina/";
@@ -1588,6 +1809,7 @@
       };
       C.B.aoMudarConta((c) => { info = c; desenhar(); });
       C.B.aoMudarEu((p) => { eu = p; desenhar(); });
+      C.B.aoMudarConta((c) => window.prismoNiver && window.prismoNiver(c));   // popup de aniversário
       return C;
     }).catch((e) => { console.error(e); });
     $("nav-entrar").addEventListener("click", async () => (await pronto)?.abrir("entrar"));
