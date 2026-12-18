@@ -167,7 +167,7 @@
     .eu-nav { position: relative; }
     .eu-btn { padding-left: 7px; background: #efe6dc; }
     .eu-av { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: var(--amarelo); }
-    .eu-av img { width: 140%; margin: 5px 0 0 -20%; display: block; }
+    .eu-av img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; transform: scale(1.5); transform-origin: 50% 36%; margin: 0 !important; }   /* centralizado e maior; o !important protege de 'nav img' no celular */
     .eu-nome { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
     .eu-menu { position: absolute; right: 0; top: 54px; z-index: 30; width: 250px; padding: 8px; background: #fff; border-radius: 18px; box-shadow: 0 14px 40px rgba(23, 22, 20, .16); }
     .eu-menu button { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px; font: 800 13px "Unbounded", system-ui, sans-serif; color: var(--preto); background: none; border: 0; border-radius: 12px; cursor: pointer; text-align: left; }
@@ -285,7 +285,7 @@
       .entrar-btn { width: 44px; padding: 0; justify-content: center; }
       .eu-btn { width: 44px; padding: 0; justify-content: center; }
       .eu-btn .eu-nome, .eu-btn .seta { display: none; }
-      .eu-av { width: 44px; height: 44px; } .eu-av img { margin-top: 8px; }
+      .eu-av { width: 44px; height: 44px; }
       .cafe-btn { height: 40px; padding: 0 12px; font-size: 11.5px; }
     }
     @media (max-width: 1000px) { .banners { grid-template-columns: 1fr; } }
