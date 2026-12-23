@@ -35,7 +35,6 @@
 
     /* POPUP DO CAFÉ: os QR já levam o valor; o código vem do Pix da Karla */
     @keyframes abre { from { opacity: 0; transform: translateY(30px) scale(.9); } }
-    @keyframes vapor { 50% { transform: rotate(-3deg) translateY(-3px); } }
 
     /* TOPO */
     .topo { position: relative; container-type: inline-size; }
@@ -113,7 +112,6 @@
     @keyframes fumaca { 0% { opacity: 0; transform: translate(0, 10px) scaleY(.6); } 30% { opacity: 1; } 60% { transform: translate(4px, -6px) scaleY(1); } 100% { opacity: 0; transform: translate(-4px, -22px) scaleY(1.15); } }
     @keyframes jato { 8% { stroke-dashoffset: 0; } 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -80; } }
     @keyframes enche { 0%, 10% { transform: scaleY(0); } 90%, 100% { transform: scaleY(1); } }
-    @keyframes treme { 50% { translate: 1px 0; } }
     @keyframes treme-maq { 0%, 100% { translate: -50% 0; } 50% { translate: calc(-50% + 1.5px) 0; } }
     @keyframes cai { to { transform: translateY(360px) rotate(540deg); opacity: .2; } }
     .fim-venda { padding-bottom: 48px; }
@@ -273,7 +271,6 @@
     #cafe .qr small { display: block; font-size: 11px; line-height: 1.35; color: #6d665d; }
     #cafe .qr b { display: block; margin: 2px 0 4px; font-size: 13px; line-height: 1.3; }
     #cafe .nao { margin-top: 2px; padding: 6px; font: 600 12px "Unbounded", system-ui, sans-serif; color: var(--preto); background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
-    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
     /* MÁQUINA DE BICHINHO: card no lugar do café, abre a máquina por cima da página */
     .maq-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 300px; padding: 22px 230px 24px 28px; color: var(--creme); background: #1b1450; border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; cursor: pointer; }
@@ -282,7 +279,6 @@
     .maq-card .chip { font-weight: 800; font-size: 11px; letter-spacing: .04em; padding: 5px 11px; color: var(--preto); background: var(--amarelo); border: 3px solid var(--preto); border-radius: 99px; box-shadow: 0 3px 0 var(--preto); rotate: -2deg; }
     .maq-card h2 { font-size: 29px; line-height: 1.05; }
     .maq-card p { font-size: 13.5px; line-height: 1.5; max-width: 40ch; }
-    .maq-card .estoque { font-size: 13px; font-weight: 800; color: var(--amarelo); }
     .maq-card .jogar { margin-top: 4px; min-height: 46px; padding: 0 20px; font: 800 14px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--verde); border: 4px solid var(--preto); border-radius: 12px; box-shadow: 0 5px 0 var(--preto); cursor: pointer; transition: transform .12s, box-shadow .12s; }
     .maq-card:hover .jogar { transform: translateY(-2px); box-shadow: 0 7px 0 var(--preto); }
     .maq-card .maq-img { position: absolute; right: 22px; bottom: 18px; width: 176px; height: auto; transition: transform .3s; }
@@ -379,7 +375,7 @@
       nav div a { padding: 10px 6px; }
       .topo { display: flex; flex-direction: column; }
       .topo p { order: -1; position: static; width: auto; height: auto; padding: 13px 16px; margin: 0 4px 14px 0; font-size: 14px; background: var(--creme); border: 4px solid var(--preto); box-shadow: 4px 5px 0 var(--preto); }   /* no celular a frase vem antes do Bora jogar */
-      .topo .pular { left: 0; top: auto; bottom: 0; width: 100%; height: 50%; }   /* área do banner da Pitú (metade de baixo da imagem) */
+      .topo .pular { left: 0; top: auto; bottom: 0; width: 100%; height: 50%; }   /* área do banner da gata (metade de baixo da imagem) */
       .venda { margin-top: 18px; padding: 22px 20px 24px; min-height: 0; }
       .venda > div { max-width: 62%; }
       .venda p { font-size: 13.5px; }
@@ -402,110 +398,6 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 
-    /* ===== ANIVERSÁRIO (popup especial de um dia, para uma pessoa) ===== */
-    #niver { width: min(460px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 26px 22px 22px; overflow: hidden; color: var(--creme); text-align: center; background: #1b1450; border: 0; border-radius: 30px; }
-    #niver::backdrop { background: rgba(15, 10, 45, .75); }
-    #niver[open] { display: block; animation: abre .38s cubic-bezier(.2, 1.5, .4, 1); }
-    #niver::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 40%, rgba(255, 255, 255, .06) 0 10deg, transparent 10deg 20deg); pointer-events: none; }
-    #niver > * { position: relative; }
-    #niver .n-selo { display: inline-block; padding: 5px 12px; font-weight: 800; font-size: 11px; color: var(--preto); background: var(--amarelo); border-radius: 99px; }
-    #niver h2 { margin: 10px 0 4px; font-size: 28px; line-height: 1.1; }
-    #niver h2:focus { outline: none; }
-    #niver .n-txt { margin: 0 auto; max-width: 340px; min-height: 2.9em; font-size: 14px; line-height: 1.45; opacity: .9; }
-    #niver .n-x { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; font: 800 14px/1 system-ui, sans-serif; color: var(--creme); background: rgba(255, 246, 230, .14); border: 0; border-radius: 50%; cursor: pointer; z-index: 3; }
-    #niver .n-cena { position: relative; width: 300px; height: 250px; margin: 6px auto 0; }
-    #niver .n-mesa { position: absolute; left: -10px; right: -10px; bottom: 6px; height: 16px; background: #f8135b; border-radius: 99px; }
-    #niver .n-bolo { position: absolute; z-index: 1; left: 150px; bottom: 18px; width: 140px; transform-origin: 50% 100%; }
-    #niver .n-bolo.amassa { animation: n-amassa .9s ease-out; }
-    #niver .n-cratera { opacity: 0; transition: opacity .2s; }
-    #niver .n-bolo.comido .n-cratera { opacity: 1; }
-    #niver .n-chama { position: absolute; z-index: 1; left: 213px; bottom: 166px; width: 16px; height: 26px; margin-left: -8px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff6c0 0 25%, #ffb11f 45%, #f8135b 100%); transform-origin: 50% 100%; animation: n-fogo .18s infinite alternate; cursor: pointer; filter: drop-shadow(0 0 10px #ffb11f); }
-    #niver .n-chama::after { content: ""; position: absolute; inset: -22px -20px -8px; }
-    #niver .n-chama.apagou { animation: n-apaga .35s forwards; }
-    #niver .n-fumaca { position: absolute; left: 213px; bottom: 170px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #cfc8e6; opacity: 0; pointer-events: none; }
-    #niver .n-fumaca.sobe { animation: n-fuma 1.4s ease-out forwards; }
-    #niver .n-gata { position: absolute; left: 0; bottom: 14px; width: 150px; height: 150px; transform-origin: 50% 70%; }
-    #niver .n-gata img { width: 100%; height: 100%; display: block; }
-    #niver .n-gata.respira { animation: n-respira 1.6s ease-in-out infinite; }
-    #niver .n-gata.palhaco { animation: n-palhaco 2.4s cubic-bezier(.4, 0, .3, 1) forwards; }
-    #niver .n-gata.reverencia { animation: n-reverencia 1.2s ease-in-out 2; }
-    #niver .n-chapeu { position: absolute; left: 70px; top: -6px; width: 44px; transform: rotate(18deg); transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1), top .5s cubic-bezier(.3, 1.6, .5, 1); }
-    #niver .n-gata.torto .n-chapeu { top: 34px; transform: rotate(-35deg); }
-    #niver .n-glace { position: absolute; inset: 0; opacity: 0; transform: scale(.6); transition: opacity .15s, transform .3s cubic-bezier(.3, 1.8, .5, 1); pointer-events: none; }
-    #niver .n-gata.lambuzada .n-glace { opacity: 1; transform: none; }
-    #niver .n-mic { display: block; width: 100%; max-width: 300px; height: 54px; margin: 16px auto 0; font: 800 14px/1 "Unbounded", system-ui, sans-serif; color: var(--creme); background: #f8135b; border: 0; border-radius: 99px; cursor: pointer; transition: transform .12s; }
-    #niver .n-mic:hover { transform: translateY(-2px); }
-    #niver .n-mic[hidden] { display: none; }
-    #niver .n-dica { margin: 10px 0 0; font-size: 12px; opacity: .7; }
-    #niver .n-dica[hidden] { display: none; }
-    #niver .n-forca { width: 200px; height: 8px; margin: 12px auto 0; overflow: hidden; background: rgba(255, 246, 230, .15); border-radius: 99px; }
-    #niver .n-forca[hidden] { display: none; }
-    #niver .n-forca i { display: block; width: 0; height: 100%; background: var(--amarelo); border-radius: 99px; transition: width .08s; }
-    #niver .n-conf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
-    #niver .n-conf i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: n-cai linear forwards; }
-    @keyframes n-fogo { from { transform: scale(1, 1) rotate(-3deg); } to { transform: scale(.92, 1.08) rotate(3deg); } }
-    @keyframes n-apaga { to { transform: scale(.1, .2); opacity: 0; } }
-    @keyframes n-fuma { 0% { opacity: .8; transform: none; } 100% { opacity: 0; transform: translate(-14px, -90px) scale(4); } }
-    @keyframes n-respira { 50% { transform: scale(1.03, .97); } }
-    @keyframes n-amassa { 0% { transform: none; } 20% { transform: scale(1.18, .72); } 45% { transform: scale(.94, 1.08); } 70% { transform: scale(1.03, .97); } 100% { transform: none; } }
-    @keyframes n-palhaco {
-      0% { transform: none; }
-      12% { transform: translate(-6px, 10px) scale(1.1, .85); }
-      34% { transform: translate(70px, -120px) rotate(-30deg); }
-      50% { transform: translate(140px, -175px) rotate(-170deg) scale(.95); }
-      58% { transform: translate(146px, -126px) rotate(-180deg) scale(1.05, .9); }
-      68% { transform: translate(146px, -130px) rotate(-178deg); }
-      80% { transform: translate(90px, -110px) rotate(-340deg); }
-      92% { transform: translate(10px, 6px) rotate(-360deg) scale(1.12, .86); }
-      100% { transform: rotate(-360deg); }
-    }
-    @keyframes n-reverencia { 0%, 100% { transform: rotate(-360deg); } 40% { transform: rotate(-345deg) translateY(10px); } 60% { transform: rotate(-375deg) translateY(4px); } }
-    @keyframes n-cai { to { transform: translateY(620px) rotate(720deg); } }
-    @media (max-width: 380px) { #niver .n-cena { transform: scale(.9); transform-origin: 50% 0; margin-bottom: -24px; } #niver h2 { font-size: 24px; } }
-
-    /* ===== ANIVERSÁRIO DA KARLA (presente para o site, até domingo 20/12/2026 às 23:59). Para tirar: apague este bloco, o <dialog id="presente"> e o script dele ===== */
-    #presente { width: min(820px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; color: var(--creme); background: #1b1450; border: 0; border-radius: 30px; }
-    #presente::backdrop { background: rgba(15, 10, 45, .75); }
-    #presente[open] { display: flex; align-items: stretch; animation: abre .38s cubic-bezier(.2, 1.5, .4, 1); }
-    #presente::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 30% 40%, rgba(255, 255, 255, .06) 0 10deg, transparent 10deg 20deg); pointer-events: none; }
-    #presente > * { position: relative; }
-    #presente .pr-arte { flex: none; width: 320px; display: grid; place-items: center; padding: 30px 0 20px 30px; }
-    #presente .pr-cena { position: relative; width: 280px; height: 250px; }
-    #presente .pr-gata { position: absolute; left: 0; bottom: 16px; width: 150px; height: auto; }
-    #presente .pr-chapeu { position: absolute; left: 62px; top: 56px; width: 46px; transform: rotate(-14deg); }
-    #presente .pr-bolo { position: absolute; right: 0; bottom: 22px; width: 130px; }
-    #presente .pr-chama { position: absolute; right: 60px; bottom: 156px; width: 12px; height: 20px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff6c0 0 25%, #ffb11f 45%, #f8135b 100%); transform-origin: 50% 100%; animation: n-fogo .18s infinite alternate; filter: drop-shadow(0 0 8px #ffb11f); }
-    #presente .pr-mesa { position: absolute; left: -10px; right: -10px; bottom: 10px; height: 14px; background: #f8135b; border-radius: 99px; }
-    #presente .pr-balao { position: absolute; width: 44px; animation: pr-flutua 3s ease-in-out infinite alternate; }
-    #presente .pr-balao:nth-child(2) { animation-delay: -1s; } #presente .pr-balao:nth-child(3) { animation-delay: -2s; }
-    @keyframes pr-flutua { to { translate: 0 -8px; } }
-    #presente .pr-txt { padding: 44px 48px 34px 18px; }
-    #presente .pr-selo { display: inline-block; padding: 5px 12px; font-weight: 800; font-size: 11px; color: var(--preto); background: var(--amarelo); border-radius: 99px; }
-    #presente h2 { margin: 12px 0 10px; font-size: 36px; line-height: 1.05; }
-    #presente h2:focus { outline: none; }
-    #presente p { margin: 0; font-size: 15px; line-height: 1.5; opacity: .88; max-width: 380px; }
-    #presente .pr-pix { display: flex; gap: 14px; align-items: center; margin: 18px 0 12px; padding: 14px; background: rgba(255, 246, 230, .08); border-radius: 20px; max-width: 430px; }
-    #presente .pr-qr { flex: none; width: 96px; height: 96px; padding: 7px; border-radius: 12px; background: #fff; }
-    #presente .pr-qr svg { display: block; width: 100%; height: 100%; }
-    #presente .pr-chave small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; opacity: .7; }
-    #presente .pr-chave b { display: block; margin: 4px 0 10px; font-size: 15px; word-break: break-all; user-select: all; }
-    #presente .pr-copiar { height: 42px; padding: 0 18px; font: 800 13px "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--amarelo); border: 0; border-radius: 99px; cursor: pointer; transition: transform .12s; }
-    #presente .pr-copiar:hover { transform: translateY(-2px); }
-    #presente .pr-copiar.ok { background: var(--verde); }
-    #presente .pr-obg { font-size: 13px; opacity: .7; }
-    #presente .pr-nao { margin-top: 14px; font: 700 13px system-ui, sans-serif; color: var(--creme); opacity: .6; background: none; border: 0; text-decoration: underline; cursor: pointer; }
-    #presente .pr-x { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; font: 800 14px/1 system-ui, sans-serif; color: var(--creme); background: rgba(255, 246, 230, .14); border: 0; border-radius: 50%; cursor: pointer; z-index: 2; }
-    #presente .pr-x:focus:not(:focus-visible) { outline: none; }
-    @media (max-width: 700px) {
-      #presente[open] { flex-direction: column; }
-      #presente .pr-arte { width: auto; padding: 26px 0 0; }
-      #presente .pr-cena { transform: scale(.82); margin: -20px 0 -26px; }
-      #presente .pr-txt { padding: 6px 22px 24px; text-align: center; }
-      #presente h2 { font-size: 28px; }
-      #presente p { margin: 0 auto; font-size: 14px; }
-      #presente .pr-pix { margin: 16px auto 10px; text-align: left; }
-      #presente .pr-qr { width: 88px; height: 88px; }
-    }
   </style>
 </head>
 <body>
@@ -518,9 +410,9 @@
   <!-- TOPO -->
   <header class="miolo">
     <div class="topo">
-      <h1><picture><source media="(max-width: 760px)" srcset="img/topo-celular.webp?v=4" width="1080" height="1194"><img src="img/topo.webp?v=4" width="2432" height="920" alt="Bora jogar? Novo jogo: Campo Minado. A Pitú diz: Agora é lutar pela 4x3." fetchpriority="high"></picture></h1>
+      <h1><picture><source media="(max-width: 760px)" srcset="img/topo-celular.webp?v=6" width="1080" height="1194"><img src="img/topo.webp?v=6" width="2432" height="920" alt="Bora jogar? Novo jogo: Gatinete. A gata, em cima de um skate, diz: Estou sem freio!" fetchpriority="high"></picture></h1>
       <p>Jogos indie para testar e se divertir :D</p>
-      <a class="pular" href="https://www.prismo.space/jogos/campo-minado/" aria-label="Jogar Campo Minado"></a>
+      <a class="pular" href="https://www.prismo.space/jogos/gatinete/" aria-label="Jogar Gatinete"></a>
     </div>
 
     <div class="banners">
@@ -575,7 +467,6 @@
         <div class="capa" style="background: #0a1a52">
           <img src="card-tetris.webp?v=3" alt="" loading="lazy" style="image-rendering: auto; object-position: 12% 50%;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Tetris <span class="tag ">1 player</span></h3><p>Limpe as linhas antes que o chão suba.</p></div>
       </a>
 
@@ -584,7 +475,6 @@
         <div class="capa" style="background: #0134a7">
           <img src="card-torre-de-lanche.webp" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Torre de Lanche <span class="tag ">1 player</span></h3><p>Empilhe o hambúrguer mais alto sem derrubar.</p></div>
       </a>
 
@@ -593,7 +483,6 @@
         <div class="capa" style="background: #ff472f">
           <img src="card-wobble-pad.webp" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Wobble Pad <span class="tag ">1 player</span></h3><p>Desenhe, veja o traço tremer e salve em GIF.</p></div>
       </a>
 
@@ -602,7 +491,6 @@
         <div class="capa" style="background: #f4e8c1">
           <img src="card-se-vira.webp" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Se Vira! <span class="tag grupo">em grupo</span></h3><p>Jogo de situações hipotéticas (ou não).</p></div>
       </a>
 
@@ -611,7 +499,6 @@
         <div class="capa" style="background: #ffb11f">
           <img src="card-paciencia.webp" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Paciência <span class="tag ">1 player</span></h3><p>Feche o baralho antes da gata derrubar tudo.</p></div>
       </a>
 
@@ -628,7 +515,6 @@
         <div class="capa" style="background: #ff472f">
           <img src="card-flapburger.webp?v=2" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Flap Burger <span class="tag ">1 player</span></h3><p>O lanche criou asas. Fuja das caixas!</p></div>
       </a>
 
@@ -637,7 +523,6 @@
         <div class="capa" style="background: #ffb11f">
           <img src="card-miaudoku.webp" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Miaudoku <span class="tag ">1 player</span></h3><p>Sudoku novo todo dia, com uma gata que cobra em peixe.</p></div>
       </a>
 
@@ -646,7 +531,6 @@
         <div class="capa" style="background: #2b1460">
           <img src="card-campo-minado.webp?v=2" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Campo Minado <span class="tag ">1 player</span></h3><p>Ache as minas com a Pitú antes de bater o ponto.</p></div>
       </a>
 
@@ -655,7 +539,6 @@
         <div class="capa" style="background: #ffb11f">
           <img src="card-campo-miado.webp" alt="" loading="lazy" style="image-rendering: auto;">
         </div>
-        <span class="novo">NOVO!</span>
         <div class="legenda"><h3>Campo Miado <span class="tag ">1 player</span></h3><p>Limpe a caixa de areia sem pisar no cocô.</p></div>
       </a>
 
@@ -1538,7 +1421,7 @@
         <span class="rot">LEITE</span><div class="ops" data-grupo="leite" role="radiogroup" aria-label="Leite"><button type="button" data-v="Sem">Sem leite</button><button type="button" data-v="Vaca" aria-pressed="true">Leite</button><button type="button" data-v="Aveia">Aveia</button></div>
         <span class="rot">EXTRAS</span><div class="ops" data-grupo="extra" role="group" aria-label="Extras"><button type="button" data-v="Canela" aria-pressed="true">Canela</button><button type="button" data-v="Chantilly">Chantilly</button><button type="button" data-v="Açúcar">Açúcar</button></div>
         <button type="button" class="acao" id="cafe-preparar">Preparar ☕</button></div>
-      <div class="prep"><div class="barra"><i id="cafe-barra"></i></div><p id="cafe-frase"></p><span class="sr" id="cafe-pct"></span></div>
+      <div class="prep"><div class="barra"><i id="cafe-barra"></i></div><p id="cafe-frase"></p></div>
       <div class="servido">
         <p class="txt">Esse foi por nossa conta. O próximo pode ficar por você? Os jogos são grátis e um Pix de qualquer valor ajuda a nascer o próximo jogo.</p>
         <div class="vals" role="group" aria-label="Valor"><button type="button" data-v="3" aria-pressed="false">R$ 3</button><button type="button" data-v="5" aria-pressed="true">R$ 5</button><button type="button" data-v="10" aria-pressed="false">R$ 10</button></div>
@@ -1786,216 +1669,6 @@
     </div>
     <button class="l-x" type="button" aria-label="Fechar">✕</button>
   </dialog>
-  <!-- ANIVERSÁRIO: popup de um dia só, para uma pessoa (veja o script logo abaixo). Teste com ?niver na URL -->
-  <dialog id="niver" aria-labelledby="niver-t">
-    <span class="n-selo">HOJE É SEU DIA</span>
-    <h2 id="niver-t" tabindex="-1" autofocus>Feliz aniversário, Noe!</h2>
-    <p class="n-txt">A gata preparou um bolo. Faça um pedido e assopre a vela!</p>
-    <div class="n-cena">
-      <div class="n-mesa"></div>
-      <svg class="n-bolo" viewBox="0 0 140 150" aria-hidden="true"><g stroke="#171614" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <ellipse cx="70" cy="142" rx="68" ry="7" fill="#fff6e6"/>
-        <rect x="8" y="82" width="124" height="56" rx="10" fill="#ffb11f"/>
-        <path d="M8 96q0-14 14-14h96q14 0 14 14v6q-6 10-12 0q-6 12-14 0q-8 14-16 0q-8 12-16 0q-8 14-16 0q-8 12-16 0q-8 14-16 0q-6 10-10 0z" fill="#ff8fb8"/>
-        <rect x="22" y="40" width="96" height="46" rx="10" fill="#ffb11f"/>
-        <path d="M22 54q0-14 14-14h68q14 0 14 14v4q-6 10-12 0q-7 12-14 0q-7 13-14 0q-7 12-14 0q-7 13-14 0q-6 10-10 0z" fill="#fff6e6"/>
-        <rect x="58" y="4" width="10" height="38" rx="3" fill="#fff6e6"/>
-        <path d="M58 14l10-6M58 26l10-6M58 38l10-6" stroke="#0134a7" stroke-width="3"/>
-        <g fill="#f8135b" stroke-width="3"><circle cx="34" cy="112" r="4"/><circle cx="70" cy="118" r="4"/><circle cx="106" cy="112" r="4"/></g>
-        <g class="n-cratera"><path d="M34 44q10-12 36-10q26-2 36 10q-4 12-36 12q-32 0-36-12z" fill="#7a4a2a"/><g fill="#fff6e6" stroke-width="3"><circle cx="20" cy="30" r="5"/><circle cx="118" cy="24" r="4"/><circle cx="128" cy="44" r="3"/><circle cx="10" cy="52" r="3"/></g></g>
-      </g></svg>
-      <div class="n-chama" role="button" aria-label="Chama da vela: toque para apagar"></div>
-      <div class="n-fumaca"></div>
-      <div class="n-gata respira">
-        <img src="/jogos/maquina/img/gata.webp" width="150" height="150" alt="A gata preta da PRISMO">
-        <svg class="n-glace" viewBox="0 0 150 150" aria-hidden="true"><g stroke="#171614" stroke-width="3" stroke-linejoin="round">
-          <path d="M44 58q8-10 18-4q10-8 22-2q12-6 20 4q6 10-2 16q4 10-8 12q-6 8-16 2q-10 6-18-2q-12 2-14-10q-8-8-2-16z" fill="#fff6e6"/>
-          <path d="M58 74q4 8 0 14q-4-6 0-14z" fill="#fff6e6"/>
-          <circle cx="92" cy="60" r="5" fill="#ff8fb8"/><circle cx="54" cy="66" r="4" fill="#ff8fb8"/>
-          <circle cx="76" cy="28" r="8" fill="#f8135b"/><path d="M76 20q2-10 10-12" fill="none"/>
-        </g></svg>
-        <svg class="n-chapeu" viewBox="0 0 44 50" aria-hidden="true"><g stroke="#171614" stroke-width="3" stroke-linejoin="round"><path d="M4 46L22 8l18 38z" fill="#53d37e"/><path d="M10 34l20 0M15 22h12" stroke="#fff6e6" stroke-width="4"/><path d="M4 46L22 8l18 38z" fill="none"/><circle cx="22" cy="7" r="6" fill="#ffb11f"/></g></svg>
-      </div>
-      <div class="n-conf"></div>
-    </div>
-    <div class="n-forca" hidden><i></i></div>
-    <button class="n-mic" type="button">ASSOPRAR NO MICROFONE</button>
-    <p class="n-dica">ou toque na chama</p>
-    <button class="n-x" type="button" aria-label="Fechar">✕</button>
-  </dialog>
-  <script>
-    (() => {
-      // Quem, quando e uma vez só. Para ver o popup em qualquer dia, abra o site com ?niver no endereço.
-      const DIA = "2026-12-16", UID = "nx0ryyzgrpWASY01OtX0ks6mjZF2", NOME = "NOEMATUNA", CHAVE = "prismo-niver-noe-2026";
-      const d = document.getElementById("niver"); if (!d) return;
-      const q = (s) => d.querySelector(s);
-      const chama = q(".n-chama"), fumaca = q(".n-fumaca"), gata = q(".n-gata"), bolo = q(".n-bolo"), btn = q(".n-mic"), dica = q(".n-dica"), forca = q(".n-forca"), barra = forca.querySelector("i"), txt = q(".n-txt"), conf = q(".n-conf");
-      const teste = /[?&]niver\b/.test(location.search);
-      const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-      const ler = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-      let mostrou = false;
-
-      function talvez(info) {
-        if (mostrou) return;
-        if (!teste) {
-          const ehEle = (info && info.uid === UID) || ler("prismo-meu-nome") === NOME;
-          if (hoje() !== DIA || !ehEle || ler(CHAVE)) return;
-        }
-        mostrou = true; abrirQuandoLivre();
-      }
-      function abrirQuandoLivre() {
-        const aberto = document.querySelector("dialog[open]");
-        if (aberto && aberto !== d) { aberto.addEventListener("close", () => setTimeout(abrirQuandoLivre, 300), { once: true }); return; }
-        d.showModal();
-        if (!teste) try { localStorage.setItem(CHAVE, "1"); } catch (e) { /* sem localStorage */ }
-      }
-      window.prismoNiver = talvez;
-      setTimeout(() => talvez(null), teste ? 500 : 1200);
-
-      // ---------- som ----------
-      let ac = null;
-      const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch (e) { ac = null; } return ac; };
-      function nota(f, t0, dur, tipo = "triangle", vol = .18) {
-        const a = audio(); if (!a) return;
-        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
-        o.type = tipo; o.frequency.setValueAtTime(f, t); o.connect(g); g.connect(a.destination);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-        o.start(t); o.stop(t + dur + .05); return o;
-      }
-      function ruido(t0, dur, de, ate, vol = .3) {
-        const a = audio(); if (!a) return;
-        const n = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), c = n.getChannelData(0);
-        for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1;
-        const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + t0;
-        s.buffer = n; f.type = "lowpass"; f.frequency.setValueAtTime(de, t); f.frequency.exponentialRampToValueAtTime(ate, t + dur);
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-        s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
-      }
-      const somApagou = () => ruido(0, .5, 3000, 300, .25);
-      const somFesta = () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, .08 + i * .11, .28, "square", .07));
-      const somSplat = () => { ruido(0, .35, 900, 80, .5); nota(90, 0, .3, "sine", .4); };
-      const somBoing = () => { const o = nota(220, 0, .45, "sine", .25); if (o) o.frequency.exponentialRampToValueAtTime(660, ac.currentTime + .3); };
-      const somMiau = () => { const o = nota(600, 0, .6, "sawtooth", .08); if (o) { o.frequency.linearRampToValueAtTime(900, ac.currentTime + .2); o.frequency.linearRampToValueAtTime(500, ac.currentTime + .6); } };
-
-      // ---------- vela ----------
-      let estado = "acesa", toques = 0, mic = null, laco = 0;
-      function forcaChama(k) { chama.style.scale = (1 - k * .6) + " " + (1 - k * .3); chama.style.rotate = (-k * 45) + "deg"; }
-      chama.addEventListener("click", () => {
-        if (estado !== "acesa") return; audio();
-        toques++; forcaChama(toques / 3.5); ruido(0, .18, 2000, 400, .12);
-        if (toques >= 3) apagar();
-      });
-      btn.addEventListener("click", async () => {
-        if (estado === "fim") { d.close(); return; }
-        if (estado !== "acesa" || mic) return;
-        audio();
-        try {
-          const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-          const a = audio(), fonte = a.createMediaStreamSource(s), an = a.createAnalyser();
-          an.fftSize = 1024; fonte.connect(an); mic = { s, an };
-          const buf = new Float32Array(an.fftSize);
-          let base = 0, amostras = 0, sopro = 0, antes = performance.now();
-          btn.textContent = "ASSOPRE AGORA!"; dica.textContent = "Chegue perto do microfone e assopre com vontade"; forca.hidden = false;
-          const passo = (agora) => {
-            const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
-            an.getFloatTimeDomainData(buf);
-            let r = 0; for (const v of buf) r += v * v; r = Math.sqrt(r / buf.length);
-            if (amostras < 20) { base = (base * amostras + r) / (amostras + 1); amostras++; }
-            const limite = Math.max(.08, base * 4), k = Math.min(1, Math.max(0, (r - base) / (limite * 2)));
-            sopro = r > limite ? sopro + dt * 1.6 : Math.max(0, sopro - dt * .8);
-            forcaChama(Math.max(k, sopro * .8)); barra.style.width = Math.min(100, sopro * 100) + "%";
-            if (sopro >= 1) { apagar(); return; }
-            laco = requestAnimationFrame(passo);
-          };
-          laco = requestAnimationFrame(passo);
-        } catch (e) {
-          btn.hidden = true; dica.textContent = "Sem microfone? Toque 3 vezes na chama para apagar.";
-        }
-      });
-      function pararMic() { cancelAnimationFrame(laco); if (mic) { mic.s.getTracks().forEach((t) => t.stop()); mic = null; } }
-
-      function confete() {
-        const cores = ["#f8135b", "#ffb11f", "#53d37e", "#0134a7", "#fff6e6", "#ff8fb8"];
-        for (let i = 0; i < 46; i++) {
-          const c = document.createElement("i");
-          c.style.left = Math.random() * 100 + "%"; c.style.background = cores[i % cores.length];
-          c.style.animationDuration = 1.6 + Math.random() * 1.6 + "s"; c.style.animationDelay = Math.random() * .5 + "s";
-          conf.append(c); setTimeout(() => c.remove(), 4000);
-        }
-      }
-      function apagar() {
-        if (estado !== "acesa") return; estado = "festa";
-        pararMic(); forca.hidden = true; btn.hidden = true; dica.hidden = true;
-        chama.style.scale = ""; chama.style.rotate = ""; chama.classList.add("apagou"); fumaca.classList.add("sobe"); somApagou();
-        setTimeout(() => { confete(); somFesta(); txt.textContent = "Uhuu! Pedido feito. Ei, gata, o que você vai..."; }, 450);
-        setTimeout(() => {
-          gata.classList.remove("respira"); gata.classList.add("palhaco"); somMiau();
-          setTimeout(() => { bolo.classList.add("amassa", "comido"); gata.classList.add("lambuzada"); somSplat(); txt.textContent = "NÃO! A gata pulou de cara no bolo!"; }, 1390);
-          setTimeout(somBoing, 1900);
-          setTimeout(() => {
-            gata.classList.remove("palhaco"); gata.style.transform = "rotate(-360deg)"; gata.classList.add("torto", "reverencia"); somFesta();
-            txt.textContent = "Ela diz que só estava conferindo se o bolo estava bom. Feliz aniversário, Noe! Que seu ano seja doce (e com menos pelo de gata no bolo).";
-            btn.textContent = "VALEU, GATA!"; btn.hidden = false; estado = "fim";
-          }, 2500);
-        }, 1300);
-      }
-
-      // fechar: X, clicar fora ou Esc
-      q(".n-x").addEventListener("click", () => d.close());
-      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-      d.addEventListener("close", pararMic);
-    })();
-  </script>
-  <!-- ANIVERSÁRIO DA KARLA: pop-up de presente até domingo 20/12/2026 às 23:59 (horário de Brasília). Teste com ?presente -->
-  <dialog id="presente" aria-labelledby="presente-t">
-    <button class="pr-x" type="button" aria-label="Fechar">✕</button>
-    <div class="pr-arte"><div class="pr-cena"><svg class="pr-balao" style="left:186px;top:0px;rotate:-8deg" viewBox="0 0 44 80" aria-hidden="true"><path d="M22 52 Q20 66 24 78" stroke="#fff6e6" stroke-width="2" fill="none"/><ellipse cx="22" cy="24" rx="19" ry="23" fill="#f8135b" stroke="#171614" stroke-width="3.5"/><path d="M18 46l4 6 4-6z" fill="#f8135b" stroke="#171614" stroke-width="3" stroke-linejoin="round"/><ellipse cx="15" cy="15" rx="4" ry="7" fill="#fff" opacity=".5"/></svg><svg class="pr-balao" style="left:228px;top:18px;rotate:10deg" viewBox="0 0 44 80" aria-hidden="true"><path d="M22 52 Q20 66 24 78" stroke="#fff6e6" stroke-width="2" fill="none"/><ellipse cx="22" cy="24" rx="19" ry="23" fill="#ffb11f" stroke="#171614" stroke-width="3.5"/><path d="M18 46l4 6 4-6z" fill="#ffb11f" stroke="#171614" stroke-width="3" stroke-linejoin="round"/><ellipse cx="15" cy="15" rx="4" ry="7" fill="#fff" opacity=".5"/></svg><svg class="pr-balao" style="left:120px;top:6px;rotate:-14deg" viewBox="0 0 44 80" aria-hidden="true"><path d="M22 52 Q20 66 24 78" stroke="#fff6e6" stroke-width="2" fill="none"/><ellipse cx="22" cy="24" rx="19" ry="23" fill="#53d37e" stroke="#171614" stroke-width="3.5"/><path d="M18 46l4 6 4-6z" fill="#53d37e" stroke="#171614" stroke-width="3" stroke-linejoin="round"/><ellipse cx="15" cy="15" rx="4" ry="7" fill="#fff" opacity=".5"/></svg><div class="pr-mesa"></div><img class="pr-gata" src="/jogos/maquina/img/gata.webp" width="150" height="150" alt="A gata preta da PRISMO de chapéu de festa"><svg class="pr-chapeu" viewBox="0 0 44 54" aria-hidden="true"><g stroke="#171614" stroke-width="3" stroke-linejoin="round"><path d="M4 50L22 10l18 40z" fill="#53d37e"/><path d="M11 36l22 0M16 24h12" stroke="#fff6e6" stroke-width="4"/><path d="M4 50L22 10l18 40z" fill="none"/><circle cx="22" cy="8" r="6" fill="#ffb11f"/></g></svg><svg class="pr-bolo" viewBox="0 0 140 150" aria-hidden="true"><g stroke="#171614" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-        <ellipse cx="70" cy="142" rx="68" ry="7" fill="#fff6e6"/>
-        <rect x="8" y="82" width="124" height="56" rx="10" fill="#ffb11f"/>
-        <path d="M8 96q0-14 14-14h96q14 0 14 14v6q-6 10-12 0q-6 12-14 0q-8 14-16 0q-8 12-16 0q-8 14-16 0q-8 12-16 0q-8 14-16 0q-6 10-10 0z" fill="#ff8fb8"/>
-        <rect x="22" y="40" width="96" height="46" rx="10" fill="#ffb11f"/>
-        <path d="M22 54q0-14 14-14h68q14 0 14 14v4q-6 10-12 0q-7 12-14 0q-7 13-14 0q-7 12-14 0q-7 13-14 0q-6 10-10 0z" fill="#fff6e6"/>
-        <rect x="58" y="4" width="10" height="38" rx="3" fill="#fff6e6"/>
-        <path d="M58 14l10-6M58 26l10-6M58 38l10-6" stroke="#0134a7" stroke-width="3"/>
-        <g fill="#f8135b" stroke-width="3"><circle cx="34" cy="112" r="4"/><circle cx="70" cy="118" r="4"/><circle cx="106" cy="112" r="4"/></g>
-        <g class="n-cratera" style="display:none"><path d="M34 44q10-12 36-10q26-2 36 10q-4 12-36 12q-32 0-36-12z" fill="#7a4a2a"/><g fill="#fff6e6" stroke-width="3"><circle cx="20" cy="30" r="5"/><circle cx="118" cy="24" r="4"/><circle cx="128" cy="44" r="3"/><circle cx="10" cy="52" r="3"/></g></g>
-      </g></svg><div class="pr-chama"></div></div></div>
-    <div class="pr-txt">
-      <span class="pr-selo">FIM DE SEMANA DE ANIVERSÁRIO</span>
-      <h2 id="presente-t" tabindex="-1" autofocus>É meu aniversário!</h2>
-      <p>Oi! Eu sou a Karla, criadora da PRISMO. Neste fim de semana eu faço aniversário, e o presente que eu mais queria é ver o site crescer. Se você curte os jogos, que tal contribuir com qualquer valor? Isso ajuda a manter tudo no ar e a criar jogos novos.</p>
-      <div class="pr-pix"><div class="pr-qr" title="QR code do Pix, qualquer valor"><svg viewBox="0 0 45 45" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM20 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM32 0h1v1h-1zM36 0h1v1h-1zM38 0h1v1h-1zM39 0h1v1h-1zM40 0h1v1h-1zM41 0h1v1h-1zM42 0h1v1h-1zM43 0h1v1h-1zM44 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM25 1h1v1h-1zM26 1h1v1h-1zM27 1h1v1h-1zM28 1h1v1h-1zM29 1h1v1h-1zM30 1h1v1h-1zM33 1h1v1h-1zM35 1h1v1h-1zM38 1h1v1h-1zM44 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM25 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM35 2h1v1h-1zM38 2h1v1h-1zM40 2h1v1h-1zM41 2h1v1h-1zM42 2h1v1h-1zM44 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM21 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM30 3h1v1h-1zM31 3h1v1h-1zM33 3h1v1h-1zM35 3h1v1h-1zM36 3h1v1h-1zM38 3h1v1h-1zM40 3h1v1h-1zM41 3h1v1h-1zM42 3h1v1h-1zM44 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM38 4h1v1h-1zM40 4h1v1h-1zM41 4h1v1h-1zM42 4h1v1h-1zM44 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM24 5h1v1h-1zM25 5h1v1h-1zM28 5h1v1h-1zM29 5h1v1h-1zM30 5h1v1h-1zM32 5h1v1h-1zM33 5h1v1h-1zM38 5h1v1h-1zM44 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h1v1h-1zM39 6h1v1h-1zM40 6h1v1h-1zM41 6h1v1h-1zM42 6h1v1h-1zM43 6h1v1h-1zM44 6h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM32 7h1v1h-1zM36 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM23 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM31 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM40 8h1v1h-1zM43 8h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM33 9h1v1h-1zM36 9h1v1h-1zM37 9h1v1h-1zM39 9h1v1h-1zM41 9h1v1h-1zM44 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM27 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM33 10h1v1h-1zM36 10h1v1h-1zM37 10h1v1h-1zM40 10h1v1h-1zM41 10h1v1h-1zM42 10h1v1h-1zM44 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM33 11h1v1h-1zM35 11h1v1h-1zM38 11h1v1h-1zM43 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM37 12h1v1h-1zM39 12h1v1h-1zM40 12h1v1h-1zM41 12h1v1h-1zM44 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM43 13h1v1h-1zM1 14h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM39 14h1v1h-1zM43 14h1v1h-1zM2 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM35 15h1v1h-1zM36 15h1v1h-1zM37 15h1v1h-1zM38 15h1v1h-1zM39 15h1v1h-1zM40 15h1v1h-1zM44 15h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM38 16h1v1h-1zM39 16h1v1h-1zM40 16h1v1h-1zM0 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM22 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM33 17h1v1h-1zM34 17h1v1h-1zM35 17h1v1h-1zM37 17h1v1h-1zM41 17h1v1h-1zM42 17h1v1h-1zM43 17h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM29 18h1v1h-1zM32 18h1v1h-1zM34 18h1v1h-1zM38 18h1v1h-1zM42 18h1v1h-1zM44 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM34 19h1v1h-1zM37 19h1v1h-1zM38 19h1v1h-1zM39 19h1v1h-1zM40 19h1v1h-1zM41 19h1v1h-1zM43 19h1v1h-1zM0 20h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM34 20h1v1h-1zM36 20h1v1h-1zM37 20h1v1h-1zM38 20h1v1h-1zM39 20h1v1h-1zM40 20h1v1h-1zM41 20h1v1h-1zM42 20h1v1h-1zM44 20h1v1h-1zM0 21h1v1h-1zM1 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM33 21h1v1h-1zM35 21h1v1h-1zM36 21h1v1h-1zM40 21h1v1h-1zM41 21h1v1h-1zM44 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM31 22h1v1h-1zM34 22h1v1h-1zM36 22h1v1h-1zM38 22h1v1h-1zM40 22h1v1h-1zM42 22h1v1h-1zM44 22h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM33 23h1v1h-1zM36 23h1v1h-1zM40 23h1v1h-1zM41 23h1v1h-1zM43 23h1v1h-1zM44 23h1v1h-1zM0 24h1v1h-1zM1 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM35 24h1v1h-1zM36 24h1v1h-1zM37 24h1v1h-1zM38 24h1v1h-1zM39 24h1v1h-1zM40 24h1v1h-1zM41 24h1v1h-1zM44 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM28 25h1v1h-1zM31 25h1v1h-1zM32 25h1v1h-1zM33 25h1v1h-1zM35 25h1v1h-1zM36 25h1v1h-1zM38 25h1v1h-1zM44 25h1v1h-1zM0 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM22 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM33 26h1v1h-1zM35 26h1v1h-1zM38 26h1v1h-1zM44 26h1v1h-1zM0 27h1v1h-1zM1 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM7 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM22 27h1v1h-1zM26 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM33 27h1v1h-1zM35 27h1v1h-1zM39 27h1v1h-1zM40 27h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM38 28h1v1h-1zM39 28h1v1h-1zM43 28h1v1h-1zM44 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM27 29h1v1h-1zM28 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM39 29h1v1h-1zM1 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM20 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM36 30h1v1h-1zM38 30h1v1h-1zM41 30h1v1h-1zM43 30h1v1h-1zM44 30h1v1h-1zM0 31h1v1h-1zM1 31h1v1h-1zM8 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM19 31h1v1h-1zM21 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM27 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM32 31h1v1h-1zM36 31h1v1h-1zM38 31h1v1h-1zM39 31h1v1h-1zM43 31h1v1h-1zM1 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM9 32h1v1h-1zM11 32h1v1h-1zM15 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM32 32h1v1h-1zM34 32h1v1h-1zM37 32h1v1h-1zM39 32h1v1h-1zM40 32h1v1h-1zM42 32h1v1h-1zM1 33h1v1h-1zM2 33h1v1h-1zM3 33h1v1h-1zM4 33h1v1h-1zM7 33h1v1h-1zM8 33h1v1h-1zM9 33h1v1h-1zM13 33h1v1h-1zM15 33h1v1h-1zM19 33h1v1h-1zM22 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM29 33h1v1h-1zM31 33h1v1h-1zM33 33h1v1h-1zM35 33h1v1h-1zM36 33h1v1h-1zM37 33h1v1h-1zM38 33h1v1h-1zM43 33h1v1h-1zM4 34h1v1h-1zM6 34h1v1h-1zM8 34h1v1h-1zM14 34h1v1h-1zM15 34h1v1h-1zM16 34h1v1h-1zM17 34h1v1h-1zM20 34h1v1h-1zM21 34h1v1h-1zM23 34h1v1h-1zM26 34h1v1h-1zM32 34h1v1h-1zM33 34h1v1h-1zM34 34h1v1h-1zM37 34h1v1h-1zM38 34h1v1h-1zM40 34h1v1h-1zM42 34h1v1h-1zM43 34h1v1h-1zM44 34h1v1h-1zM1 35h1v1h-1zM2 35h1v1h-1zM3 35h1v1h-1zM4 35h1v1h-1zM7 35h1v1h-1zM9 35h1v1h-1zM11 35h1v1h-1zM12 35h1v1h-1zM13 35h1v1h-1zM17 35h1v1h-1zM19 35h1v1h-1zM26 35h1v1h-1zM27 35h1v1h-1zM28 35h1v1h-1zM29 35h1v1h-1zM31 35h1v1h-1zM34 35h1v1h-1zM37 35h1v1h-1zM38 35h1v1h-1zM39 35h1v1h-1zM40 35h1v1h-1zM41 35h1v1h-1zM43 35h1v1h-1zM44 35h1v1h-1zM0 36h1v1h-1zM3 36h1v1h-1zM4 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM9 36h1v1h-1zM11 36h1v1h-1zM13 36h1v1h-1zM15 36h1v1h-1zM17 36h1v1h-1zM20 36h1v1h-1zM21 36h1v1h-1zM22 36h1v1h-1zM23 36h1v1h-1zM24 36h1v1h-1zM25 36h1v1h-1zM26 36h1v1h-1zM27 36h1v1h-1zM28 36h1v1h-1zM29 36h1v1h-1zM30 36h1v1h-1zM32 36h1v1h-1zM33 36h1v1h-1zM34 36h1v1h-1zM36 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM39 36h1v1h-1zM40 36h1v1h-1zM41 36h1v1h-1zM42 36h1v1h-1zM43 36h1v1h-1zM8 37h1v1h-1zM12 37h1v1h-1zM13 37h1v1h-1zM14 37h1v1h-1zM15 37h1v1h-1zM16 37h1v1h-1zM19 37h1v1h-1zM20 37h1v1h-1zM24 37h1v1h-1zM25 37h1v1h-1zM31 37h1v1h-1zM34 37h1v1h-1zM35 37h1v1h-1zM36 37h1v1h-1zM40 37h1v1h-1zM41 37h1v1h-1zM44 37h1v1h-1zM0 38h1v1h-1zM1 38h1v1h-1zM2 38h1v1h-1zM3 38h1v1h-1zM4 38h1v1h-1zM5 38h1v1h-1zM6 38h1v1h-1zM9 38h1v1h-1zM12 38h1v1h-1zM16 38h1v1h-1zM17 38h1v1h-1zM20 38h1v1h-1zM22 38h1v1h-1zM24 38h1v1h-1zM26 38h1v1h-1zM31 38h1v1h-1zM34 38h1v1h-1zM35 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM42 38h1v1h-1zM44 38h1v1h-1zM0 39h1v1h-1zM6 39h1v1h-1zM10 39h1v1h-1zM12 39h1v1h-1zM15 39h1v1h-1zM16 39h1v1h-1zM18 39h1v1h-1zM19 39h1v1h-1zM20 39h1v1h-1zM24 39h1v1h-1zM25 39h1v1h-1zM27 39h1v1h-1zM28 39h1v1h-1zM30 39h1v1h-1zM32 39h1v1h-1zM33 39h1v1h-1zM35 39h1v1h-1zM36 39h1v1h-1zM40 39h1v1h-1zM41 39h1v1h-1zM0 40h1v1h-1zM2 40h1v1h-1zM3 40h1v1h-1zM4 40h1v1h-1zM6 40h1v1h-1zM8 40h1v1h-1zM11 40h1v1h-1zM12 40h1v1h-1zM13 40h1v1h-1zM15 40h1v1h-1zM17 40h1v1h-1zM19 40h1v1h-1zM20 40h1v1h-1zM21 40h1v1h-1zM22 40h1v1h-1zM23 40h1v1h-1zM24 40h1v1h-1zM27 40h1v1h-1zM28 40h1v1h-1zM29 40h1v1h-1zM30 40h1v1h-1zM34 40h1v1h-1zM36 40h1v1h-1zM37 40h1v1h-1zM38 40h1v1h-1zM39 40h1v1h-1zM40 40h1v1h-1zM41 40h1v1h-1zM44 40h1v1h-1zM0 41h1v1h-1zM2 41h1v1h-1zM3 41h1v1h-1zM4 41h1v1h-1zM6 41h1v1h-1zM10 41h1v1h-1zM13 41h1v1h-1zM14 41h1v1h-1zM15 41h1v1h-1zM18 41h1v1h-1zM19 41h1v1h-1zM21 41h1v1h-1zM22 41h1v1h-1zM23 41h1v1h-1zM24 41h1v1h-1zM27 41h1v1h-1zM28 41h1v1h-1zM29 41h1v1h-1zM30 41h1v1h-1zM32 41h1v1h-1zM33 41h1v1h-1zM35 41h1v1h-1zM38 41h1v1h-1zM41 41h1v1h-1zM42 41h1v1h-1zM44 41h1v1h-1zM0 42h1v1h-1zM2 42h1v1h-1zM3 42h1v1h-1zM4 42h1v1h-1zM6 42h1v1h-1zM8 42h1v1h-1zM9 42h1v1h-1zM10 42h1v1h-1zM12 42h1v1h-1zM16 42h1v1h-1zM20 42h1v1h-1zM22 42h1v1h-1zM23 42h1v1h-1zM24 42h1v1h-1zM27 42h1v1h-1zM30 42h1v1h-1zM32 42h1v1h-1zM33 42h1v1h-1zM35 42h1v1h-1zM38 42h1v1h-1zM41 42h1v1h-1zM42 42h1v1h-1zM44 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM11 43h1v1h-1zM12 43h1v1h-1zM13 43h1v1h-1zM14 43h1v1h-1zM15 43h1v1h-1zM17 43h1v1h-1zM18 43h1v1h-1zM19 43h1v1h-1zM20 43h1v1h-1zM21 43h1v1h-1zM23 43h1v1h-1zM24 43h1v1h-1zM26 43h1v1h-1zM27 43h1v1h-1zM29 43h1v1h-1zM30 43h1v1h-1zM31 43h1v1h-1zM32 43h1v1h-1zM34 43h1v1h-1zM36 43h1v1h-1zM37 43h1v1h-1zM38 43h1v1h-1zM39 43h1v1h-1zM43 43h1v1h-1zM0 44h1v1h-1zM1 44h1v1h-1zM2 44h1v1h-1zM3 44h1v1h-1zM4 44h1v1h-1zM5 44h1v1h-1zM6 44h1v1h-1zM8 44h1v1h-1zM9 44h1v1h-1zM12 44h1v1h-1zM14 44h1v1h-1zM15 44h1v1h-1zM19 44h1v1h-1zM20 44h1v1h-1zM22 44h1v1h-1zM24 44h1v1h-1zM25 44h1v1h-1zM26 44h1v1h-1zM31 44h1v1h-1zM32 44h1v1h-1zM34 44h1v1h-1zM37 44h1v1h-1zM41 44h1v1h-1zM43 44h1v1h-1zM44 44h1v1h-1z" fill="#171614"/></svg></div><div class="pr-chave"><small>CHAVE PIX</small><b>vizonekarla@gmail.com</b><button class="pr-copiar" type="button">COPIAR CHAVE</button></div></div>
-      <p class="pr-obg">Obrigada pelo carinho! A gata promete não comer o bolo desta vez.</p>
-      <button class="pr-nao" type="button">Agora não</button>
-    </div>
-  </dialog>
-  <script>
-    (() => {
-      // Aparece ao abrir o site, uma vez por dia por pessoa, até domingo 20/12/2026 às 23:59 em Brasília.
-      const FIM = Date.parse("2026-12-20T23:59:59-03:00"), CHAVE = "prismo-presente-niver";
-      const d = document.getElementById("presente"); if (!d) return;
-      const teste = /[?&]presente\b/.test(location.search);
-      const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-      let visto = null; try { visto = localStorage.getItem(CHAVE); } catch (e) {}
-      if (!teste && (Date.now() > FIM || visto === hoje)) return;
-      setTimeout(() => {
-        if (document.querySelector("dialog[open]")) return;
-        d.showModal();
-        if (!teste) try { localStorage.setItem(CHAVE, hoje); } catch (e) {}
-      }, 600);
-      const btn = d.querySelector(".pr-copiar");
-      btn.addEventListener("click", async () => {
-        const chave = "vizonekarla@gmail.com";
-        try { await navigator.clipboard.writeText(chave); }
-        catch (e) { const t = document.createElement("textarea"); t.value = chave; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
-        btn.classList.add("ok"); btn.textContent = "COPIADA! OBRIGADA";
-        setTimeout(() => { btn.classList.remove("ok"); btn.textContent = "COPIAR CHAVE"; }, 2500);
-      });
-      d.querySelector(".pr-x").addEventListener("click", () => d.close());
-      d.querySelector(".pr-nao").addEventListener("click", () => d.close());
-      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
-    })();
-  </script>
   <dialog id="maq-d" aria-label="Máquina de bichinhos"><iframe title="Máquina de bichinhos PRISMO" allow="fullscreen"></iframe></dialog>
   <script type="module">
     const BASE = "/jogos/maquina/";
@@ -2044,7 +1717,6 @@
       };
       C.B.aoMudarConta((c) => { info = c; desenhar(); });
       C.B.aoMudarEu((p) => { eu = p; desenhar(); });
-      C.B.aoMudarConta((c) => window.prismoNiver && window.prismoNiver(c));   // popup de aniversário
       return C;
     }).catch((e) => { console.error(e); });
     $("nav-entrar").addEventListener("click", async () => (await pronto)?.abrir("entrar"));
