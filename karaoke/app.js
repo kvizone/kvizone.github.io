@@ -8,16 +8,12 @@ const limpo = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").
 const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) e.className = cl; if (txt != null) e.textContent = txt; return e; };
 
 /* ---------- cenas ---------- */
-{
-  let d = "M0 4Q111 56 222 4", b = "";
-  for (const t of [.2, .5, .8]) { const x = 222 * t, y = 4 + 104 * t * (1 - t); b += `<circle cx='${x}' cy='${y + 13}' r='17' fill='#ffb64d' opacity='.22'/><rect x='${x - 3}' y='${y}' width='6' height='7' fill='#1c110e'/><ellipse cx='${x}' cy='${y + 13}' rx='5.5' ry='7.5' fill='#ffe2a0'/>`; }
-  const varal = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='222' height='74'><path d='${d}' fill='none' stroke='#120a08' stroke-width='3'/>${b}</svg>`)}")`;
-  for (const c of todos("[data-cena]")) {
-    const g = c.dataset.cena;
-    c.innerHTML = `<div class="parede"></div><div class="brilho"></div><div class="facho"></div><div class="cortina e"></div><div class="cortina d"></div><svg class="tablado"><use href="#palco"/></svg><img class="${g}" src="img/${g}.webp" alt=""><div class="varal"></div>`;
-  }
-  for (const v of todos(".varal")) v.style.backgroundImage = varal;
+for (const c of todos("[data-cena]")) {
+  const g = c.dataset.cena;
+  c.innerHTML = `<div class="parede"></div><div class="azulejo"></div><div class="chao"></div><img class="mesa" src="img/mesa.webp" alt=""><img class="engradado" src="img/engradado.webp" alt=""><img class="${g}" src="img/${g}.webp" alt="">${g === "gata" ? '<img class="nota n1" src="img/nota.webp" alt=""><img class="nota n2" src="img/nota.webp" alt="">' : ""}<div class="varal"></div>`;
 }
+// no iPhone, campo com letra pequena dá zoom sozinho ao tocar: isto evita (o zoom com os dedos continua)
+if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.querySelector("meta[name=viewport]").content += ", maximum-scale=1";
 
 /* ---------- estado ---------- */
 let banco = null, S = null;            // S: a sala em que estou
