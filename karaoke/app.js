@@ -262,10 +262,14 @@ function quase(a, b) {
   const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
 function parecida(m, ps) { const w = (m.t + " " + m.a).split(" "); return ps.every((p) => w.some((x) => (p.length < 4 ? x === p : x.startsWith(p) || quase(p, x)))); }
-function listar() {
-  const q = limpo(el("q").value), ps = q.split(" ").filter(Boolean); el("limpa").hidden = !el("q").value;
-  const l = ps.length ? MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]) : INICIO;
+function achar(q) {
+  const ps = q.split(" ").filter(Boolean); if (!ps.length) return INICIO;
+  const l = MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]);
   if (!l.length && ps.some((p) => p.length > 3)) for (const m of MUSICAS) if (parecida(m, ps)) l.push(m);
+  return l;
+}
+function listar() {
+  const l = achar(limpo(el("q").value)); el("limpa").hidden = !el("q").value;
   achadas = l; el("lista").replaceChildren(...(l.length ? [] : [cria("li", "nada", "Não achamos essa. Tente outro nome ou o artista.")])); el("lista").scrollTop = 0; maisLista();
 }
 let achadas = [];
@@ -287,9 +291,34 @@ async function pedir(m) {
 }
 let focoAntes = null;
 function abrirBusca() { focoAntes = document.activeElement; el("q").value = ""; el("busca").hidden = false; el("sala").classList.add("escolhendo"); listar(); if (matchMedia("(min-width: 900px) and (pointer: fine)").matches) el("q").focus(); else el("busca-volta").focus({ focusVisible: false }); }
-function fecharBusca() { el("busca").hidden = true; el("sala").classList.remove("escolhendo"); if (focoAntes) focoAntes.focus({ focusVisible: false }); }
+function fecharBusca() { pararFala(); el("busca").hidden = true; el("sala").classList.remove("escolhendo"); if (focoAntes) focoAntes.focus({ focusVisible: false }); }
 for (const b of todos(".escolher")) b.onclick = abrirBusca;
-el("busca-volta").onclick = fecharBusca; el("q").oninput = listar; el("limpa").onclick = () => { el("q").value = ""; listar(); el("q").focus(); };
+el("busca-volta").onclick = fecharBusca; el("q").oninput = () => { if (ouvindo) pararFala(); listar(); }; el("limpa").onclick = () => { el("q").value = ""; listar(); el("q").focus(); };
+
+/* ---------- busca por voz: quem transforma a fala em texto é o próprio navegador ---------- */
+const Fala = window.SpeechRecognition || window.webkitSpeechRecognition; let ouvindo = null;
+// "quero cantar complicated da avril lavigne" -> "complicated avril lavigne"
+const soMusica = (t) => limpo(t).replace(/^(eu )?(quero|queria|vou|bora|pode|coloca|coloque|toca|toque|procura|procure|busca|busque)( (cantar|ouvir|colocar|tocar|a|o|uma?))*( musica)? /, "").replace(/^(a )?musica /, "");
+function melhorFala(frases) {
+  for (const f of frases) { const q = limpo(f); if (q && achar(q).length) return f; }
+  const curtas = frases.map((f) => soMusica(f)).filter(Boolean);
+  for (const q of curtas) if (achar(q).length) return q;
+  const sem = curtas.map((q) => q.split(" ").filter((p) => !/^(a|o|as|os|da|do|das|dos|de|e|by|the|com|no|na)$/.test(p)));
+  for (const p of sem) if (p.length && achar(p.join(" ")).length) return p.join(" ");
+  // o navegador às vezes erra uma palavra: tenta sem ela
+  for (const p of sem) if (p.length > 2) for (let i = p.length - 1; i >= 0; i--) { const q = p.filter((_, k) => k !== i).join(" "); if (achar(q).length) return q; }
+  return frases[0] || "";
+}
+function pararFala() { if (ouvindo) { const o = ouvindo; ouvindo = null; try { o.abort(); } catch (e) { /* já parou */ } } el("falar").setAttribute("aria-pressed", "false"); el("falar").setAttribute("aria-label", "Buscar por voz"); el("q").placeholder = "Música ou artista"; }
+el("falar").hidden = !Fala;
+el("falar").onclick = () => {
+  if (ouvindo) return pararFala(); const o = new Fala(); o.lang = "pt-BR"; o.interimResults = true; o.maxAlternatives = 5; let veio = false;
+  o.onresult = (e) => { if (ouvindo !== o) return; const r = e.results[e.results.length - 1], frases = [...r].map((x) => x.transcript.trim()).filter(Boolean); if (!frases.length) return; veio = true; el("q").value = r.isFinal ? melhorFala(frases) : frases[0]; if (r.isFinal) { listar(); pararFala(); } };
+  o.onerror = (e) => { if (ouvindo !== o) return; pararFala(); if (e.error !== "aborted") recado({ "not-allowed": "Permita o uso do microfone no navegador para buscar por voz.", "service-not-allowed": "Este navegador não liberou a busca por voz.", "audio-capture": "Não encontramos um microfone.", "no-speech": "Não ouvimos nada. Tente de novo.", network: "A busca por voz precisa de internet." }[e.error] || "A busca por voz falhou. Tente de novo.", true); };
+  o.onend = () => { if (ouvindo !== o) return; pararFala(); if (veio) listar(); };
+  el("q").blur(); el("q").value = ""; listar(); ouvindo = o; el("falar").setAttribute("aria-pressed", "true"); el("falar").setAttribute("aria-label", "Parar de ouvir"); el("q").placeholder = "Fale a música…";
+  try { o.start(); } catch (e) { pararFala(); recado("A busca por voz falhou. Tente de novo.", true); }
+};
 el("q").onkeydown = (e) => { if (e.key === "Enter") el("q").blur(); };
 
 /* ---------- janelas, convite, tela cheia ---------- */
