@@ -152,11 +152,11 @@ async function enviarReacoes() {
 }
 function pintarReacoes() { for (const b of el("reacoes").children) b.disabled = !S.palco; }
 function pular(t) {
-  const b = el("reacoes").querySelector(`[data-t=${t}]`), v = el("voos"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); if (v.childElementCount > 40) return;
-  const d = document.createElement("div"); d.innerHTML = ic("r-" + t); const i = d.firstChild, w = v.clientWidth, meio = !el("sala").classList.contains("com-video") && w > 200;
-  // com a gata no palco, sobem pelos lados dela; com vídeo, na faixa livre (nunca em cima da letra)
-  const x = meio ? (Math.random() < .5 ? .08 + Math.random() * .24 : .66 + Math.random() * .24) : Math.random();
-  i.style.left = Math.max(0, x * (w - 34)) + "px"; i.style.setProperty("--giro", Math.random() * 50 - 25 + "deg"); i.style.animationDuration = 2.2 + Math.random() * .9 + "s"; i.addEventListener("animationend", () => i.remove()); v.append(i);
+  const b = el("reacoes").querySelector(`[data-t=${t}]`), v = el("voos"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); if (v.childElementCount > 60) return;
+  const d = document.createElement("div"); d.innerHTML = ic("r-" + t); const i = d.firstChild, tam = 28 + Math.random() * 20;
+  // sobem pela tela inteira, em tamanhos e tempos diferentes; o vídeo fica na frente (o YouTube não deixa cobrir o player)
+  const faixa = Math.max(0, Math.random() * (54 - tam)), x = estaCheia() && Math.random() < .75 ? (Math.random() < .5 ? `left:${faixa}px` : `left:calc(100% - ${tam + faixa}px)`) : `left:calc(${(Math.random() * 100).toFixed(1)}% - ${(Math.random() * tam).toFixed(0)}px)`;
+  i.style.cssText = `${x};width:${tam}px;height:${tam}px;--giro:${(Math.random() * 60 - 30).toFixed(0)}deg;--lado:${estaCheia() ? 0 : (Math.random() * 80 - 40).toFixed(0)}px;animation-duration:${(3 + Math.random() * 1.6).toFixed(2)}s`; i.addEventListener("animationend", () => i.remove()); v.append(i);
 }
 function trocouPalco() {
   const id = S.palco ? S.palco.id : ""; if (id === S.vez) return; S.vez = id; S.envio = []; if (S.pararReac) S.pararReac(); S.pararReac = null; if (!id) return;
