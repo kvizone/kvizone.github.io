@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Buscar músicas que faltam | Karaokê</title>
+<link rel="stylesheet" href="../estilo.css?v=8">
+<style>main { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; display: grid; gap: 16px; } h1 { font-size: 24px; } p { color: var(--suave); } progress { width: 100%; height: 14px; } #erro { color: var(--erro); padding: 0; }</style></head>
+<body><main>
+<h1>Buscar músicas que faltam</h1>
+<p>Procura uma por uma as músicas conhecidas que ficaram de fora. Se o limite do dia acabar, abra de novo amanhã: continua de onde parou.</p>
+<input id="chave" class="campo" type="password" placeholder="Chave da API do YouTube" aria-label="Chave da API do YouTube" autocomplete="off">
+<button id="ir" class="btn claro" type="button">1. Buscar</button>
+<p id="erro" role="alert"></p><progress id="pg" value="0" max="1"></progress><p id="st" role="status"></p>
+<button id="baixar" class="btn claro" type="button" hidden>2. Baixar o arquivo</button>
+</main>
+<script type="module">
+const LISTA = `Crazy in Love|Beyoncé
+Single Ladies|Beyoncé
+Irreplaceable|Beyoncé
+Teenage Dream|Katy Perry
+Last Friday Night|Katy Perry
+Party in the U.S.A.|Miley Cyrus
+Espresso|Sabrina Carpenter
+Taste|Sabrina Carpenter
+Good Luck, Babe!|Chappell Roan
+Hot to Go!|Chappell Roan
+Sk8er Boi|Avril Lavigne
+My Happy Ending|Avril Lavigne
+Nobody's Home|Avril Lavigne
+Inalcanzable|RBD
+Ser o Parecer|RBD
+Aún Hay Algo|RBD
+Celestial|RBD
+Ojos Así|Shakira
+Everybody|Backstreet Boys
+Girls Just Want to Have Fun|Cyndi Lauper
+Y.M.C.A.|Village People
+Under Pressure|Queen
+Roxanne|The Police
+Before He Cheats|Carrie Underwood
+Highway to Hell|AC/DC
+Welcome to the Jungle|Guns N' Roses
+Paradise City|Guns N' Roses
+Patience|Guns N' Roses
+All the Small Things|Blink-182
+I Miss You|Blink-182
+American Idiot|Green Day
+Misery Business|Paramore
+Que País É Este|Legião Urbana
+O Último Pôr do Sol|Lenine
+Brasil|Cazuza
+Chega de Saudade|João Gilberto
+Prefixo de Verão|Banda Mel
+Swing da Cor|Daniela Mercury
+Segura o Tchan|É o Tchan
+Éguinha Pocotó|MC Serginho
+10%|Maiara e Maraisa
+Levada Louca|Banda Eva
+Magrela Fever|Baco Exu do Blues
+333|Matuê
+Coração de Quatro|Henrique e Juliano
+Aí Já Era|Jorge e Mateus
+Arrepia|Zé Neto e Cristiano
+Do Leme ao Pontal|Tim Maia
+Paralelas|Belchior
+Medo de Avião|Belchior
+Pra Começar|Marina Lima
+A Dois Passos do Paraíso|Blitz
+Rádio Pirata|RPM
+Alvorada Voraz|RPM
+Loiras Geladas|RPM
+Tic Tic Nervoso|Magazine
+O Quereres|Caetano Veloso
+Proposta|Roberto Carlos
+Atirei o Pau no Gato|Infantil
+Baby Shark|Pinkfong
+Too Sweet|Hozier
+Messy|Lola Young
+Bruises|Lewis Capaldi
+Stronger|Kelly Clarkson
+Unwritten|Natasha Bedingfield
+Pocketful of Sunshine|Natasha Bedingfield
+Going Under|Evanescence
+What Is Love|Haddaway
+Rhythm Is a Dancer|Snap!
+Gangsta's Paradise|Coolio
+What's Love Got to Do with It|Tina Turner
+The Best|Tina Turner
+Hurt|Johnny Cash
+Whole Lotta Love|Led Zeppelin
+Crazy Train|Ozzy Osbourne
+When I Come Around|Green Day
+Dance, Dance|Fall Out Boy
+Sugar, We're Goin Down|Fall Out Boy
+Scar Tissue|Red Hot Chili Peppers
+Otherside|Red Hot Chili Peppers
+Best of You|Foo Fighters
+The Pretender|Foo Fighters`.split("\n").map((l) => l.split("|"));
+const el = (i) => document.getElementById(i), limpo = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’´`.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+let feito = {}; try { feito = JSON.parse(localStorage.getItem("karaoke-faltam") || "{}"); } catch (e) { /* começa do zero */ }
+const guarda = () => { try { localStorage.setItem("karaoke-faltam", JSON.stringify(feito)); } catch (e) { /* segue só na aba */ } };
+const chave = ([n, a]) => n + "|" + a;
+function mostra() { const f = LISTA.filter((m) => feito[chave(m)]), ok = f.filter((m) => feito[chave(m)].length).length; el("pg").max = LISTA.length; el("pg").value = f.length; el("st").textContent = f.length ? `${f.length} de ${LISTA.length} procuradas · ${ok} encontradas` : ""; el("baixar").hidden = !ok; }
+async function api(rec, q) { let r; try { r = await fetch(`https://www.googleapis.com/youtube/v3/${rec}?` + new URLSearchParams({ ...q, key: el("chave").value.trim() })); } catch (e) { throw new Error("A internet falhou. Tente de novo."); } const d = await r.json(); if (r.ok) return d; const m = JSON.stringify(d.error || ""); throw new Error(/quota|rateLimit/i.test(m) ? "O limite de hoje acabou. Baixe o que já veio e continue amanhã." : /API_KEY_INVALID/.test(m) ? "Essa chave não é válida. Confira se copiou inteira." : d.error?.message || "Erro " + r.status); }
+const segundos = (d) => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || "") || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
+el("ir").onclick = async () => {
+  el("erro").textContent = ""; if (!el("chave").value.trim()) { el("erro").textContent = "Cole a chave primeiro."; return; } el("ir").disabled = true;
+  try {
+    for (const m of LISTA) {
+      if (feito[chave(m)]) continue; const [n, a] = m;
+      const s = await api("search", { part: "snippet", q: `${n} ${a} karaoke`, type: "video", maxResults: 25, videoEmbeddable: "true", regionCode: "BR" }), ids = s.items.map((x) => x.id.videoId).filter(Boolean); let bons = [];
+      if (ids.length) {
+        const d = await api("videos", { part: "status,statistics,contentDetails,snippet", id: ids.join(",") }), ps = limpo(n).split(" ");
+        bons = d.items.filter((x) => { const t = limpo(new DOMParser().parseFromString(x.snippet.title, "text/html").documentElement.textContent), g = segundos(x.contentDetails.duration), rr = x.contentDetails.regionRestriction || {}; return /karaok|videok|playback|instrumental/.test(t) && ps.every((p) => (" " + t + " ").includes(" " + p + " ")) && x.status.embeddable && x.status.privacyStatus === "public" && g >= 75 && g <= 600 && !rr.blocked?.includes("BR") && !(rr.allowed && !rr.allowed.includes("BR")) && !x.contentDetails.contentRating?.ytRating; })
+          .sort((x, y) => (limpo(y.snippet.title).includes(limpo(a)) - limpo(x.snippet.title).includes(limpo(a))) || y.statistics.viewCount - x.statistics.viewCount).slice(0, 3).map((x) => [x.id, x.snippet.title]);
+      }
+      feito[chave(m)] = bons; guarda(); mostra();
+    }
+    el("st").textContent += ". Pronto, baixe o arquivo.";
+  } catch (e) { el("erro").textContent = e.message; }
+  el("ir").disabled = false;
+};
+el("baixar").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(feito)], { type: "application/json" })); a.download = "faltam.json"; a.click(); };
+mostra();
+</script></body></html>

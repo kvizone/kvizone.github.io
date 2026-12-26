@@ -4,7 +4,7 @@ import { conectar, salaVale } from "./banco.js?v=2";
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
 const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]];
 const ic = (n) => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
-const limpo = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const limpo = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’´`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) e.className = cl; if (txt != null) e.textContent = txt; return e; };
 
 /* ---------- cenas ---------- */
@@ -19,7 +19,7 @@ if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoint
 let banco = null, S = null;            // S: a sala em que estou
 let MUSICAS = [], POR_ID = {};
 const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
-const carregarMusicas = fetch("musicas.json?v=2").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
+const carregarMusicas = fetch("musicas.json?v=3").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
 carregarMusicas.catch(() => {});
 const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
 const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
@@ -209,10 +209,17 @@ async function tocar(p) {
 }
 
 /* ---------- escolher música ---------- */
-function pontua(m, ps, q) { let n = 0; const nome = " " + m.t, art = " " + m.a; for (const p of ps) { if (nome.includes(" " + p)) n += 3; else if (art.includes(" " + p)) n += 2; else if (nome.includes(p) || art.includes(p)) n += 1; else return 0; } return n + (m.t.startsWith(q) ? 5 : 0) + (m.t === q ? 5 : 0); }
+function pontua(m, ps, q) { let n = 0; const nome = " " + m.t, art = " " + m.a; for (const p of ps) { if (nome.includes(" " + p)) n += 3; else if (art.includes(" " + p)) n += 3; else if (nome.includes(p) || art.includes(p)) n += 1; else return 0; } return n + (m.t.startsWith(q) ? 5 : 0) + (m.t === q ? 5 : 0); }
+// se nada bate, aceita um errinho de digitação por palavra (ex.: "avrl lavine")
+function quase(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+function parecida(m, ps) { const w = (m.t + " " + m.a).split(" "); return ps.every((p) => w.some((x) => (p.length < 4 ? x === p : x.startsWith(p) || quase(p, x)))); }
 function listar() {
   const q = limpo(el("q").value), ps = q.split(" ").filter(Boolean); el("limpa").hidden = !el("q").value;
   const l = ps.length ? MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]) : MUSICAS;
+  if (!l.length && ps.some((p) => p.length > 3)) for (const m of MUSICAS) if (parecida(m, ps)) l.push(m);
   achadas = l; el("lista").replaceChildren(...(l.length ? [] : [cria("li", "nada", "Não achamos essa. Tente outro nome ou o artista.")])); el("lista").scrollTop = 0; maisLista();
 }
 let achadas = [];
