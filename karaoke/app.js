@@ -23,7 +23,7 @@ const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) 
 let banco = null, S = null;            // S: a sala em que estou
 let MUSICAS = [], POR_ID = {};
 const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
-const carregarMusicas = fetch("musicas.json?v=2").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((l) => { MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
+const carregarMusicas = fetch("musicas.json?v=2").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
 carregarMusicas.catch(() => {});
 const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
 const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
@@ -82,7 +82,7 @@ function abrir(c, s, nome, dono) {
   for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c;
   el("sala").className = "vazia" + (document.fullscreenEnabled ? " pode-cheia" : "") + (souDono ? " dono" : "");
   const o = (p, f) => S.paradas.push(s.ouvir(p, (v) => { if (S && S.c === c) f(v); }));
-  if (souDono) { S.toco = true; s.gravar({ "info/tela": S.tela }).catch(() => {}); carregarYT(); }
+  if (souDono) { S.toco = true; s.gravar({ "info/tela": S.tela }).catch(() => {}); carregarYT().catch(() => {}); }
   o("info", (v) => { if (!v) { if (S.viInfo) fechar("A sala foi fechada."); return; } S.viInfo = true;
     if (souDono && v.tela && v.tela !== S.tela && S.toco) { S.toco = false; pararVideo(); recado("O vídeo passou para a outra tela."); pintar(); } });
   o("pessoas", (v) => { S.pessoas = v || {}; pintarGente(); });
@@ -212,9 +212,15 @@ function pontua(m, ps, q) { let n = 0; const nome = " " + m.t, art = " " + m.a; 
 function listar() {
   const q = limpo(el("q").value), ps = q.split(" ").filter(Boolean); el("limpa").hidden = !el("q").value;
   const l = ps.length ? MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]) : MUSICAS;
-  el("lista").replaceChildren(...(l.length ? l.map((m) => { const li = cria("li", "item"), d = cria("div"), b = cria("button", "quadrado"); li.dataset.m = m.id; d.append(cria("b", "", m.nome), cria("small", "", m.artista)); b.type = "button"; b.onclick = () => pedir(m); li.append(d, b); return li; }) : [cria("li", "nada", "Não achamos essa. Tente outro nome ou o artista.")]));
-  el("lista").scrollTop = 0; marcarLista();
+  achadas = l; el("lista").replaceChildren(...(l.length ? [] : [cria("li", "nada", "Não achamos essa. Tente outro nome ou o artista.")])); el("lista").scrollTop = 0; maisLista();
 }
+let achadas = [];
+// a lista tem milhares de músicas: desenha de 60 em 60, conforme a pessoa rola
+function maisLista() {
+  const ul = el("lista"), i = ul.querySelectorAll("[data-m]").length;
+  ul.append(...achadas.slice(i, i + 60).map((m) => { const li = cria("li", "item"), d = cria("div"), b = cria("button", "quadrado"); li.dataset.m = m.id; d.append(cria("b", "", m.nome), cria("small", "", m.artista)); b.type = "button"; b.onclick = () => pedir(m); li.append(d, b); return li; })); marcarLista();
+}
+el("lista").addEventListener("scroll", () => { const u = el("lista"); if (u.scrollHeight - u.scrollTop - u.clientHeight < 900) maisLista(); }, { passive: true });
 function marcarLista() {
   const na = new Set(S ? S.fila.map((f) => f.m) : []);
   for (const li of el("lista").children) { const b = li.lastChild, foi = na.has(li.dataset.m); if (!li.dataset.m || (b.dataset.f === String(foi))) continue; b.dataset.f = foi; b.classList.toggle("foi", foi); b.innerHTML = ic(foi ? "i-ok" : "i-mais"); b.setAttribute("aria-label", (foi ? "Já está na fila: " : "Colocar na fila: ") + musica(li.dataset.m).nome); }

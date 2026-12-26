@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Importar músicas | Karaokê</title>
+<link rel="stylesheet" href="../estilo.css?v=1">
+<style>main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; display: grid; gap: 16px; } h1 { font-size: 26px; } h2 { margin-top: 14px; } p, small { color: var(--suave); } progress { width: 100%; height: 14px; accent-color: var(--ouro); } #st { color: var(--ouro); } #erro { color: var(--erro); padding: 0; font-size: 14px; } #canais { max-height: 420px; overflow: auto; display: grid; gap: 6px; } #canais label { display: flex; gap: 12px; align-items: center; background: var(--campo); border-radius: 12px; padding: 10px 14px; cursor: pointer; } #canais input { width: 20px; height: 20px; accent-color: var(--ouro); flex: none; } #canais b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .amostra { columns: 2; column-gap: 30px; font-size: 13px; } .amostra li { break-inside: avoid; padding: 3px 0; } @media (max-width: 700px) { .amostra { columns: 1; } }</style></head>
+<body><main>
+<h1>Importar músicas</h1>
+<p>Procura canais de karaokê, lista os vídeos de cada um e gera o arquivo de músicas. A chave fica só nesta aba e vai direto para o YouTube.</p>
+<input id="chave" class="campo" type="password" placeholder="Chave da API do YouTube" aria-label="Chave da API do YouTube" autocomplete="off">
+<button id="achar" class="btn claro" type="button">1. Procurar canais</button>
+<p id="erro" role="alert"></p><progress id="pg" value="0" max="1" hidden></progress><p id="st" role="status"></p>
+<section id="p2" hidden><h2>Canais encontrados</h2><p>Desmarque o que não for de karaokê.</p><div id="canais"></div><br><button id="importar" class="btn claro" type="button">2. Importar</button></section>
+<section id="p3" hidden><h2 id="total"></h2><p id="linguas"></p><br><button id="baixar" class="btn claro" type="button">3. Baixar o arquivo</button><h2 style="margin:26px 0 10px">Amostra</h2><ul class="amostra" id="amostra"></ul></section>
+</main>
+<script type="module">
+import { partes, organizar, juntar, lerLista, compactar } from "./limpar.js?v=1";
+const el = (i) => document.getElementById(i), blocos = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
+// cada pesquisa serve para achar CANAIS, não músicas
+const BUSCAS = ["karaokê sertanejo", "karaokê sertanejo 2026", "karaokê pagode", "karaokê samba", "karaokê mpb", "karaokê rock nacional", "karaokê forró", "karaokê piseiro", "karaokê arrocha", "karaokê funk", "karaokê axé", "karaokê gospel", "karaokê infantil", "karaokê brega", "karaokê anos 80 nacional", "karaokê lançamento 2026", "versão karaokê", "playback com letra karaokê", "karaokê versão brasileira", "karaokê trap brasileiro",
+  "karaoke version pop 2026", "karaoke songs with lyrics", "karaoke rock classics", "karaoke 80s hits", "karaoke 90s hits", "karaoke country", "karaoke Elvis Presley", "karaoke Michael Jackson", "karaoke disney", "karaoke k-pop", "karaoke r&b soul",
+  "karaoke RBD", "karaoke Rebelde", "karaoke en español", "karaoke pop latino", "karaoke baladas en español", "karaoke rancheras", "karaoke reggaeton", "karaoke cumbia", "karaoke versión pista con letra"];
+let gasto = 0, CAN = [], atual = [], resultado = [];
+const MSG = { quotaExceeded: "O limite de hoje acabou. Ele volta de madrugada; tente amanhã.", rateLimitExceeded: "O limite de hoje acabou. Ele volta de madrugada; tente amanhã.", API_KEY_INVALID: "Essa chave não é válida. Confira se copiou inteira.", accessNotConfigured: "Falta ativar a YouTube Data API v3 no projeto dessa chave.", SERVICE_DISABLED: "Falta ativar a YouTube Data API v3 no projeto dessa chave.", API_KEY_HTTP_REFERRER_BLOCKED: "A chave está restrita a outro site. Libere prismo.space/* nas restrições.", API_KEY_SERVICE_BLOCKED: "A chave não está liberada para a YouTube Data API v3." };
+async function api(rec, q) {
+  for (let t = 0; ; t++) {
+    let r, d; try { r = await fetch(`https://www.googleapis.com/youtube/v3/${rec}?` + new URLSearchParams({ ...q, key: el("chave").value.trim() })); d = await r.json(); } catch (e) { if (t < 3) { await new Promise((k) => setTimeout(k, 1500 * (t + 1))); continue; } throw new Error("A internet falhou no meio. Tente de novo."); }
+    if (r.ok) { gasto++; return d; }
+    if (r.status >= 500 && t < 3) { await new Promise((k) => setTimeout(k, 1500 * (t + 1))); continue; }
+    if (r.status === 404) return { items: [] };
+    const m = (d.error?.details || []).map((x) => x.reason).find(Boolean) || d.error?.errors?.[0]?.reason; const e = new Error(MSG[m] || d.error?.message || "Erro " + r.status); e.fatal = true; throw e;
+  }
+}
+async function emFila(l, n, f) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) await f(l[i++]); })); }
+const anda = (v, m, t) => { el("pg").hidden = false; el("pg").max = m; el("pg").value = v; el("st").textContent = t; };
+async function rodar(b, f) { b.disabled = true; el("erro").textContent = ""; try { await f(); } catch (e) { console.error(e); el("erro").textContent = e.message; } b.disabled = false; }
+
+el("achar").onclick = () => rodar(el("achar"), async () => {
+  if (!el("chave").value.trim()) throw new Error("Cole a chave primeiro.");
+  atual = lerLista(await (await fetch("../musicas.json?t=" + Date.now())).json());
+  const pontos = new Map(), soma = (c, n) => pontos.set(c, (pontos.get(c) || 0) + n); let f = 0;
+  const ids = blocos(atual.slice(0, 700).flatMap((m) => m.videos), 50), tot = ids.length + BUSCAS.length;
+  // 1) os canais dos vídeos que já temos (e que já sabemos que abrem)
+  await emFila(ids, 4, async (l) => { for (const v of (await api("videos", { part: "snippet", id: l.join(","), maxResults: 50 })).items) if (partes(v.snippet.title)) soma(v.snippet.channelId, 2); anda(++f, tot, "Procurando canais…"); });
+  // 2) pesquisas: cada uma traz até 50 vídeos de canais diferentes
+  try { await emFila(BUSCAS, 4, async (q) => { for (const v of (await api("search", { part: "snippet", q, type: "video", maxResults: 50, videoEmbeddable: "true", regionCode: "BR" })).items) if (partes(v.snippet.title)) soma(v.snippet.channelId, 1); anda(++f, tot, "Procurando canais…"); }); }
+  catch (e) { if (!pontos.size || !/limite/.test(e.message)) throw e; el("erro").textContent = "As pesquisas de hoje acabaram. Dá para importar os canais já achados."; }
+  const l = [...pontos].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 400); CAN = [];
+  for (const b of blocos(l, 50)) for (const c of (await api("channels", { part: "snippet,contentDetails,statistics", id: b.map((x) => x[0]).join(","), maxResults: 50 })).items) CAN.push({ id: c.id, nome: c.snippet.title, pais: c.snippet.country || "", n: +c.statistics.videoCount || 0, lista: c.contentDetails.relatedPlaylists.uploads, pontos: pontos.get(c.id) });
+  CAN.sort((a, b) => b.pontos - a.pontos);
+  el("canais").replaceChildren(...CAN.map((c, i) => { const la = document.createElement("label"), x = document.createElement("input"), n = document.createElement("b"), s = document.createElement("small"); x.type = "checkbox"; x.checked = true; x.dataset.i = i; n.textContent = c.nome; s.textContent = `${c.n.toLocaleString("pt-BR")} vídeos${c.pais ? " · " + c.pais : ""}`; la.append(x, n, s); return la; }));
+  el("p2").hidden = false; anda(1, 1, `${CAN.length} canais, com ${CAN.reduce((s, c) => s + c.n, 0).toLocaleString("pt-BR")} vídeos ao todo.`);
+});
+
+const HISPANO = new Set("ES MX AR CO CL PE VE EC UY PY BO CR GT HN SV NI PA DO CU PR".split(" "));
+function linguaDoCanal(c, l) {
+  const s = l.map((v) => v.titulo).join(" \n "), n = (re) => (s.match(re) || []).length;
+  const pt = n(/karaokê|vers[aã]o|com letra|\bção\b|ções\b|ão\b/gi), es = n(/versión|con letra|\bpista\b|ñ|\bel\b|\blos\b|canci[oó]n/gi);
+  if (c.pais === "BR" || c.pais === "PT") return "pt"; if (HISPANO.has(c.pais)) return "es";
+  if (pt > l.length * .25 && pt >= es) return "pt"; return es > l.length * .25 ? "es" : "en";
+}
+const segundos = (d) => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || "") || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
+el("importar").onclick = () => rodar(el("importar"), async () => {
+  const esc = [...el("canais").querySelectorAll("input:checked")].map((x) => CAN[x.dataset.i]), V = []; if (!esc.length) throw new Error("Marque pelo menos um canal.");
+  let lidos = 0, feitos = 0; const TETO = Math.ceil(9000 / 2 / esc.length) + 60;   // páginas por canal, para caber no limite do dia
+  await emFila(esc, 6, async (c) => {
+    const l = []; let tk = ""; for (let p = 0; p < Math.max(TETO, 200) && gasto < 5000; p++) { const d = await api("playlistItems", { part: "snippet", playlistId: c.lista, maxResults: 50, ...(tk ? { pageToken: tk } : {}) }); for (const x of d.items) { lidos++; const t = x.snippet.title; if (partes(t) && !/[\u0400-\u04ff\u0590-\u06ff\u0900-\u0dff\u0e00-\u0e7f\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(t)) l.push({ id: x.snippet.resourceId.videoId, titulo: t, canal: c.id }); } tk = d.nextPageToken; anda(feitos, esc.length, `Lendo canais: ${feitos} de ${esc.length} · ${lidos.toLocaleString("pt-BR")} vídeos lidos`); if (!tk) break; }
+    const li = linguaDoCanal(c, l); for (const v of l) v.lingua = li; V.push(...l); feitos++;
+  });
+  // confere cada vídeo: precisa ser público, poder tocar fora do YouTube e abrir no Brasil
+  const bons = [], bl = blocos([...new Map(V.map((v) => [v.id, v])).values()], 50); let i = 0, parou = false;
+  await emFila(bl, 6, async (b) => {
+    if (parou) return; const por = new Map(b.map((v) => [v.id, v])); let d; try { d = await api("videos", { part: "status,statistics,contentDetails,snippet", id: b.map((v) => v.id).join(","), maxResults: 50 }); } catch (e) { if (/limite/.test(e.message) && bons.length > 5000) { parou = true; el("erro").textContent = "O limite do dia acabou antes do fim. O arquivo tem o que deu para conferir."; return; } throw e; }
+    for (const x of d.items) { const s = segundos(x.contentDetails.duration), rr = x.contentDetails.regionRestriction || {}; if (!x.status.embeddable || x.status.privacyStatus !== "public" || s < 75 || s > 600 || rr.blocked?.includes("BR") || (rr.allowed && !rr.allowed.includes("BR")) || x.contentDetails.contentRating?.ytRating) continue; bons.push({ ...por.get(x.id), vistas: +x.statistics.viewCount || 0, quando: x.snippet.publishedAt }); }
+    anda(++i, bl.length, `Conferindo: ${bons.length.toLocaleString("pt-BR")} vídeos aprovados`);
+  });
+  resultado = juntar(atual, organizar(bons, atual.map((m) => m.artista)));
+  const novos = resultado.slice(atual.length), n = (l) => novos.filter((m) => m.lingua === l).length.toLocaleString("pt-BR");
+  el("total").textContent = `${resultado.length.toLocaleString("pt-BR")} músicas`; el("linguas").textContent = `Já conferidas ${atual.length} · Português ${n("pt")} · Inglês ${n("en")} · Espanhol ${n("es")} · uso do limite: ${gasto.toLocaleString("pt-BR")} de 10.000`;
+  el("amostra").replaceChildren(...Array.from({ length: Math.min(120, novos.length) }, (_, k) => novos[Math.floor(k * novos.length / Math.min(120, novos.length))]).map((m) => { const li = document.createElement("li"); li.textContent = `${m.nome} · ${m.artista}`; return li; }));
+  el("p3").hidden = false; anda(1, 1, "Pronto. Baixe o arquivo e mande na conversa.");
+});
+el("baixar").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([compactar(resultado)], { type: "application/json" })); a.download = "musicas.json"; a.click(); };
+</script></body></html>
