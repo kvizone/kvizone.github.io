@@ -9,15 +9,16 @@
 <button id="achar" class="btn claro" type="button">1. Procurar canais</button>
 <p id="erro" role="alert"></p><progress id="pg" value="0" max="1" hidden></progress><p id="st" role="status"></p>
 <section id="p2" hidden><h2>Canais encontrados</h2><p>Desmarque o que não for de karaokê.</p><div id="canais"></div><br><button id="importar" class="btn claro" type="button">2. Importar</button></section>
-<section id="p3" hidden><h2 id="total"></h2><p id="linguas"></p><br><button id="baixar" class="btn claro" type="button">3. Baixar o arquivo</button><h2 style="margin:26px 0 10px">Amostra</h2><ul class="amostra" id="amostra"></ul></section>
+<section id="p3" hidden><h2 id="total"></h2><p id="linguas"></p><p id="faltam"></p><br><button id="baixar" class="btn claro" type="button">3. Baixar o arquivo</button><h2 style="margin:26px 0 10px">Amostra</h2><ul class="amostra" id="amostra"></ul></section>
 </main>
 <script type="module">
-import { partes, organizar, juntar, lerLista, compactar } from "./limpar.js?v=1";
+import { FAMOSOS, limpo, partes, organizar, juntar, lerLista, compactar } from "./limpar.js?v=2";
 const el = (i) => document.getElementById(i), blocos = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) => l.slice(i * n, i * n + n));
 // cada pesquisa serve para achar CANAIS, não músicas
 const BUSCAS = ["karaokê sertanejo", "karaokê sertanejo 2026", "karaokê pagode", "karaokê samba", "karaokê mpb", "karaokê rock nacional", "karaokê forró", "karaokê piseiro", "karaokê arrocha", "karaokê funk", "karaokê axé", "karaokê gospel", "karaokê infantil", "karaokê brega", "karaokê anos 80 nacional", "karaokê lançamento 2026", "versão karaokê", "playback com letra karaokê", "karaokê versão brasileira", "karaokê trap brasileiro",
   "karaoke version pop 2026", "karaoke songs with lyrics", "karaoke rock classics", "karaoke 80s hits", "karaoke 90s hits", "karaoke country", "karaoke Elvis Presley", "karaoke Michael Jackson", "karaoke disney", "karaoke k-pop", "karaoke r&b soul",
-  "karaoke RBD", "karaoke Rebelde", "karaoke en español", "karaoke pop latino", "karaoke baladas en español", "karaoke rancheras", "karaoke reggaeton", "karaoke cumbia", "karaoke versión pista con letra"];
+  "karaoke RBD", "karaoke Rebelde", "karaoke en español", "karaoke pop latino", "karaoke baladas en español", "karaoke rancheras", "karaoke reggaeton", "karaoke cumbia", "karaoke versión pista con letra",
+  "karaoke Avril Lavigne", "karaoke 2000s pop rock", "karaoke emo pop punk", "karaoke divas pop", "karaoke 70s disco", "karaoke indie alternative rock", "karaoke Shakira español", "karaokê anos 90 internacional", "karaokê anos 2000 nacional", "karaokê modão raiz", "karaokê Roberto Carlos", "karaokê emocore nacional"];
 let gasto = 0, CAN = [], atual = [], resultado = [];
 const MSG = { quotaExceeded: "O limite de hoje acabou. Ele volta de madrugada; tente amanhã.", rateLimitExceeded: "O limite de hoje acabou. Ele volta de madrugada; tente amanhã.", API_KEY_INVALID: "Essa chave não é válida. Confira se copiou inteira.", accessNotConfigured: "Falta ativar a YouTube Data API v3 no projeto dessa chave.", SERVICE_DISABLED: "Falta ativar a YouTube Data API v3 no projeto dessa chave.", API_KEY_HTTP_REFERRER_BLOCKED: "A chave está restrita a outro site. Libere prismo.space/* nas restrições.", API_KEY_SERVICE_BLOCKED: "A chave não está liberada para a YouTube Data API v3." };
 async function api(rec, q) {
@@ -76,6 +77,9 @@ el("importar").onclick = () => rodar(el("importar"), async () => {
   const novos = resultado.slice(atual.length), n = (l) => novos.filter((m) => m.lingua === l).length.toLocaleString("pt-BR");
   el("total").textContent = `${resultado.length.toLocaleString("pt-BR")} músicas`; el("linguas").textContent = `Já conferidas ${atual.length} · Português ${n("pt")} · Inglês ${n("en")} · Espanhol ${n("es")} · uso do limite: ${gasto.toLocaleString("pt-BR")} de 10.000`;
   el("amostra").replaceChildren(...Array.from({ length: Math.min(120, novos.length) }, (_, k) => novos[Math.floor(k * novos.length / Math.min(120, novos.length))]).map((m) => { const li = document.createElement("li"); li.textContent = `${m.nome} · ${m.artista}`; return li; }));
+  // artistas que não podem faltar
+  const art = resultado.map((m) => " " + limpo(m.artista) + " "), semE = (a) => limpo(a.replace(/&/g, " e ")), tem = (a) => { const k = " " + limpo(a) + " ", e = " " + semE(a) + " "; return art.filter((x) => x.includes(k) || x.includes(e)).length; };
+  const pouco = FAMOSOS.map((a) => [a, tem(a)]).filter((x) => x[1] < 3); el("faltam").textContent = pouco.length ? `Artistas conhecidos com menos de 3 músicas: ${pouco.map(([a, n]) => `${a} (${n})`).join(", ")}` : "Todos os artistas conhecidos têm 3 músicas ou mais.";
   el("p3").hidden = false; anda(1, 1, "Pronto. Baixe o arquivo e mande na conversa.");
 });
 el("baixar").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([compactar(resultado)], { type: "application/json" })); a.download = "musicas.json"; a.click(); };
