@@ -1,0 +1,21 @@
+[
+  {"id": "anna-julia", "nome": "Anna Júlia", "artista": "Los Hermanos", "videos": ["ehpfIkpKtfc", "0lnjAxPq_u8", "d_sQIBh01GQ"]},
+  {"id": "bebi-liguei", "nome": "Bebi Liguei", "artista": "Marília Mendonça", "videos": ["_-rfI_nUQO4"]},
+  {"id": "boate-azul", "nome": "Boate Azul", "artista": "Bruno & Marrone", "videos": ["CCSeIhntmBA", "FeF-mNa97YI", "hdTBDZlPj2o"]},
+  {"id": "cheia-de-manias", "nome": "Cheia de Manias", "artista": "Raça Negra", "videos": ["qbCUViw6-5I", "fElH7Z5uqN8", "wUUKK_5peyY"]},
+  {"id": "dancing-queen", "nome": "Dancing Queen", "artista": "ABBA", "videos": ["yB7Ee_dknS0", "Tiaby1lXiVU"]},
+  {"id": "dona-de-mim", "nome": "Dona de Mim", "artista": "Ana Castela", "videos": ["LfHSrwtNX3A"]},
+  {"id": "evidencias", "nome": "Evidências", "artista": "Chitãozinho & Xororó", "videos": ["c-u_OWSGNV8", "VJ34zhontgg", "hVknqGXluoo"]},
+  {"id": "exagerado", "nome": "Exagerado", "artista": "Cazuza", "videos": ["0sXPSndsfWs"]},
+  {"id": "fogo-e-paixao", "nome": "Fogo e Paixão", "artista": "Wando", "videos": ["jlvxQJfdYLI", "g15y2MglBPU", "HM917fRxrsw"]},
+  {"id": "garcom", "nome": "Garçom", "artista": "Reginaldo Rossi", "videos": ["paEuuY8hyXs", "OyFtv8DBF6w", "CSVzA0UmOO8"]},
+  {"id": "i-want-it", "nome": "I Want It That Way", "artista": "Backstreet Boys", "videos": ["M1N9eC5Zokg", "SBDzGZmQ1H0"]},
+  {"id": "infiel", "nome": "Infiel", "artista": "Marília Mendonça", "videos": ["B5gZqJH79HQ", "l3Jib3TZQzI", "0AmyQJpPYWQ"]},
+  {"id": "livin-on-a-prayer", "nome": "Livin' on a Prayer", "artista": "Bon Jovi", "videos": ["6VyDDwoInZc", "9xupUJCpVm0", "hzScwAhJY7s"]},
+  {"id": "motel-afrodite", "nome": "Motel Afrodite", "artista": "Marília Mendonça e Maiara & Maraisa", "videos": ["ycFlrtSl66M"]},
+  {"id": "mulher-de-fases", "nome": "Mulher de Fases", "artista": "Raimundos", "videos": ["bYHODtXnuqo", "X5n1xVb0_pM"]},
+  {"id": "so-os-loucos", "nome": "Só os Loucos Sabem", "artista": "Charlie Brown Jr.", "videos": ["920HGv3vVjM", "lKxLxfyBhGE"]},
+  {"id": "tempo-perdido", "nome": "Tempo Perdido", "artista": "Legião Urbana", "videos": ["oPEsF8Rj0w8", "NsUog-hn0Q8", "Rjyx8wyeD3I"]},
+  {"id": "whisky-a-go-go", "nome": "Whisky a Go Go", "artista": "Roupa Nova", "videos": ["D0rNKAEgh28", "_s6fhK22AbM", "yLi0bxyvJuI"]},
+  {"id": "zombie", "nome": "Zombie", "artista": "The Cranberries", "videos": ["fMfHg3mN1YY", "gxRLz062jIg"]}
+]
