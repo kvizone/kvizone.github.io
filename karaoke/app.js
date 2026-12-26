@@ -10,7 +10,7 @@ const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) 
 /* ---------- cenas ---------- */
 for (const c of todos("[data-cena]")) {
   const g = c.dataset.cena;
-  c.innerHTML = `<div class="parede"></div><div class="azulejo"></div><div class="chao"></div><img class="mesa" src="img/mesa.webp" alt=""><img class="engradado" src="img/engradado.webp" alt=""><img class="${g}" src="img/${g}.webp" alt="">${g === "gata" ? '<img class="nota n1" src="img/nota.webp" alt=""><img class="nota n2" src="img/nota.webp" alt="">' : ""}<div class="varal"></div>`;
+  c.innerHTML = `<div class="parede"></div><div class="azulejo"></div><div class="chao"></div><img class="mesa" src="img/mesa.webp" alt=""><img class="engradado" src="img/engradado.webp" alt=""><img class="${g}" src="img/${g}.webp" alt="">${g === "gata" ? '<img class="nota n1" src="img/nota.webp" alt=""><img class="nota n2" src="img/nota.webp" alt="">' : ""}`;
 }
 // no iPhone, campo com letra pequena dá zoom sozinho ao tocar: isto evita (o zoom com os dedos continua)
 if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.querySelector("meta[name=viewport]").content += ", maximum-scale=1";

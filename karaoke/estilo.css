@@ -37,8 +37,9 @@ h1, h2 { font-weight: 800; line-height: 1.2; } h2 { font-size: 15px; }
 .cena .gata, .cena .pedestal { left: var(--cx); bottom: calc(var(--pe) + var(--alto)); height: var(--gh); width: auto; }
 .cena .gata { translate: -46.8% 0; transform-origin: 46.8% 98%; } .cena .pedestal { translate: -50% 0; } .cena:has(.pedestal) .mesa { left: calc(var(--cx) + var(--gh) * .4); }
 .cena .mesa { left: calc(var(--cx) + var(--gh) * .54); bottom: calc(var(--ch) * .5); height: calc(var(--gh) * .62); width: auto; }
+/* cena estreita: a mesa ficaria cortada na borda, então some */
+@container (max-aspect-ratio: 1/1) { .mesa:not(:has(~ .pedestal)) { display: none; } }
 .cena .nota { width: calc(var(--gh) * .1); height: auto; } .cena .n1 { left: calc(var(--cx) - var(--gh) * .5); bottom: calc(var(--pe) + var(--alto) + var(--gh) * .74); rotate: -10deg; } .cena .n2 { left: calc(var(--cx) - var(--gh) * .46); bottom: calc(var(--pe) + var(--alto) + var(--gh) * .95); scale: .7; rotate: 8deg; }
-.varal { left: 0; right: 0; top: 0; height: 66px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='66'%3E%3Cpath d='M0 8Q160 38 320 8' fill='none' stroke='%23171614' stroke-width='3.5'/%3E%3Cpath d='M12 14.3h30l-2 34-13-9-13 9z' fill='%23f8135b' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M52 19.3h30l-2 34-13-9-13 9z' fill='%23fff6e6' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M92 22.5h30l-2 34-13-9-13 9z' fill='%23ffb11f' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M132 23.9h30l-2 34-13-9-13 9z' fill='%230134a7' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M172 23.6h30l-2 34-13-9-13 9z' fill='%23f8135b' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M212 21.5h30l-2 34-13-9-13 9z' fill='%23fff6e6' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M252 17.7h30l-2 34-13-9-13 9z' fill='%23ffb11f' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M292 12.2h30l-2 34-13-9-13 9z' fill='%230134a7' stroke='%23171614' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-x 50% 0; }
 .cantando .cena .gata { animation: balanca 1.1s ease-in-out infinite alternate; } .cantando .cena .nota { animation: nota 1.1s ease-in-out infinite alternate; }
 @keyframes balanca { from { rotate: -2deg; } to { rotate: 2deg; } } @keyframes nota { to { transform: translateY(-8px); } }
 
@@ -62,7 +63,7 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 #cod-grande { font-size: 40px; padding-left: .08em; }
 .acoes { display: flex; gap: 8px; margin: 14px 0 8px; }
 #show { padding-bottom: 84px; }
-#tela { position: relative; height: 212px; overflow: hidden; background: var(--preto); } #tela .cena { --gh: 60cqh; --ch: 12cqh; } #tela .varal { scale: .8; transform-origin: 50% 0; left: -13%; right: -13%; }
+#tela { position: relative; height: 212px; overflow: hidden; background: var(--preto); } #tela .cena { --gh: 60cqh; --ch: 12cqh; }
 #video { position: absolute; inset: 0; display: none; } #video iframe { width: 100%; height: 100%; display: block; border: 0; }
 .com-video #video { display: block; } .com-video #tela { height: auto; aspect-ratio: 16 / 9; } .com-video #tela .cena, .com-video #voos { display: none; }
 #agora { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px var(--lado) 0; } #agora > div { flex: 1 1 180px; min-width: 0; }
@@ -116,7 +117,7 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
   #sala:not(.vazia) { min-height: 100vh; background: var(--azul); }
   #show { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 27vw, 360px); grid-template-rows: 1fr auto; column-gap: 28px; height: calc(100vh - var(--topo)); min-height: 480px; padding: 24px 32px 28px; }
   #coluna { grid-row: 1 / 3; width: min(100%, calc((100vh - 262px) * 16 / 9)); min-width: 420px; place-self: center; color: var(--creme); }
-  #tela, .com-video #tela { height: auto; aspect-ratio: 16 / 9; border-radius: 12px; } #tela .varal { scale: 1; left: 0; right: 0; } #tela .chao { background: #5a2c9d; }
+  #tela, .com-video #tela { height: auto; aspect-ratio: 16 / 9; border-radius: 12px; } #tela .chao { background: #5a2c9d; }
   #agora { padding: 14px 0 0; flex-wrap: nowrap; } #agora > div { flex: 1; } #quem { font-size: 12.5px; color: var(--amarelo); } #agora h2 { font-size: 21px; } #artista { font-size: 12px; color: #c9d6f5; }
   #agora h2, #artista { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #coluna button { color: var(--preto); } .dono.pode-cheia #cheia { display: grid; }
   #aviso-video { padding: 8px 0 0; } #reacoes { padding: 12px 0 0; } #reacoes button { flex: none; width: 84px; height: 38px; background: var(--creme); }
