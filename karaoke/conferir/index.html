@@ -4,7 +4,7 @@
 <style>main { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; display: grid; gap: 18px; } h1 { font-size: 26px; } p { color: var(--suave); } #telas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; } #telas > div { height: 200px; background: #000; } iframe { width: 100%; height: 200px; border: 0; display: block; } progress { width: 100%; height: 14px; accent-color: var(--ouro); } textarea { width: 100%; height: 260px; border-radius: 14px; border: 0; padding: 16px; background: var(--campo); color: var(--creme); font: 600 13px/1.6 "Unbounded", sans-serif; }</style></head>
 <body><main>
 <h1>Conferir vídeos</h1>
-<p>Abra no computador e deixe esta aba na frente. A página testa cada vídeo sem som e mostra os que não abrem ou têm título diferente.</p>
+<p>Abra no computador e deixe esta aba na frente. A página testa, sem som, só os vídeos que ainda não foram conferidos e mostra os que não abrem ou têm título diferente.</p>
 <button id="ir" class="btn claro" type="button">Começar</button>
 <progress id="pg" value="0" max="1" hidden></progress><p id="st" role="status"></p>
 <div id="telas"></div>
@@ -14,13 +14,13 @@
 const el = (i) => document.getElementById(i), limpo = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 el("ir").onclick = async () => {
   el("ir").disabled = true; el("st").textContent = "Abrindo…";
-  const L = await (await fetch("../musicas.json?t=" + Date.now())).json(), F = L.flatMap((m) => m.videos.map((v) => ({ m, v }))), total = F.length; let feitos = 0; const naoAbre = [], outro = [];
+  const L = await (await fetch("../musicas.json?t=" + Date.now())).json(), OK = new Set(await (await fetch("ok.json?t=" + Date.now())).json()), F = L.flatMap((m) => m.videos.map((v) => ({ m, v }))).filter((q) => !OK.has(q.v)), total = F.length; let feitos = 0; const naoAbre = [], outro = [];
   await new Promise((ok) => { window.onYouTubeIframeAPIReady = ok; const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.append(s); });
   el("pg").hidden = false; el("pg").max = total;
   const pinta = () => { el("pg").value = feitos; el("st").textContent = `${feitos} de ${total} · ${naoAbre.length} não abrem · ${outro.length} com título diferente`; };
   const linha = () => new Promise((fim) => {
     const caixa = document.createElement("div"), alvo = document.createElement("div"); caixa.append(alvo); el("telas").append(caixa); let x, t;
-    const passa = (tipo) => { if (!x) return; clearTimeout(t); const q = x; x = null;
+    const passa = (tipo) => { if (!x) return; clearTimeout(t); const q = x; x = null; if (tipo === "demorou" && (q.vez = (q.vez || 0) + 1) < 3) { F.push(q); return setTimeout(vai, 150); }
       if (tipo) naoAbre.push([q, tipo]); else { let ti = ""; try { ti = p.getVideoData().title || ""; } catch (e) { /* sem título */ } const T = " " + limpo(ti) + " ", ps = limpo(q.m.nome).split(" ").filter((w) => w.length > 2); if (ti && ps.length && ps.filter((w) => T.includes(w)).length < ps.length / 2) outro.push([q, ti]); }
       feitos++; pinta(); setTimeout(vai, 150); };
     const vai = () => { x = F.shift(); if (!x) { p.destroy(); caixa.remove(); return fim(); } p.mute(); p.loadVideoById(x.v); t = setTimeout(() => passa("demorou"), 12000); };

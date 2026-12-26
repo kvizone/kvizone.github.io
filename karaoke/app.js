@@ -23,7 +23,7 @@ const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) 
 let banco = null, S = null;            // S: a sala em que estou
 let MUSICAS = [], POR_ID = {};
 const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
-const carregarMusicas = fetch("musicas.json?v=1").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((l) => { MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
+const carregarMusicas = fetch("musicas.json?v=2").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((l) => { MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
 carregarMusicas.catch(() => {});
 const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
 const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
