@@ -200,7 +200,7 @@ async function tocar(p) {
   if (videoAtual !== v || !S) return;
   const alvo = cria("div"); el("video").replaceChildren(alvo); const ativo = () => videoAtual === v;
   const vigia = () => { clearTimeout(v.t); v.t = setTimeout(() => { if (!ativo()) return; let e = -1; try { e = player.getPlayerState(); } catch (x) { /* ainda abrindo */ } if (e !== 1 && e !== 3) el("aviso-video").textContent = "Toque no vídeo para começar."; }, 5000); };
-  player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: m.videos[0], playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin }, events: {
+  player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: m.videos[0], playerVars: { autoplay: 1, playsinline: 1, rel: 0, fs: 0, origin: location.origin }, events: {   // fs: 0 tira o botão de tela cheia do YouTube (o nosso faz isso)
     onReady: (e) => { if (ativo()) { e.target.playVideo(); vigia(); } },
     onStateChange: (e) => { if (!ativo()) return; if (e.data === 1) el("aviso-video").textContent = ""; if (e.data === 0) proxima(); },
     onError: () => { if (!ativo()) return; v.i++; if (v.i < m.videos.length) { player.loadVideoById(m.videos[v.i]); vigia(); } else { recado(`O vídeo de ${m.nome} não abriu. Vamos para a próxima.`, true); proxima(); } },
