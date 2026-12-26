@@ -65,15 +65,15 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 #show { padding-bottom: 84px; }
 #tela { position: relative; height: 212px; overflow: hidden; background: var(--preto); } #tela .cena { --gh: 60cqh; --ch: 12cqh; }
 #video { position: absolute; inset: 0; display: none; } #video iframe { width: 100%; height: 100%; display: block; border: 0; }
-.com-video #video { display: block; } .com-video #tela { height: auto; aspect-ratio: 16 / 9; } .com-video #tela .cena, .com-video #voos { display: none; }
+.com-video #video { display: block; } .com-video #tela { height: auto; aspect-ratio: 16 / 9; } .com-video #tela .cena { display: none; }
 #agora { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px var(--lado) 0; } #agora > div { flex: 1 1 180px; min-width: 0; }
 #quem { display: block; color: var(--rosa); color: #d10a49; font-weight: 800; font-size: 11.5px; } #agora h2 { font-size: 18px; overflow-wrap: anywhere; } #artista { color: var(--suave); font-size: 11.5px; }
 #agora .btn { height: 38px; } #agora .quadrado { width: 38px; height: 38px; }
 #comecar, #pular, #cheia { display: none; } .dono #pular { display: flex; } .dono.chamada #comecar { display: flex; }
 #aviso-video { padding: 8px var(--lado) 0; font-weight: 800; } #aviso-video:empty { display: none; }
 #reacoes { display: flex; gap: 6px; padding: 8px calc(var(--lado) - 7px) 0; }
-#reacoes button { min-width: 44px; height: 44px; padding: 0 7px; display: flex; align-items: center; gap: 5px; font-weight: 800; transition: opacity .15s; } #reacoes button:disabled { opacity: .4; cursor: default; }
-#reacoes svg { width: 30px; height: 30px; transition: scale .15s; } #reacoes.escolhi button[aria-pressed="false"] { opacity: .6; } #reacoes button[aria-pressed="true"] svg { scale: 1.15; } #reacoes button.pop svg { animation: pop .35s; } @keyframes pop { 40% { transform: scale(1.4) rotate(-10deg); } }
+#reacoes button { min-width: 44px; height: 44px; padding: 0 7px; display: flex; align-items: center; justify-content: center; } #reacoes button:disabled { opacity: .4; cursor: default; }
+#reacoes svg { width: 30px; height: 30px; transition: scale .15s; } @media (hover: hover) { #reacoes button:hover svg { scale: 1.12; } } #reacoes button.pop svg { animation: pop .35s; } @keyframes pop { 40% { transform: scale(1.4) rotate(-10deg); } }
 #rodape-cheia { display: none; }
 #fila-caixa { padding: 18px var(--lado) 0; } #fila-caixa h2 { margin-bottom: 2px; } #fila-vazia { color: var(--suave); padding: 8px 0; }
 /* linhas de comanda */
@@ -82,8 +82,12 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 .item i { font-style: normal; font-weight: 800; min-width: 16px; text-align: center; flex: none; } .item .quadrado.limpo { margin: 0 -11px 0 0; }
 .item.eu { background: #ffe08f; border-radius: 10px; border-bottom-color: transparent; padding: 5px 10px; margin: 2px -10px; } .item.eu .quadrado.limpo { color: var(--preto); }
 #pe { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; padding: 10px var(--lado) max(16px, env(safe-area-inset-bottom)); background: var(--creme); } #pe .btn { width: 100%; }
-#voos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } #voos svg { position: absolute; bottom: -36px; width: 32px; height: 32px; animation: voa 1.8s ease-out forwards; }
-@keyframes voa { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-190px) rotate(var(--giro)); opacity: 0; } }
+/* ícones subindo. Com a gata: por cima da cena. Com vídeo: na faixa livre da tela, sem cobrir a letra */
+#coluna { position: relative; }
+#voos { position: absolute; z-index: 11; left: 0; right: 0; top: 0; height: 212px; overflow: hidden; pointer-events: none; container-type: size; }
+.com-video #voos { position: fixed; height: auto; top: calc(var(--topo) + 56.25vw); bottom: 0; }
+#voos svg { position: absolute; bottom: -40px; width: 34px; height: 34px; animation: voa 2.6s ease-out forwards; }
+@keyframes voa { 0% { transform: translateY(0) scale(.6); opacity: 0; } 10% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-100cqh) rotate(var(--giro)); opacity: 0; } }
 
 /* ESCOLHER MÚSICA */
 #busca { position: fixed; inset: 0; z-index: 10; background: var(--creme); display: flex; flex-direction: column; padding: 6px 0 0; }
@@ -130,8 +134,10 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
   #busca-volta { width: auto; height: 38px; padding: 0 13px 0 10px; display: flex; gap: 6px; background: var(--preto); color: var(--creme); font-weight: 800; } #busca .volta { display: none; } #busca .fecha { display: block; }
   .veu { place-items: center; } .folha { width: 460px; border-radius: 16px; padding: 18px 22px 22px; } #sair .folha { width: 340px; } #nomes { grid-template-columns: repeat(3, 1fr); }
   #recado { top: 9px; }
+  #voos { height: auto; aspect-ratio: 16 / 9; } .com-video #voos { aspect-ratio: auto; left: auto; right: 32px; width: clamp(290px, 27vw, 360px); top: calc(var(--topo) + 24px); bottom: 20px; }
   /* tela cheia: vídeo grande, com quem canta, a próxima e o código embaixo */
-  #coluna:is(:fullscreen, .cheio) { position: fixed; inset: 0; z-index: 9; min-width: 0; width: 100%; height: 100%; padding: 0 2.4vw 1.6vh; background: var(--azul); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+  #coluna:is(:fullscreen, .cheio) { position: fixed; inset: 0; z-index: 9; min-width: 0; width: 100%; height: 100%; padding: 0 74px 1.6vh 2vw; background: var(--azul); display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .com-video #coluna:is(:fullscreen, .cheio) #voos, #coluna:is(:fullscreen, .cheio) #voos { position: fixed; aspect-ratio: auto; left: auto; right: 14px; width: 46px; top: 0; bottom: 0; }
   #coluna:is(:fullscreen, .cheio) #tela { aspect-ratio: auto; height: 100%; border-radius: 0 0 12px 12px; }
   #coluna:is(:fullscreen, .cheio) #agora { grid-row: 2; grid-column: 1; width: 58vw; padding: 12px 0 0; } #coluna:is(:fullscreen, .cheio) #reacoes { grid-row: 2; grid-column: 1; justify-self: end; align-self: center; padding: 12px 0 0; } #coluna:is(:fullscreen, .cheio) #aviso-video { display: none; }
   #coluna:is(:fullscreen, .cheio) #quem { font-size: max(13px, 1vw); } #coluna:is(:fullscreen, .cheio) #agora h2 { font-size: max(22px, 2vw); } #coluna:is(:fullscreen, .cheio) #artista { font-size: max(12px, .9vw); }

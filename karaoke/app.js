@@ -72,7 +72,7 @@ el("nome").oninput = () => erro("");
 /* ---------- a sala ---------- */
 function abrir(c, s, nome, dono) {
   const souDono = dono === banco.uid;
-  S = { c, s, nome, dono: souDono, pessoas: {}, fila: [], palco: null, soma: {}, minha: "", vez: "", paradas: [], tela: souDono ? Math.random().toString(36).slice(2) : "", toco: false, chegou: {} };
+  S = { c, s, nome, dono: souDono, pessoas: {}, fila: [], palco: null, envio: [], vez: "", paradas: [], tela: souDono ? Math.random().toString(36).slice(2) : "", toco: false, chegou: {} };
   lembrar({ c, nome }); history.replaceState(null, "", "?sala=" + c);
   el("inicio").hidden = true; el("sala").hidden = false; document.body.scrollTop = 0; scrollTo(0, 0);
   for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c;
@@ -136,31 +136,32 @@ function pintarGente() {
 }
 
 /* ---------- reações ---------- */
-// uma reação por pessoa em cada música: tocar em outra troca, tocar na mesma tira
+// Reações à vontade e sem contagem: só a animação. Cada toque grava "vazio" e depois o ícone; os outros aparelhos animam quando o ícone aparece.
 for (const [t, nome] of TIPOS) {
-  const b = cria("button"); b.type = "button"; b.dataset.t = t; b.setAttribute("aria-label", nome); b.innerHTML = ic("r-" + t); b.append(cria("span")); el("reacoes").append(b);
-  b.onclick = () => {
-    if (!S || !S.palco) return; const antes = S.minha, vez = S.palco.id; S.minha = antes === t ? "" : t; if (S.minha) pular(t); pintarReacoes();
-    S.s.gravar({ [`reac/${vez}/${banco.uid}`]: S.minha || null }).catch(() => { if (S && S.vez === vez) { S.minha = antes; pintarReacoes(); falhou(); } });
-  };
+  const b = cria("button"); b.type = "button"; b.dataset.t = t; b.setAttribute("aria-label", nome); b.innerHTML = ic("r-" + t); el("reacoes").append(b);
+  b.onclick = () => { if (!S || !S.palco) return; pular(t); if (S.envio.length < 6) S.envio.push(t); enviarReacoes(); };
 }
-function pintarReacoes() {
-  el("reacoes").classList.toggle("escolhi", !!S.minha);
-  for (const b of el("reacoes").children) { const t = b.dataset.t, n = (S.soma[t] || 0) + (S.minha === t ? 1 : 0); b.lastChild.textContent = n || ""; b.setAttribute("aria-pressed", S.minha === t); b.disabled = !S.palco; }
+async function enviarReacoes() {
+  const x = S; if (x.enviando) return; x.enviando = true;
+  while (S === x && x.palco && x.envio.length) {
+    const p = `reac/${x.palco.id}/${banco.uid}`, t = x.envio.shift();
+    try { x.s.gravar({ [p]: null }).catch(() => {}); await x.s.gravar({ [p]: t }); } catch (e) { /* uma reação perdida não faz falta */ }
+    await new Promise((k) => setTimeout(k, 120));
+  }
+  x.enviando = false;
 }
+function pintarReacoes() { for (const b of el("reacoes").children) b.disabled = !S.palco; }
 function pular(t) {
-  const b = el("reacoes").querySelector(`[data-t=${t}]`); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
-  if (el("sala").classList.contains("com-video") || el("voos").childElementCount > 24) return;
-  const d = document.createElement("div"); d.innerHTML = ic("r-" + t); const v = d.firstChild, dir = Math.random() < .5;
-  v.style.left = (dir ? 14 + Math.random() * 16 : 68 + Math.random() * 16) + "%"; v.style.setProperty("--giro", (Math.random() * 50 - 25) + "deg"); v.addEventListener("animationend", () => v.remove()); el("voos").append(v);
+  const b = el("reacoes").querySelector(`[data-t=${t}]`), v = el("voos"); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); if (v.childElementCount > 40) return;
+  const d = document.createElement("div"); d.innerHTML = ic("r-" + t); const i = d.firstChild, w = v.clientWidth, meio = !el("sala").classList.contains("com-video") && w > 200;
+  // com a gata no palco, sobem pelos lados dela; com vídeo, na faixa livre (nunca em cima da letra)
+  const x = meio ? (Math.random() < .5 ? .08 + Math.random() * .24 : .66 + Math.random() * .24) : Math.random();
+  i.style.left = Math.max(0, x * (w - 34)) + "px"; i.style.setProperty("--giro", Math.random() * 50 - 25 + "deg"); i.style.animationDuration = 2.2 + Math.random() * .9 + "s"; i.addEventListener("animationend", () => i.remove()); v.append(i);
 }
 function trocouPalco() {
-  const id = S.palco ? S.palco.id : ""; if (id === S.vez) return; S.vez = id; S.minha = ""; S.soma = {}; if (S.pararReac) S.pararReac(); S.pararReac = null; if (!id) return;
-  let primeiro = true;
-  S.pararReac = S.s.ouvir("reac/" + id, (v) => { if (!S || S.vez !== id) return; const soma = {};
-    for (const [u, t] of Object.entries(v || {})) { if (u !== banco.uid) soma[t] = (soma[t] || 0) + 1; else if (primeiro) S.minha = t; }
-    if (!primeiro) for (const [t] of TIPOS) for (let i = 0; i < Math.min(5, (soma[t] || 0) - (S.soma[t] || 0)); i++) setTimeout(() => S && pular(t), i * 130);
-    primeiro = false; S.soma = soma; pintarReacoes(); });
+  const id = S.palco ? S.palco.id : ""; if (id === S.vez) return; S.vez = id; S.envio = []; if (S.pararReac) S.pararReac(); S.pararReac = null; if (!id) return;
+  let antes = null;
+  S.pararReac = S.s.ouvir("reac/" + id, (v) => { if (!S || S.vez !== id) return; v ||= {}; if (antes) for (const u in v) if (u !== banco.uid && v[u] !== antes[u]) pular(v[u]); antes = v; });
   if (S.palco.u === banco.uid && S.palco.fase === "chamada") { recado("É a sua vez! Vá para o microfone."); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
 }
 
