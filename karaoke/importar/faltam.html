@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Buscar músicas que faltam | Karaokê</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Revisar músicas | Karaokê</title>
 <link rel="stylesheet" href="../estilo.css?v=8">
 <style>main { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; display: grid; gap: 16px; } h1 { font-size: 24px; } p { color: var(--suave); } progress { width: 100%; height: 14px; } #erro { color: var(--erro); padding: 0; }</style></head>
 <body><main>
-<h1>Buscar músicas que faltam</h1>
-<p>Procura uma por uma as músicas conhecidas que ficaram de fora. Se o limite do dia acabar, abra de novo amanhã: continua de onde parou.</p>
+<h1>Revisar e completar as músicas</h1>
+<p>Confere o nome e o canal de cada vídeo que já temos, lê o Clubinho do Karaokê inteiro e depois procura as músicas que faltam. Se o limite do dia acabar, abra de novo amanhã: continua de onde parou.</p>
 <input id="chave" class="campo" type="password" placeholder="Chave da API do YouTube" aria-label="Chave da API do YouTube" autocomplete="off">
-<button id="ir" class="btn claro" type="button">1. Buscar</button>
+<button id="ir" class="btn claro" type="button">1. Começar</button>
 <p id="erro" role="alert"></p><progress id="pg" value="0" max="1"></progress><p id="st" role="status"></p>
 <button id="baixar" class="btn claro" type="button" hidden>2. Baixar o arquivo</button>
 </main>
 <script type="module">
-const LISTA = `Crazy in Love|Beyoncé
+const LISTA = `Complicated|Avril Lavigne
+Crazy in Love|Beyoncé
 Single Ladies|Beyoncé
 Irreplaceable|Beyoncé
 Teenage Dream|Katy Perry
@@ -94,29 +95,49 @@ Otherside|Red Hot Chili Peppers
 Best of You|Foo Fighters
 The Pretender|Foo Fighters`.split("\n").map((l) => l.split("|"));
 const el = (i) => document.getElementById(i), limpo = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’´`.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-let feito = {}; try { feito = JSON.parse(localStorage.getItem("karaoke-faltam") || "{}"); } catch (e) { /* começa do zero */ }
-const guarda = () => { try { localStorage.setItem("karaoke-faltam", JSON.stringify(feito)); } catch (e) { /* segue só na aba */ } };
-const chave = ([n, a]) => n + "|" + a;
-function mostra() { const f = LISTA.filter((m) => feito[chave(m)]), ok = f.filter((m) => feito[chave(m)].length).length; el("pg").max = LISTA.length; el("pg").value = f.length; el("st").textContent = f.length ? `${f.length} de ${LISTA.length} procuradas · ${ok} encontradas` : ""; el("baixar").hidden = !ok; }
-async function api(rec, q) { let r; try { r = await fetch(`https://www.googleapis.com/youtube/v3/${rec}?` + new URLSearchParams({ ...q, key: el("chave").value.trim() })); } catch (e) { throw new Error("A internet falhou. Tente de novo."); } const d = await r.json(); if (r.ok) return d; const m = JSON.stringify(d.error || ""); throw new Error(/quota|rateLimit/i.test(m) ? "O limite de hoje acabou. Baixe o que já veio e continue amanhã." : /API_KEY_INVALID/.test(m) ? "Essa chave não é válida. Confira se copiou inteira." : d.error?.message || "Erro " + r.status); }
+// guarda o progresso no aparelho (são muitos dados para o localStorage)
+const db = new Promise((ok) => { const r = indexedDB.open("karaoke-revisao", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+const le = async (k) => { const d = await db; return d ? new Promise((ok) => { const r = d.transaction("k").objectStore("k").get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }) : null; };
+const guarda = async () => { const d = await db; if (d) await new Promise((ok) => { const t = d.transaction("k", "readwrite"); t.objectStore("k").put(E, "estado"); t.oncomplete = t.onerror = t.onabort = ok; }); };
+let E = { videos: {}, canais: {}, clubinho: null, buscas: {} }, fase = "";
+const OUTRA = /ac[uú]stic|acoustic|unplugged|\bpiano\b|\bviol[aã]o\b|\bremix\b|\blo-?fi\b|\bslowed\b|arrocha|piseiro|seresta|forr[oó]|\bcumbia\b|\bmariachi\b|bossa|\b(higher|lower|female|male) (key|version)\b|tono (mujer|hombre)|2ª voz|segunda voz/i;
+async function api(rec, q) {
+  for (let t = 0; ; t++) { let r, d; try { r = await fetch(`https://www.googleapis.com/youtube/v3/${rec}?` + new URLSearchParams({ ...q, key: el("chave").value.trim() })); d = await r.json(); } catch (e) { if (t < 3) { await new Promise((k) => setTimeout(k, 1500 * (t + 1))); continue; } throw new Error("A internet falhou. Toque em Começar de novo, continua de onde parou."); }
+    if (r.ok) return d; if (r.status >= 500 && t < 3) { await new Promise((k) => setTimeout(k, 1500 * (t + 1))); continue; } if (r.status === 404) return { items: [] };
+    const m = JSON.stringify(d.error || ""); throw new Error(/quota|rateLimit/i.test(m) ? "O limite de hoje acabou. Abra de novo amanhã, depois das 5h: continua de onde parou." : /API_KEY_INVALID/.test(m) ? "Essa chave não é válida. Confira se copiou inteira." : d.error?.message || "Erro " + r.status); }
+}
 const segundos = (d) => { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d || "") || []; return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0); };
+const anda = (v, m, t) => { el("pg").max = m; el("pg").value = v; el("st").textContent = t; };
+// [título, canal, visualizações, data, abre fora do YouTube?]
+async function detalhes(ids, txt) {
+  ids = [...new Set(ids)].filter((i) => !(i in E.videos)); const bl = Array.from({ length: Math.ceil(ids.length / 50) }, (_, i) => ids.slice(i * 50, i * 50 + 50)); let i = 0, f = 0, falha = null;
+  await Promise.all(Array.from({ length: 5 }, async () => { while (i < bl.length && !falha) { const b = bl[i++]; try {
+    const d = await api("videos", { part: "status,statistics,contentDetails,snippet", id: b.join(","), maxResults: 50 }); for (const x of b) E.videos[x] = 0;
+    for (const x of d.items) { const g = segundos(x.contentDetails.duration), rr = x.contentDetails.regionRestriction || {}, ok = x.status.embeddable && x.status.privacyStatus === "public" && g >= 75 && g <= 600 && !rr.blocked?.includes("BR") && !(rr.allowed && !rr.allowed.includes("BR")) && !x.contentDetails.contentRating?.ytRating; E.canais[x.snippet.channelId] = x.snippet.channelTitle; E.videos[x.id] = [x.snippet.title, x.snippet.channelId, +x.statistics?.viewCount || 0, x.snippet.publishedAt.slice(0, 10), ok ? 1 : 0]; }
+    if (++f % 60 === 0) await guarda(); if (txt) anda(f, bl.length, txt); } catch (e) { falha = e; } } }));
+  if (falha) throw falha;
+}
 el("ir").onclick = async () => {
   el("erro").textContent = ""; if (!el("chave").value.trim()) { el("erro").textContent = "Cole a chave primeiro."; return; } el("ir").disabled = true;
   try {
-    for (const m of LISTA) {
-      if (feito[chave(m)]) continue; const [n, a] = m;
-      const s = await api("search", { part: "snippet", q: `${n} ${a} karaoke`, type: "video", maxResults: 25, videoEmbeddable: "true", regionCode: "BR" }), ids = s.items.map((x) => x.id.videoId).filter(Boolean); let bons = [];
-      if (ids.length) {
-        const d = await api("videos", { part: "status,statistics,contentDetails,snippet", id: ids.join(",") }), ps = limpo(n).split(" ");
-        bons = d.items.filter((x) => { const t = limpo(new DOMParser().parseFromString(x.snippet.title, "text/html").documentElement.textContent), g = segundos(x.contentDetails.duration), rr = x.contentDetails.regionRestriction || {}; return /karaok|videok|playback|instrumental/.test(t) && ps.every((p) => (" " + t + " ").includes(" " + p + " ")) && x.status.embeddable && x.status.privacyStatus === "public" && g >= 75 && g <= 600 && !rr.blocked?.includes("BR") && !(rr.allowed && !rr.allowed.includes("BR")) && !x.contentDetails.contentRating?.ytRating; })
-          .sort((x, y) => (limpo(y.snippet.title).includes(limpo(a)) - limpo(x.snippet.title).includes(limpo(a))) || y.statistics.viewCount - x.statistics.viewCount).slice(0, 3).map((x) => [x.id, x.snippet.title]);
-      }
-      feito[chave(m)] = bons; guarda(); mostra();
+    const M = (await (await fetch("../musicas.json?t=" + Date.now())).json()).m;
+    await detalhes(M.flatMap((m) => m[3].split(" ")), "1 de 3 · Conferindo os vídeos que já temos");
+    if (!E.clubinho) {
+      anda(0, 1, "2 de 3 · Lendo o Clubinho do Karaokê"); const cs = new Set(Object.entries(E.canais).filter(([, n]) => /clubinho do karaok/i.test(n)).map(([i]) => i)), l = [];
+      for (const h of ["@clubinhodokaraokê", "@clubinhodokaraoke"]) for (const c of (await api("channels", { part: "snippet", forHandle: h })).items || []) if (/clubinho/i.test(c.snippet.title)) { cs.add(c.id); E.canais[c.id] = c.snippet.title; }
+      for (const c of cs) { let tk = ""; do { const d = await api("playlistItems", { part: "contentDetails", playlistId: "UU" + c.slice(2), maxResults: 50, ...(tk ? { pageToken: tk } : {}) }); l.push(...d.items.map((x) => x.contentDetails.videoId)); tk = d.nextPageToken; anda(0, 1, `2 de 3 · Lendo o Clubinho do Karaokê: ${l.length} vídeos`); } while (tk); }
+      E.clubinho = l; await guarda();
     }
-    el("st").textContent += ". Pronto, baixe o arquivo.";
-  } catch (e) { el("erro").textContent = e.message; }
-  el("ir").disabled = false;
+    await detalhes(E.clubinho, "2 de 3 · Conferindo o Clubinho do Karaokê"); await guarda();
+    // as que faltam e, com o que sobrar de pesquisas, as conhecidas que só têm versão diferente da original
+    const clube = E.clubinho.map((i) => E.videos[i]).filter((v) => v && v[4]).map((v) => " " + limpo(v[0]) + " "), temClube = (n, a) => clube.some((t) => t.includes(" " + limpo(n) + " ") && t.includes(limpo(a)));
+    const so = M.filter((m) => { const v = m[3].split(" ").map((i) => E.videos[i]).filter((x) => x && x[4]); return (!v.length || v.every((x) => OUTRA.test(x[0]))) && !temClube(m[1], m[2]); }).map((m) => [m[1], m[2]]);
+    const todas = [...LISTA.filter(([n, a]) => !temClube(n, a)), ...so].slice(0, 400), falta = todas.filter((m) => !(m.join("|") in E.buscas)).slice(0, 98); let f = 0;
+    for (const [n, a] of falta) { anda(f++, falta.length, `3 de 3 · Procurando ${n}`); const s = await api("search", { part: "id", q: `${n} ${a} karaokê`, type: "video", maxResults: 25, videoEmbeddable: "true", regionCode: "BR" }), ids = s.items.map((x) => x.id.videoId).filter(Boolean); await detalhes(ids); E.buscas[n + "|" + a] = ids; await guarda(); }
+    anda(1, 1, "Pronto. Baixe o arquivo e mande na conversa.");
+  } catch (e) { console.error(e); el("erro").textContent = e.message; await guarda(); }
+  el("baixar").hidden = !E.clubinho; el("ir").disabled = false;
 };
-el("baixar").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(feito)], { type: "application/json" })); a.download = "faltam.json"; a.click(); };
-mostra();
+el("baixar").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(E)], { type: "application/json" })); a.download = "revisao.json"; a.click(); };
+le("estado").then((x) => { if (x) { E = x; const n = Object.keys(E.videos).length; if (n) el("st").textContent = `${n.toLocaleString("pt-BR")} vídeos já conferidos · ${Object.keys(E.buscas).length} músicas procuradas`; el("baixar").hidden = !E.clubinho; } });
 </script></body></html>

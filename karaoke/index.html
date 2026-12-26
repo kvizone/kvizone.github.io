@@ -9,7 +9,7 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=8">
+<link rel="stylesheet" href="estilo.css?v=9">
 </head>
 <body>
 <!-- ícones -->
@@ -21,6 +21,8 @@
 <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="8.5" r="2.7"/><path d="M2.5 19c.3-3.6 2.5-5.5 5.5-5.5s5.2 1.9 5.5 5.5M16 13.7c3.2-.3 5.2 1.6 5.5 4.8"/></symbol>
 <symbol id="i-manda" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v7h14v-7"/></symbol>
 <symbol id="i-pula" viewBox="0 0 24 24"><path d="M6 5.5l9 6.5-9 6.5zM18.5 5.5v13"/></symbol>
+<symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+<symbol id="i-toca" viewBox="0 0 24 24"><path d="M8 5l10.5 7L8 19z"/></symbol>
 <symbol id="i-volta" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
 <symbol id="i-sair" viewBox="0 0 24 24"><path d="M13.5 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6.5M10.5 12H21M17 7.8 21.2 12 17 16.2"/></symbol>
 <symbol id="i-menor" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></symbol>
@@ -69,6 +71,7 @@
       <div id="voos" aria-hidden="true"></div>
       <div id="agora"><div><small id="quem"></small><h2 id="musica"></h2><p id="artista"></p></div>
         <button id="comecar" class="btn claro" type="button">Começar</button>
+        <button id="pausa" class="quadrado" type="button" aria-label="Pausar" hidden><svg><use href="#i-pausa"/></svg></button>
         <button id="pular" class="btn escuro" type="button"><svg><use href="#i-pula"/></svg>Pular</button>
         <button id="cheia" class="quadrado" type="button" aria-label="Tela cheia"><svg><use href="#i-cheia"/></svg></button></div>
       <p id="aviso-video" role="status"></p>
@@ -99,6 +102,6 @@
 </div></div>
 
 <p id="recado" role="status"></p>
-<script type="module" src="app.js?v=12"></script>
+<script type="module" src="app.js?v=13"></script>
 </body>
 </html>

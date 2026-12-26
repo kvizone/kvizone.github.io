@@ -19,7 +19,7 @@ if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoint
 let banco = null, S = null;            // S: a sala em que estou
 let MUSICAS = [], POR_ID = {};
 const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
-const carregarMusicas = fetch("musicas.json?v=3").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
+const carregarMusicas = fetch("musicas.json?v=4").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
 carregarMusicas.catch(() => {});
 const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
 const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
@@ -194,16 +194,20 @@ function carregarYT() {
   return YTok ||= new Promise((ok, ruim) => { if (window.YT && YT.Player) return ok(); window.onYouTubeIframeAPIReady = ok; const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => { YTok = null; ruim(new Error("youtube")); }; document.head.append(s); });
 }
 carregarMusicas.then(() => {}, () => {});
-function pararVideo() { videoAtual = null; el("aviso-video").textContent = ""; if (player) { try { player.destroy(); } catch (e) { /* já foi */ } player = null; } el("video").replaceChildren(); }
+// os controles do YouTube ficam escondidos (é neles que aparecem as sugestões de outros vídeos); a pausa é nossa
+let pausado = false;
+function pintarPausa(mostra, p) { pausado = p; el("pausa").hidden = !mostra; el("pausa").innerHTML = ic(p ? "i-toca" : "i-pausa"); el("pausa").setAttribute("aria-label", p ? "Continuar" : "Pausar"); }
+el("pausa").onclick = () => { try { if (pausado) player.playVideo(); else player.pauseVideo(); } catch (e) { /* vídeo ainda abrindo */ } };
+function pararVideo() { videoAtual = null; pintarPausa(false, false); el("aviso-video").textContent = ""; if (player) { try { player.destroy(); } catch (e) { /* já foi */ } player = null; } el("video").replaceChildren(); }
 async function tocar(p) {
   const m = musica(p.m), v = videoAtual = { id: p.id, i: 0 }; el("aviso-video").textContent = "";
   try { await comPrazo(carregarYT(), 15000); } catch (e) { if (videoAtual === v) el("aviso-video").textContent = "O YouTube não abriu. Confira a internet e toque em Pular."; return; }
   if (videoAtual !== v || !S) return;
   const alvo = cria("div"); el("video").replaceChildren(alvo); const ativo = () => videoAtual === v;
   const vigia = () => { clearTimeout(v.t); v.t = setTimeout(() => { if (!ativo()) return; let e = -1; try { e = player.getPlayerState(); } catch (x) { /* ainda abrindo */ } if (e !== 1 && e !== 3) el("aviso-video").textContent = "Toque no vídeo para começar."; }, 5000); };
-  player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: m.videos[0], playerVars: { autoplay: 1, playsinline: 1, rel: 0, fs: 0, origin: location.origin }, events: {   // fs: 0 tira o botão de tela cheia do YouTube (o nosso faz isso)
+  player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: m.videos[0], playerVars: { autoplay: 1, playsinline: 1, controls: 0, disablekb: 1, iv_load_policy: 3, rel: 0, fs: 0, origin: location.origin }, events: {   // fs: 0 tira o botão de tela cheia do YouTube (o nosso faz isso)
     onReady: (e) => { if (ativo()) { e.target.playVideo(); vigia(); } },
-    onStateChange: (e) => { if (!ativo()) return; if (e.data === 1) el("aviso-video").textContent = ""; if (e.data === 0) proxima(); },
+    onStateChange: (e) => { if (!ativo()) return; if (e.data === 1) { el("aviso-video").textContent = ""; pintarPausa(true, false); } if (e.data === 2) pintarPausa(true, true); if (e.data === 0) proxima(); },
     onError: () => { if (!ativo()) return; v.i++; if (v.i < m.videos.length) { player.loadVideoById(m.videos[v.i]); vigia(); } else { recado(`O vídeo de ${m.nome} não abriu. Vamos para a próxima.`, true); proxima(); } },
   } });
 }

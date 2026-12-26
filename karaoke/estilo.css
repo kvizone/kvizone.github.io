@@ -68,7 +68,7 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 .com-video #video { display: block; } .com-video #tela { height: auto; aspect-ratio: 16 / 9; } .com-video #tela .cena { display: none; }
 #agora { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 14px var(--lado) 0; } #agora > div { flex: 1 1 180px; min-width: 0; }
 #quem { display: block; color: var(--rosa); color: #d10a49; font-weight: 800; font-size: 11.5px; } #agora h2 { font-size: 18px; overflow-wrap: anywhere; } #artista { color: var(--suave); font-size: 11.5px; }
-#agora .btn { height: 38px; } #agora .quadrado { width: 38px; height: 38px; }
+#agora { flex-wrap: nowrap; } #agora > div { flex: 1 1 0; min-width: 0; } #agora .btn { height: 38px; } #agora .quadrado { width: 38px; height: 38px; }
 #comecar, #pular, #cheia { display: none; } .dono #pular { display: flex; } .dono.chamada #comecar { display: flex; }
 #aviso-video { padding: 8px var(--lado) 0; font-weight: 800; } #aviso-video:empty { display: none; }
 #reacoes { display: flex; gap: 6px; padding: 8px calc(var(--lado) - 7px) 0; }
