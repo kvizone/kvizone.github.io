@@ -1,0 +1,255 @@
+import { CONFIG } from "./config.js";
+import { conectar, salaVale } from "./banco.js";
+
+const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
+const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]], LIMITE = 30;
+const ic = (n) => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+const limpo = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) e.className = cl; if (txt != null) e.textContent = txt; return e; };
+
+/* ---------- cenas ---------- */
+{
+  let d = "M0 4Q111 56 222 4", b = "";
+  for (const t of [.2, .5, .8]) { const x = 222 * t, y = 4 + 104 * t * (1 - t); b += `<circle cx='${x}' cy='${y + 13}' r='17' fill='#ffb64d' opacity='.22'/><rect x='${x - 3}' y='${y}' width='6' height='7' fill='#1c110e'/><ellipse cx='${x}' cy='${y + 13}' rx='5.5' ry='7.5' fill='#ffe2a0'/>`; }
+  const varal = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='222' height='74'><path d='${d}' fill='none' stroke='#120a08' stroke-width='3'/>${b}</svg>`)}")`;
+  for (const c of todos("[data-cena]")) {
+    const g = c.dataset.cena;
+    c.innerHTML = `<div class="parede"></div><div class="brilho"></div><div class="facho"></div><div class="cortina e"></div><div class="cortina d"></div><svg class="tablado"><use href="#palco"/></svg><img class="${g}" src="img/${g}.webp" alt=""><div class="varal"></div>`;
+  }
+  for (const v of todos(".varal")) v.style.backgroundImage = varal;
+}
+
+/* ---------- estado ---------- */
+let banco = null, S = null;            // S: a sala em que estou
+let MUSICAS = [], POR_ID = {};
+const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
+const carregarMusicas = fetch("musicas.json?v=1").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((l) => { MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
+carregarMusicas.catch(() => {});
+const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
+const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
+const lembrada = () => { try { return JSON.parse(guarda.getItem("karaoke-sala")); } catch (e) { return null; } };
+let tRecado; function recado(t, ruim) { const r = el("recado"); r.textContent = t; r.className = "on" + (ruim ? " ruim" : ""); clearTimeout(tRecado); tRecado = setTimeout(() => { r.className = ruim ? "ruim" : ""; }, 3200); }
+
+/* ---------- entrar ---------- */
+const chaveNome = (n) => limpo(n).replace(/ /g, "_").toUpperCase().slice(0, 12);
+const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const novoCodigo = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) => LETRAS[x % LETRAS.length]).join("");
+const comPrazo = (p, ms = 12000) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error("prazo")), ms))]);
+const viva = (p) => !(p.saiu && p.saiu < banco.agora() - 600000);
+function erro(t, campo) { el("erro").textContent = t || ""; el("nome").classList.toggle("ruim", campo === "nome"); el("codigo").classList.toggle("ruim", campo === "codigo"); if (campo) el(campo).focus(); }
+let ocupado = false;
+async function tentar(f) {
+  if (ocupado) return; ocupado = true; el("criar").disabled = el("entrar").disabled = true; erro("");
+  try { banco ||= await comPrazo(conectar()); await comPrazo(carregarMusicas); await f(); }
+  catch (e) { console.error(e); erro("Sem conexão agora. Tente de novo."); }
+  ocupado = false; el("criar").disabled = el("entrar").disabled = false;
+}
+function meuNome() {
+  const n = el("nome").value.replace(/\s+/g, " ").trim().slice(0, 12);
+  if (!chaveNome(n)) { erro("Digite seu nome.", "nome"); return ""; }
+  try { localStorage.setItem("karaoke-nome", n); } catch (e) { /* opcional */ } return n;
+}
+el("criar").onclick = () => { const n = meuNome(); if (!n) return; tentar(async () => {
+  for (let i = 0; i < 8; i++) {
+    const c = novoCodigo(), s = banco.sala(c); if (salaVale(await comPrazo(s.ler("info")), banco.agora())) continue;
+    await comPrazo(s.gravar({ "": { info: { dono: banco.uid, criada: banco.agora() }, nomes: { [chaveNome(n)]: banco.uid }, pessoas: { [banco.uid]: { nome: n, entrou: banco.agora() } } } }));
+    return abrir(c, s, n, banco.uid);
+  }
+  throw new Error("sem código");
+}); };
+el("entrada").onsubmit = (e) => { e.preventDefault(); const n = meuNome(); if (!n) return; const c = el("codigo").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (c.length !== 4) return erro("O código tem 4 letras ou números.", "codigo"); tentar(() => entrar(c, n)); };
+async function entrar(c, n) {
+  const s = banco.sala(c), info = await comPrazo(s.ler("info"));
+  if (!salaVale(info, banco.agora())) return erro("Sala não encontrada. Confira o código.", "codigo");
+  const ps = (await comPrazo(s.ler("pessoas"))) || {}, eu = ps[banco.uid];
+  if (!eu && Object.values(ps).filter(viva).length >= CONFIG.maxPessoas) return erro("Esta sala já está cheia.");
+  const k = chaveNome(n);
+  if (!(await comPrazo(s.pegarNome(k)))) return erro(`${n} já está nesta sala. Escolha outro nome.`, "nome");
+  const m = { ["pessoas/" + banco.uid]: { nome: n, entrou: eu ? eu.entrou : banco.agora() } };
+  if (eu && chaveNome(eu.nome) !== k) m["nomes/" + chaveNome(eu.nome)] = null;
+  await comPrazo(s.gravar(m)); return abrir(c, s, n, info.dono);
+}
+el("codigo").oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); erro(""); };
+el("nome").oninput = () => erro("");
+
+/* ---------- a sala ---------- */
+function abrir(c, s, nome, dono) {
+  const souDono = dono === banco.uid;
+  S = { c, s, nome, dono: souDono, pessoas: {}, fila: [], palco: null, soma: {}, minhas: {}, vez: "", paradas: [], tela: souDono ? Math.random().toString(36).slice(2) : "", toco: false, chegou: {} };
+  lembrar({ c, nome }); history.replaceState(null, "", "?sala=" + c);
+  el("inicio").hidden = true; el("sala").hidden = false; document.body.scrollTop = 0; scrollTo(0, 0);
+  for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c;
+  el("sala").className = "vazia" + (document.fullscreenEnabled ? " pode-cheia" : "") + (souDono ? " dono" : "");
+  const o = (p, f) => S.paradas.push(s.ouvir(p, (v) => { if (S && S.c === c) f(v); }));
+  if (souDono) { S.toco = true; s.gravar({ "info/tela": S.tela }).catch(() => {}); carregarYT(); }
+  o("info", (v) => { if (!v) { if (S.viInfo) fechar("A sala foi fechada."); return; } S.viInfo = true;
+    if (souDono && v.tela && v.tela !== S.tela && S.toco) { S.toco = false; pararVideo(); recado("O vídeo passou para a outra tela."); pintar(); } });
+  o("pessoas", (v) => { S.pessoas = v || {}; pintarGente(); });
+  o("fila", (v) => { S.fila = Object.entries(v || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.id < b.id ? -1 : 1)); S.chegou.fila = true; pintar(); conduzir(); });
+  o("palco", (v) => { S.palco = v; S.chegou.palco = true; trocouPalco(); pintar(); conduzir(); });
+  let caiu; S.paradas.push(s.presenca("pessoas/" + banco.uid, (on) => { clearTimeout(caiu); if (!on) caiu = setTimeout(() => S && recado("Sem internet. Tentando voltar…", true), 5000); }));
+  pintar(); pintarGente();
+}
+function fechar(msg) {
+  if (!S) return; const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); x.s.largarPresenca("pessoas/" + banco.uid);
+  pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  for (const i of ["busca", "gente", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; el("codigo").value = ""; erro(""); if (msg) recado(msg);
+}
+async function sairDaSala() {
+  const x = S; if (!x) return; const m = {};
+  if (x.dono) m[""] = null;
+  else { m["pessoas/" + banco.uid] = null; m["nomes/" + chaveNome(x.nome)] = null; for (const f of x.fila) if (f.u === banco.uid) m["fila/" + f.id] = null; }
+  x.viInfo = false; fechar();
+  // a fila primeiro: as regras só deixam mexer nela quem ainda está na sala
+  try { const fila = Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith("fila/"))); if (Object.keys(fila).length) { await x.s.gravar(fila); for (const k in fila) delete m[k]; }
+    if (m["nomes/" + chaveNome(x.nome)] === null) { await x.s.gravar({ ["nomes/" + chaveNome(x.nome)]: null }); delete m["nomes/" + chaveNome(x.nome)]; }
+    await x.s.gravar(m); } catch (e) { console.warn(e); }
+}
+
+/* ---------- desenhar ---------- */
+function pintar() {
+  if (!S) return; const p = S.palco, c = el("sala").classList, tenho = !!p || S.fila.length > 0;
+  c.toggle("vazia", !tenho); c.toggle("chamada", !!p && p.fase === "chamada"); c.toggle("cantando", !!p && p.fase === "cantando");
+  c.toggle("com-video", !!p && p.fase === "cantando" && S.toco);
+  if (p) {
+    const m = musica(p.m), eu = p.u === banco.uid;
+    el("quem").textContent = p.fase === "chamada" ? (eu ? "É a sua vez!" : `Agora é ${p.n}`) + (S.toco && S.falta ? ` · ${S.falta}` : "") : eu ? "Você está cantando" : `${p.n} está cantando`;
+    el("musica").textContent = m.nome; el("artista").textContent = m.artista;
+  } else if (tenho) {
+    // tem fila, mas o palco ainda não abriu (a tela de quem criou a sala está fechada ou carregando)
+    const f = S.fila[0], m = musica(f.m); el("quem").textContent = `Próxima: ${f.n}`; el("musica").textContent = m.nome; el("artista").textContent = m.artista;
+  }
+  for (const b of el("reacoes").children) { const t = b.dataset.t; b.lastChild.textContent = S.soma[t] || 0; b.disabled = !p; }
+  const ol = el("fila"); ol.replaceChildren(...S.fila.map((f, i) => {
+    const m = musica(f.m), eu = f.u === banco.uid, li = cria("li", "item" + (eu ? " eu" : "")), d = cria("div");
+    d.append(cria("b", "", m.nome), cria("small", "", f.n + (eu ? " (você)" : ""))); li.append(cria("i", "", i + 1), d);
+    if (eu || S.dono) { const x = cria("button", "quadrado limpo"); x.type = "button"; x.innerHTML = ic("i-x"); x.setAttribute("aria-label", `Tirar ${m.nome} da fila`); x.onclick = () => S.s.gravar({ ["fila/" + f.id]: null }).catch(falhou); li.append(x); }
+    return li;
+  }));
+  el("fila-vazia").hidden = S.fila.length > 0;
+  el("proxima").textContent = S.fila[0] ? `Próxima: ${S.fila[0].n}, ${musica(S.fila[0].m).nome}` : ""; el("endereco").textContent = CONFIG.endereco;
+  if (!el("busca").hidden) marcarLista();
+}
+const falhou = () => recado("Não deu certo. Tente de novo.", true);
+function pintarGente() {
+  if (!S) return; const l = Object.entries(S.pessoas).filter(([, p]) => viva(p)).sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR"));
+  el("n-gente").textContent = l.length; el("t-gente").textContent = `${l.length} de ${CONFIG.maxPessoas} na sala`;
+  el("nomes").replaceChildren(...l.map(([u, p]) => cria("li", u === banco.uid ? "eu" : "", p.nome + (u === banco.uid ? " (você)" : ""))));
+}
+
+/* ---------- reações ---------- */
+for (const [t, nome] of TIPOS) {
+  const b = cria("button"); b.type = "button"; b.dataset.t = t; b.setAttribute("aria-label", nome); b.innerHTML = ic("r-" + t); b.append(cria("span", "", 0)); el("reacoes").append(b);
+  b.onclick = () => {
+    if (!S || !S.palco) return; const n = S.minhas[t] || 0; if (n >= LIMITE) return recado("Você já mandou bastante. Guarde para a próxima.");
+    S.minhas[t] = n + 1; S.soma[t] = (S.soma[t] || 0) + 1; b.lastChild.textContent = S.soma[t]; pular(t);
+    const vez = S.palco.id; clearTimeout(S.tReac); (S.pend ||= {})[t] = S.minhas[t];
+    S.tReac = setTimeout(() => { if (!S || !S.palco || S.palco.id !== vez) return; const m = {}; for (const k in S.pend) m[`reac/${vez}/${banco.uid}/${k}`] = S.pend[k]; S.pend = null; S.s.gravar(m).catch(() => {}); }, 350);
+  };
+}
+function pular(t) {
+  const b = el("reacoes").querySelector(`[data-t=${t}]`); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  if (el("sala").classList.contains("com-video") || el("voos").childElementCount > 24) return;
+  const d = document.createElement("div"); d.innerHTML = ic("r-" + t); const v = d.firstChild, dir = Math.random() < .5;
+  v.style.left = (dir ? 14 + Math.random() * 16 : 68 + Math.random() * 16) + "%"; v.style.setProperty("--giro", (Math.random() * 50 - 25) + "deg"); v.addEventListener("animationend", () => v.remove()); el("voos").append(v);
+}
+function trocouPalco() {
+  const id = S.palco ? S.palco.id : ""; if (id === S.vez) return; S.vez = id; S.minhas = {}; S.soma = {}; S.pend = null; if (S.pararReac) S.pararReac(); S.pararReac = null; if (!id) return;
+  let primeiro = true;
+  S.pararReac = S.s.ouvir("reac/" + id, (v) => { if (!S || S.vez !== id) return; const soma = {};
+    for (const [u, r] of Object.entries(v || {})) { for (const t in r) { if (u === banco.uid) { S.minhas[t] = Math.max(S.minhas[t] || 0, r[t]); } else soma[t] = (soma[t] || 0) + r[t]; } }
+    for (const [t] of TIPOS) { const n = (soma[t] || 0) + (S.minhas[t] || 0), antes = S.soma[t] || 0; if (!primeiro) for (let i = 0; i < Math.min(5, n - antes); i++) setTimeout(() => S && pular(t), i * 130); S.soma[t] = n; el("reacoes").querySelector(`[data-t=${t}]`).lastChild.textContent = n; } primeiro = false; });
+  if (S.palco.u === banco.uid && S.palco.fase === "chamada") { recado("É a sua vez! Vá para o microfone."); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+}
+
+/* ---------- quem criou a sala conduz: chama, toca o vídeo e passa para a próxima ---------- */
+const novoId = () => Math.round(banco.agora()).toString(36).padStart(9, "0") + Math.random().toString(36).slice(2, 6);
+function conduzir() {
+  if (!S || !S.dono || !S.toco || !S.chegou.fila || !S.chegou.palco) return; const p = S.palco;
+  if (!p) { if (S.fila.length && !S.chamando) chamar(); return; }
+  if (S.conduzindo === p.id + p.fase) return; S.conduzindo = p.id + p.fase; clearInterval(S.relogio);
+  if (p.fase === "chamada") {
+    pararVideo(); S.falta = CONFIG.segundosChamada; pintar();
+    S.relogio = setInterval(() => { if (!S) return; S.falta--; if (S.falta <= 0) comecar(); else pintar(); }, 1000);
+  } else tocar(p);
+}
+async function chamar() {
+  const x = S, f = x.fila[0], velho = x.palco; if (!f) return; x.chamando = true;
+  try { await x.s.gravar({ palco: { id: novoId(), m: f.m, n: f.n, u: f.u, fase: "chamada", em: banco.agora() }, ["fila/" + f.id]: null, ...(velho ? { ["reac/" + velho.id]: null } : {}) }); } catch (e) { falhou(); }
+  x.chamando = false;
+}
+function comecar() { if (!S || !S.palco) return; clearInterval(S.relogio); S.falta = 0; if (S.palco.fase === "chamada") S.s.gravar({ "palco/fase": "cantando", "palco/em": banco.agora() }).catch(falhou); }
+async function proxima() {
+  if (!S || !S.dono || S.passando) return; const x = S; x.passando = true; pararVideo(); clearInterval(x.relogio);
+  try { if (x.fila.length) await chamar(); else if (x.palco) await x.s.gravar({ palco: null, ["reac/" + x.palco.id]: null }); } catch (e) { falhou(); } x.passando = false;
+}
+el("comecar").onclick = comecar; el("pular").onclick = () => { S.toco = true; proxima(); };
+
+/* ---------- vídeo do YouTube ---------- */
+let YTok = null, player = null, videoAtual = null;
+function carregarYT() {
+  return YTok ||= new Promise((ok, ruim) => { if (window.YT && YT.Player) return ok(); window.onYouTubeIframeAPIReady = ok; const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => { YTok = null; ruim(new Error("youtube")); }; document.head.append(s); });
+}
+carregarMusicas.then(() => {}, () => {});
+function pararVideo() { videoAtual = null; el("aviso-video").textContent = ""; if (player) { try { player.destroy(); } catch (e) { /* já foi */ } player = null; } el("video").replaceChildren(); }
+async function tocar(p) {
+  const m = musica(p.m), v = videoAtual = { id: p.id, i: 0 }; el("aviso-video").textContent = "";
+  try { await comPrazo(carregarYT(), 15000); } catch (e) { if (videoAtual === v) el("aviso-video").textContent = "O YouTube não abriu. Confira a internet e toque em Pular."; return; }
+  if (videoAtual !== v || !S) return;
+  const alvo = cria("div"); el("video").replaceChildren(alvo); const ativo = () => videoAtual === v;
+  const vigia = () => { clearTimeout(v.t); v.t = setTimeout(() => { if (!ativo()) return; let e = -1; try { e = player.getPlayerState(); } catch (x) { /* ainda abrindo */ } if (e !== 1 && e !== 3) el("aviso-video").textContent = "Toque no vídeo para começar."; }, 5000); };
+  player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: m.videos[0], playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin }, events: {
+    onReady: (e) => { if (ativo()) { e.target.playVideo(); vigia(); } },
+    onStateChange: (e) => { if (!ativo()) return; if (e.data === 1) el("aviso-video").textContent = ""; if (e.data === 0) proxima(); },
+    onError: () => { if (!ativo()) return; v.i++; if (v.i < m.videos.length) { player.loadVideoById(m.videos[v.i]); vigia(); } else { recado(`O vídeo de ${m.nome} não abriu. Vamos para a próxima.`, true); proxima(); } },
+  } });
+}
+
+/* ---------- escolher música ---------- */
+function pontua(m, ps, q) { let n = 0; const nome = " " + m.t, art = " " + m.a; for (const p of ps) { if (nome.includes(" " + p)) n += 3; else if (art.includes(" " + p)) n += 2; else if (nome.includes(p) || art.includes(p)) n += 1; else return 0; } return n + (m.t.startsWith(q) ? 5 : 0) + (m.t === q ? 5 : 0); }
+function listar() {
+  const q = limpo(el("q").value), ps = q.split(" ").filter(Boolean); el("limpa").hidden = !el("q").value;
+  const l = ps.length ? MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]) : MUSICAS;
+  el("lista").replaceChildren(...(l.length ? l.map((m) => { const li = cria("li", "item"), d = cria("div"), b = cria("button", "quadrado"); li.dataset.m = m.id; d.append(cria("b", "", m.nome), cria("small", "", m.artista)); b.type = "button"; b.onclick = () => pedir(m); li.append(d, b); return li; }) : [cria("li", "nada", "Não achamos essa. Tente outro nome ou o artista.")]));
+  el("lista").scrollTop = 0; marcarLista();
+}
+function marcarLista() {
+  const na = new Set(S ? S.fila.map((f) => f.m) : []);
+  for (const li of el("lista").children) { const b = li.lastChild, foi = na.has(li.dataset.m); if (!li.dataset.m || (b.dataset.f === String(foi))) continue; b.dataset.f = foi; b.classList.toggle("foi", foi); b.innerHTML = ic(foi ? "i-ok" : "i-mais"); b.setAttribute("aria-label", (foi ? "Já está na fila: " : "Colocar na fila: ") + musica(li.dataset.m).nome); }
+}
+async function pedir(m) {
+  if (!S || S.pedindo) return; if (S.fila.some((f) => f.m === m.id)) return recado("Essa já está na fila."); S.pedindo = true;
+  const livre = !S.palco && !S.fila.length, pos = S.fila.length + 1;
+  try { await comPrazo(S.s.gravar({ ["fila/" + novoId()]: { m: m.id, n: S.nome, u: banco.uid } })); if (livre) fecharBusca(); else recado(`Na fila! Você é a ${pos}ª pessoa.`); } catch (e) { falhou(); }
+  if (S) S.pedindo = false;
+}
+let focoAntes = null;
+function abrirBusca() { focoAntes = document.activeElement; el("q").value = ""; el("busca").hidden = false; listar(); if (matchMedia("(min-width: 900px)").matches) el("q").focus(); else el("busca-volta").focus({ focusVisible: false }); }
+function fecharBusca() { el("busca").hidden = true; if (focoAntes) focoAntes.focus({ focusVisible: false }); }
+for (const b of todos(".escolher")) b.onclick = abrirBusca;
+el("busca-volta").onclick = fecharBusca; el("q").oninput = listar; el("limpa").onclick = () => { el("q").value = ""; listar(); el("q").focus(); };
+el("q").onkeydown = (e) => { if (e.key === "Enter") el("q").blur(); };
+
+/* ---------- janelas, convite, tela cheia ---------- */
+const abrirJanela = (id, foco) => { focoAntes = document.activeElement; el(id).hidden = false; el(foco).focus({ focusVisible: false }); }, fecharJanela = (id) => { el(id).hidden = true; if (focoAntes) focoAntes.focus({ focusVisible: false }); };
+el("ver-gente").onclick = () => { pintarGente(); abrirJanela("gente", "gente-x"); }; el("gente-x").onclick = () => fecharJanela("gente");
+const perguntaSair = () => { el("gente").hidden = true; el("t-sair").textContent = S.dono ? "Sair e fechar a sala?" : "Sair da sala?"; abrirJanela("sair", "sair-nao"); };
+el("sair-topo").onclick = el("sair-gente").onclick = perguntaSair; el("sair-nao").onclick = () => fecharJanela("sair"); el("sair-sim").onclick = sairDaSala;
+for (const v of todos(".veu")) v.onclick = (e) => { if (e.target === v) fecharJanela(v.id); };
+addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["sair", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) fecharBusca(); });
+for (const b of todos(".convidar")) b.onclick = async () => {
+  const url = location.origin + location.pathname + "?sala=" + S.c, text = `Entre no karaokê com o código ${S.c}`;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "Karaokê", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(`${text}: ${url}`); recado("Convite copiado. Cole no grupo."); } catch (e) { recado(`Código da sala: ${S.c}`); }
+};
+el("cheia").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else el("coluna").requestFullscreen().catch(falhou); };
+
+/* ---------- começo ---------- */
+{
+  const g = lembrada(), c = (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+  try { el("nome").value = localStorage.getItem("karaoke-nome") || ""; } catch (e) { /* opcional */ } el("codigo").value = c;
+  // recarregou a página no meio da festa: volta para a mesma sala
+  if (g && (!c || c === g.c)) tentar(async () => { const i = await comPrazo(banco.sala(g.c).ler("info")); if (salaVale(i, banco.agora())) await entrar(g.c, g.nome); else lembrar(null); });
+}

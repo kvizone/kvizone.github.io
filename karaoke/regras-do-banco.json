@@ -1,0 +1,56 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$sala": {
+        ".read": "auth != null",
+        ".write": "auth != null && $sala.matches(/^[A-Z2-9]{4}$/) && (data.child('info/dono').val() === auth.uid || ((!data.exists() || data.child('info/criada').val() < now - 86400000) && newData.child('info/dono').val() === auth.uid))",
+        "info": {
+          ".validate": "newData.hasChildren(['dono', 'criada'])",
+          "dono": { ".validate": "newData.isString() && newData.val().length < 60" },
+          "criada": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+          "tela": { ".validate": "newData.isString() && newData.val().length < 40" },
+          "$x": { ".validate": false }
+        },
+        "nomes": {
+          "$nome": {
+            ".write": "auth != null && root.child('salas/' + $sala + '/info').exists() && (!data.exists() || data.val() === auth.uid || !root.child('salas/' + $sala + '/pessoas/' + data.val()).exists() || root.child('salas/' + $sala + '/pessoas/' + data.val() + '/saiu').val() < now - 600000)",
+            ".validate": "newData.isString() && newData.val() === auth.uid && $nome.length <= 12"
+          }
+        },
+        "pessoas": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/info').exists()",
+            ".validate": "newData.hasChildren(['nome', 'entrou'])",
+            "nome": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
+            "entrou": { ".validate": "newData.isNumber()" },
+            "saiu": { ".validate": "newData.isNumber()" },
+            "$x": { ".validate": false }
+          }
+        },
+        "fila": {
+          "$item": {
+            ".write": "auth != null && root.child('salas/' + $sala + '/pessoas/' + auth.uid).exists() && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && !newData.exists()))",
+            ".validate": "$item.length < 24 && newData.hasChildren(['m', 'n', 'u'])",
+            "m": { ".validate": "newData.isString() && newData.val().length < 60" },
+            "n": { ".validate": "newData.isString() && newData.val().length <= 12" },
+            "u": { ".validate": "newData.isString() && newData.val().length < 60" },
+            "$x": { ".validate": false }
+          }
+        },
+        "palco": {
+          ".validate": "newData.hasChildren(['id', 'm', 'n', 'u', 'fase', 'em'])"
+        },
+        "reac": {
+          "$vez": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/palco/id').val() === $vez",
+              "$tipo": { ".validate": "$tipo.matches(/^(amei|fogo|chopp|tomate)$/) && newData.isNumber() && newData.val() > 0 && newData.val() <= 30" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
