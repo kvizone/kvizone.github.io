@@ -8,7 +8,7 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=15">
+<link rel="stylesheet" href="estilo.css?v=16">
 </head>
 <body>
 <!-- ícones -->
@@ -139,6 +139,14 @@
   <div class="linha"><button id="sair-gente" class="btn escuro so-cel" type="button"><svg><use href="#i-sair"/></svg>Sair</button><button class="btn claro convidar" type="button"><svg><use href="#i-manda"/></svg>Convidar</button></div>
 </div></div>
 
+<!-- EVIDÊNCIAS: a gata pergunta antes e julga durante -->
+<div id="certeza" class="veu" hidden role="alertdialog" aria-modal="true" aria-labelledby="t-certeza"><div class="folha">
+  <div class="cara"><img id="gata-certeza" alt="" width="692" height="1100"></div>
+  <h2 id="t-certeza">Você tem certeza que vai escolher isso?</h2>
+  <div class="linha"><button id="certeza-nao" class="btn claro" type="button">Escolher outra</button><button id="certeza-sim" class="btn escuro" type="button">Tenho certeza</button></div>
+</div></div>
+<div id="juiza" aria-hidden="true"><div class="corpo"><img class="a" alt=""><img class="b" alt=""></div><b></b></div>
+
 <!-- NÃO GOSTEI -->
 <div id="motivo" class="veu" hidden role="dialog" aria-modal="true" aria-labelledby="t-motivo"><div class="folha">
   <div class="topo"><h2 id="t-motivo">O que não ficou bom?</h2><button id="motivo-x" class="quadrado limpo" type="button" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
@@ -151,6 +159,6 @@
 </div></div>
 
 <p id="recado" role="status"></p>
-<script type="module" src="app.js?v=19"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>

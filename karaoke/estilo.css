@@ -213,3 +213,17 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 }
 @media (max-height: 480px) and (max-width: 640px) and (orientation: landscape) { :root { --lado: 12px; } #agora { gap: 5px; } #agora #pular { width: 38px; padding: 0; } #pular span { display: none; } #reacoes button { min-width: 38px; } .acoes { flex-direction: column; } }
 @media (max-width: 340px) { .cantando #pular { width: 38px; padding: 0; } .cantando #pular span { display: none; } }
+
+/* EVIDÊNCIAS */
+#certeza { place-items: center; padding: 18px; } #certeza .folha { width: 100%; max-width: 340px; padding: 0 20px 20px; border-radius: 18px; overflow: hidden; } #certeza h2 { font-size: 17px; text-align: center; text-wrap: balance; padding-top: 18px; }
+#certeza .cara { height: min(250px, 36vh); margin: 0 -20px; flex: none; overflow: hidden; background: repeating-conic-gradient(from 0deg at 50% 70%, #ff3f78 0 9deg, var(--rosa) 9deg 18deg); } #certeza .cara img { height: 132%; width: auto; margin: 14px auto 0; animation: levanta .35s cubic-bezier(.2, 1.4, .4, 1) both; } @keyframes levanta { from { transform: translateY(60%); } }
+#certeza .linha { flex-direction: column; } #certeza .linha .btn { flex: none; width: 100%; height: 46px; }
+@media (max-height: 480px) { #certeza .folha { max-width: 520px; } #certeza .cara { height: 34vh; } #certeza .linha { flex-direction: row; } #certeza .linha .btn { flex: 1; width: auto; } }
+#juiza { position: fixed; z-index: 10; pointer-events: none; aspect-ratio: 480 / 460; visibility: hidden; transition: visibility 0s .4s; } #juiza.on { visibility: visible; transition: none; }
+#juiza .corpo { position: absolute; inset: 0; overflow: hidden; } #juiza img { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateY(101%); transition: transform .35s ease-in; } #juiza.on img { transform: none; transition: transform .5s cubic-bezier(.2, 1.3, .4, 1); }
+#juiza.on .a { animation: olha 3.2s steps(1) infinite; } #juiza.on .b { animation: olha 3.2s steps(1) -1.6s infinite; } @keyframes olha { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+#juiza b { position: absolute; right: calc(100% + 10px); top: 36%; width: max-content; max-width: var(--fala, 190px); background: #fff6e6; color: var(--preto); border: 3px solid var(--preto); border-radius: 14px; padding: 9px 13px; font-size: max(12.5px, .8vw); line-height: 1.3; font-weight: 800; opacity: 0; transform: scale(.6); transform-origin: 100% 70%; transition: .15s; } #juiza.on b { opacity: 1; transform: none; transition: .22s .5s cubic-bezier(.2, 1.5, .4, 1); }
+#juiza b::before, #juiza b::after { content: ""; position: absolute; bottom: 10px; border: 7px solid transparent; border-right: 0; } #juiza b::before { right: -13px; border-left: 11px solid var(--preto); } #juiza b::after { right: -7px; border-left: 10px solid #fff6e6; }
+#juiza.dir b { right: auto; left: calc(100% + 10px); top: auto; bottom: 8px; padding: 6px 12px; transform-origin: 0 70%; } #juiza.dir b::before, #juiza.dir b::after { right: auto; border: 7px solid transparent; border-left: 0; bottom: 8px; } #juiza.dir b::before { left: -13px; border-right: 11px solid var(--preto); } #juiza.dir b::after { left: -7px; border-right: 10px solid #fff6e6; }
+@media (prefers-reduced-motion: reduce) { #juiza img, #juiza b, #certeza .cara img { transition: none !important; animation: none !important; } #juiza .b { display: none; } }
+.julgando #coluna.cheio #proxima { visibility: hidden; }

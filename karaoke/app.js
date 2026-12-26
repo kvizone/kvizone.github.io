@@ -112,7 +112,7 @@ function fechar(msg) {
   if (!S) return; const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); x.s.largarPresenca("pessoas/" + banco.uid);
   pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
   sairCheia(); el("sala").classList.remove("escolhendo");
-  ouvirVotos(); for (const i of ["busca", "gente", "motivo", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; el("codigo").value = ""; erro(""); if (msg) recado(msg);
+  ouvirVotos(); julgar(); for (const i of ["busca", "gente", "certeza", "motivo", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; el("codigo").value = ""; erro(""); if (msg) recado(msg);
 }
 async function sairDaSala() {
   const x = S; if (!x) return; const m = {};
@@ -138,7 +138,7 @@ function pintar() {
     // tem fila, mas o palco ainda não abriu (a tela de quem criou a sala está fechada ou carregando)
     const f = S.fila[0], m = musica(f.m); el("quem").textContent = `Próxima: ${f.n}`; el("musica").textContent = m.nome; el("artista").textContent = m.artista;
   }
-  pintarReacoes(); ouvirVotos();
+  pintarReacoes(); ouvirVotos(); julgar();
   const ol = el("fila"); ol.replaceChildren(...S.fila.map((f, i) => {
     const m = musica(f.m), eu = f.u === banco.uid, li = cria("li", "item" + (eu ? " eu" : "")), d = cria("div");
     d.append(cria("b", "", m.nome), cria("small", "", f.n + (eu ? " (você)" : ""))); li.append(cria("i", "", i + 1), d);
@@ -205,6 +205,42 @@ function marcaMotivo(b, on) { b.setAttribute("aria-pressed", on); el("motivo-ok"
 el("ruim").onclick = () => { if (!voto.video) return; if (voto.meu.startsWith("ruim")) return votar(voto.video, null); reclama = voto.video; for (const b of el("motivos").children) marcaMotivo(b, false); abrirJanela("motivo", "motivo-x"); };
 el("motivo-x").onclick = () => fecharJanela("motivo");
 el("motivo-ok").onclick = async () => { const t = "ruim-" + [...el("motivos").querySelectorAll("[aria-pressed=true]")].map((b) => b.dataset.k).join(""); fecharJanela("motivo"); if (await votar(reclama, t)) recado("Anotado! Vamos revisar esta versão."); };
+
+/* ---------- Evidências: a gata pergunta antes e julga durante ---------- */
+const ehEvidencias = (m) => /\bevidencias\b/.test(m.t ?? limpo(m.nome || ""));
+let querEssa = null;
+function perguntar(m) { querEssa = m; pararFala(); el("gata-certeza").src = "img/gata-julga.webp"; abrirJanela("certeza", "certeza-nao"); }
+el("certeza-nao").onclick = () => { fecharJanela("certeza"); el("q").value = ""; listar(); };
+el("certeza-sim").onclick = () => { fecharJanela("certeza"); if (querEssa) pedir(querEssa, true); };
+const FRASES = ["De novo essa...", "Tanta música no mundo...", "Eu avisei.", "São 21 mil músicas. Vinte e uma mil.", "Já pode pular, viu?", "Ainda falta muito?", "Eu desci do palco para isso?", "Meu ouvido não é de ferro.", "Respira, gata. Respira.", "Alguém esconde esse microfone.", "Vou fingir que não ouvi.", "Quem deixou?"];
+let juiza = { vez: "", t: 0, frases: [] };
+function julgar() {   // liga quando Evidências começa e desliga quando acaba
+  const p = S && S.palco, e = !!p && ehEvidencias(musica(p.m)), vez = e && p.fase === "cantando" ? p.id : "";
+  const g = document.querySelector("#tela .gata"), src = "img/gata" + (e ? "-julga" : "") + ".webp"; if (g && g.getAttribute("src") !== src) g.src = src;
+  if (vez === juiza.vez) return; clearTimeout(juiza.t); el("juiza").classList.remove("on"); el("sala").classList.remove("julgando"); juiza = { vez, t: 0, frases: [] }; if (!vez) return;
+  for (const [c, n] of [["a", "gata-espia"], ["b", "gata-espia2"]]) el("juiza").querySelector("." + c).src = `img/${n}.webp`;
+  juiza.t = setTimeout(aparecer, 3000);
+}
+function aparecer() {
+  const j = el("juiza"), x = juiza; if (!x.vez) return;
+  if (!lugarDaJuiza() || document.querySelector(".veu:not([hidden])")) { x.t = setTimeout(aparecer, 4000); return; }
+  if (!x.frases.length) x.frases = [...FRASES].sort(() => Math.random() - .5);
+  j.querySelector("b").textContent = x.frases.pop(); j.classList.add("on"); el("sala").classList.add("julgando");
+  x.t = setTimeout(() => { j.classList.remove("on"); el("sala").classList.remove("julgando"); x.t = setTimeout(aparecer, 9000 + Math.random() * 7000); }, 5500);
+}
+// acha um canto livre fora do vídeo (o YouTube não deixa cobrir o player) e longe dos botões; se não couber, ela não aparece
+function lugarDaJuiza() {
+  const j = el("juiza"), W = innerWidth, H = innerHeight, r = (i) => el(i).getBoundingClientRect(), cheio = el("coluna").classList.contains("cheio"), largo = W >= 900 && H > 480;
+  let w, x, y = 0, lado = "e";
+  if (cheio && (largo || H <= 480)) {
+    const fim = Math.max(...["quem", "musica", "artista"].map((i) => { const a = document.createRange(); a.selectNodeContents(el(i)); return a.getBoundingClientRect().right || 0; })), livre = r("bom").left - fim;
+    w = Math.min(H - r("tela").bottom - 4, livre - 30, 200); x = fim + 18; lado = "d"; if (H <= 480) return false;
+  } else if (cheio) { w = Math.min(170, H - r("rodape-cheia").bottom - 10); x = W - w - 26; }
+  else if (largo) { w = Math.min(172, H - r("agora").bottom - 6); x = r("tela").right - w - 34; }
+  else { const pe = r("pe"); w = Math.min(150, (pe.top - r("tela").bottom) * .45); x = W - w - 24; y = H - pe.top - 22; if (H <= 480) w = Math.min(w, 84); }
+  if (w < 76) return false; j.style.cssText = `width:${w}px;left:${x}px;bottom:${y}px;--fala:${lado === "d" ? 420 : Math.max(110, Math.min(200, x - 22))}px`; j.classList.toggle("dir", lado === "d"); return true;
+}
+addEventListener("resize", () => { if (el("juiza").classList.contains("on") && !lugarDaJuiza()) el("juiza").classList.remove("on"); });
 
 /* ---------- quem criou a sala conduz: chama, toca o vídeo e passa para a próxima ---------- */
 const novoId = () => Math.round(banco.agora()).toString(36).padStart(9, "0") + Math.random().toString(36).slice(2, 6);
@@ -283,8 +319,9 @@ function marcarLista() {
   const na = new Set(S ? S.fila.map((f) => f.m) : []);
   for (const li of el("lista").children) { const b = li.lastChild, foi = na.has(li.dataset.m); if (!li.dataset.m || (b.dataset.f === String(foi))) continue; b.dataset.f = foi; b.classList.toggle("foi", foi); b.innerHTML = ic(foi ? "i-ok" : "i-mais"); b.setAttribute("aria-label", (foi ? "Já está na fila: " : "Colocar na fila: ") + musica(li.dataset.m).nome); }
 }
-async function pedir(m) {
-  if (!S || S.pedindo) return; if (S.fila.some((f) => f.m === m.id)) return recado("Essa já está na fila."); S.pedindo = true;
+async function pedir(m, certeza) {
+  if (!S || S.pedindo) return; if (S.fila.some((f) => f.m === m.id)) return recado("Essa já está na fila.");
+  if (ehEvidencias(m) && !certeza) return perguntar(m); S.pedindo = true;
   const livre = !S.palco && !S.fila.length, pos = S.fila.length + 1;
   try { await comPrazo(S.s.gravar({ ["fila/" + novoId()]: { m: m.id, n: S.nome, u: banco.uid } })); if (livre) fecharBusca(); else recado(`Na fila! Você é a ${pos}ª pessoa.`); } catch (e) { falhou(); }
   if (S) S.pedindo = false;
@@ -327,7 +364,7 @@ el("ver-gente").onclick = () => { pintarGente(); abrirJanela("gente", "gente-x")
 const perguntaSair = () => { el("gente").hidden = true; el("t-sair").textContent = S.dono ? "Sair e fechar a sala?" : "Sair da sala?"; abrirJanela("sair", "sair-nao"); };
 el("sair-topo").onclick = el("sair-gente").onclick = perguntaSair; el("sair-nao").onclick = () => fecharJanela("sair"); el("sair-sim").onclick = sairDaSala;
 for (const v of todos(".veu")) v.onclick = (e) => { if (e.target === v) fecharJanela(v.id); };
-addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["sair", "motivo", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) return fecharBusca(); if (el("coluna").classList.contains("cheio")) sairCheia(); });
+addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["certeza", "sair", "motivo", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) return fecharBusca(); if (el("coluna").classList.contains("cheio")) sairCheia(); });
 for (const b of todos(".convidar")) b.onclick = async () => {
   const url = location.origin + location.pathname + "?sala=" + S.c, text = `Entre no karaokê com o código ${S.c}`;
   if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "Karaokê", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
