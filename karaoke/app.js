@@ -19,7 +19,7 @@ if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoint
 let banco = null, S = null;            // S: a sala em que estou
 let MUSICAS = [], POR_ID = {};
 const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
-const carregarMusicas = fetch("musicas.json?v=4").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
+const carregarMusicas = fetch("musicas.json?v=5").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
 carregarMusicas.catch(() => {});
 const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
 const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
