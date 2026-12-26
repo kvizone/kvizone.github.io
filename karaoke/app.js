@@ -76,7 +76,7 @@ function abrir(c, s, nome, dono) {
   lembrar({ c, nome }); history.replaceState(null, "", "?sala=" + c);
   el("inicio").hidden = true; el("sala").hidden = false; document.body.scrollTop = 0; scrollTo(0, 0);
   for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c;
-  el("sala").className = "vazia" + (document.fullscreenEnabled ? " pode-cheia" : "") + (souDono ? " dono" : "");
+  el("sala").className = "vazia pode-cheia" + (souDono ? " dono" : "");
   const o = (p, f) => S.paradas.push(s.ouvir(p, (v) => { if (S && S.c === c) f(v); }));
   if (souDono) { S.toco = true; s.gravar({ "info/tela": S.tela }).catch(() => {}); carregarYT().catch(() => {}); }
   o("info", (v) => { if (!v) { if (S.viInfo) fechar("A sala foi fechada."); return; } S.viInfo = true;
@@ -90,7 +90,7 @@ function abrir(c, s, nome, dono) {
 function fechar(msg) {
   if (!S) return; const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); x.s.largarPresenca("pessoas/" + banco.uid);
   pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
-  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  sairCheia(); el("sala").classList.remove("escolhendo");
   for (const i of ["busca", "gente", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; el("codigo").value = ""; erro(""); if (msg) recado(msg);
 }
 async function sairDaSala() {
@@ -232,8 +232,8 @@ async function pedir(m) {
   if (S) S.pedindo = false;
 }
 let focoAntes = null;
-function abrirBusca() { focoAntes = document.activeElement; el("q").value = ""; el("busca").hidden = false; listar(); if (matchMedia("(min-width: 900px)").matches) el("q").focus(); else el("busca-volta").focus({ focusVisible: false }); }
-function fecharBusca() { el("busca").hidden = true; if (focoAntes) focoAntes.focus({ focusVisible: false }); }
+function abrirBusca() { focoAntes = document.activeElement; el("q").value = ""; el("busca").hidden = false; el("sala").classList.add("escolhendo"); listar(); if (matchMedia("(min-width: 900px) and (pointer: fine)").matches) el("q").focus(); else el("busca-volta").focus({ focusVisible: false }); }
+function fecharBusca() { el("busca").hidden = true; el("sala").classList.remove("escolhendo"); if (focoAntes) focoAntes.focus({ focusVisible: false }); }
 for (const b of todos(".escolher")) b.onclick = abrirBusca;
 el("busca-volta").onclick = fecharBusca; el("q").oninput = listar; el("limpa").onclick = () => { el("q").value = ""; listar(); el("q").focus(); };
 el("q").onkeydown = (e) => { if (e.key === "Enter") el("q").blur(); };
@@ -244,13 +244,19 @@ el("ver-gente").onclick = () => { pintarGente(); abrirJanela("gente", "gente-x")
 const perguntaSair = () => { el("gente").hidden = true; el("t-sair").textContent = S.dono ? "Sair e fechar a sala?" : "Sair da sala?"; abrirJanela("sair", "sair-nao"); };
 el("sair-topo").onclick = el("sair-gente").onclick = perguntaSair; el("sair-nao").onclick = () => fecharJanela("sair"); el("sair-sim").onclick = sairDaSala;
 for (const v of todos(".veu")) v.onclick = (e) => { if (e.target === v) fecharJanela(v.id); };
-addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["sair", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) fecharBusca(); });
+addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["sair", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) return fecharBusca(); if (el("coluna").classList.contains("cheio")) sairCheia(); });
 for (const b of todos(".convidar")) b.onclick = async () => {
   const url = location.origin + location.pathname + "?sala=" + S.c, text = `Entre no karaokê com o código ${S.c}`;
   if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "Karaokê", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(`${text}: ${url}`); recado("Convite copiado. Cole no grupo."); } catch (e) { recado(`Código da sala: ${S.c}`); }
 };
-el("cheia").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else el("coluna").requestFullscreen().catch(falhou); };
+// Tablet e celular: o palco ocupa a página inteira sem usar a tela cheia do navegador, que cobre os botões com um aviso demorado.
+// Computador: tela cheia de verdade.
+const TOQUE = matchMedia("(pointer: coarse)").matches || !document.fullscreenEnabled, estaCheia = () => !!document.fullscreenElement || el("coluna").classList.contains("cheio");
+function pintarCheia() { const on = estaCheia(); el("cheia").innerHTML = ic(on ? "i-menor" : "i-cheia"); el("cheia").setAttribute("aria-label", on ? "Sair da tela cheia" : "Tela cheia"); }
+function sairCheia() { el("coluna").classList.remove("cheio"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); pintarCheia(); }
+el("cheia").onclick = () => { if (estaCheia()) return sairCheia(); if (TOQUE) { el("coluna").classList.add("cheio"); pintarCheia(); } else el("coluna").requestFullscreen().catch(() => { el("coluna").classList.add("cheio"); pintarCheia(); }); };
+document.addEventListener("fullscreenchange", pintarCheia);
 
 /* ---------- começo ---------- */
 {

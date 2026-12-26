@@ -1,0 +1,17 @@
+{
+ "name": "Karaokê PRISMO",
+ "short_name": "Karaokê",
+ "start_url": "/karaoke/",
+ "scope": "/karaoke/",
+ "display": "standalone",
+ "background_color": "#53d37e",
+ "theme_color": "#fff6e6",
+ "icons": [
+  {
+   "src": "img/icone.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
