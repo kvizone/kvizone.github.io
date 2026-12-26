@@ -1,5 +1,5 @@
-import { CONFIG } from "./config.js";
-import { conectar, salaVale } from "./banco.js";
+import { CONFIG } from "./config.js?v=2";
+import { conectar, salaVale } from "./banco.js?v=2";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
 const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]];

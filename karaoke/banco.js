@@ -1,7 +1,7 @@
 // Conversa com o banco. Mesma interface nos dois casos:
 //   Firebase Realtime Database (de verdade) ou o próprio navegador (teste, sem configuração).
 // sala.ler(caminho) · sala.ouvir(caminho, fn) · sala.gravar({caminho: valor ou null}) · sala.pegarNome(chave) · sala.presenca(caminho)
-import { CONFIG } from "./config.js";
+import { CONFIG } from "./config.js?v=2";
 
 const DIA = 86400000, ESPERA_NOME = 600000;   // sala vale 1 dia; o nome de quem sumiu fica guardado por 10 min
 export const salaVale = (info, agora) => !!info && agora - info.criada < DIA;
