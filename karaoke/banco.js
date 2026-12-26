@@ -22,6 +22,8 @@ async function conectarFirebase() {
   const agora = () => Date.now() + dif;
   return {
     uid, agora,
+    // um voto por pessoa em cada vídeo: "bom" ou "ruim-" com as letras dos motivos
+    votos: (v) => ({ ouvir: (fn) => D.onValue(D.ref(db, "votos/" + v), (s) => fn(s.val() || {}), () => fn({})), gravar: (t) => D.set(D.ref(db, `votos/${v}/${uid}`), t) }),
     sala(c) {
       const r = (p) => D.ref(db, "salas/" + c + (p ? "/" + p : ""));
       return {
@@ -68,6 +70,7 @@ function conectarLocal() {
   canal.addEventListener("message", (e) => { const { c, m } = e.data; if (c in mem) { aplicar(c, m); avisar(c); } });
   return {
     uid, agora,
+    votos(v) { const s = this.sala("votos-" + v); return { ouvir: (fn) => s.ouvir("", (x) => fn(x || {})), gravar: (t) => s.gravar({ [uid]: t }) }; },
     sala(c) {
       const poe = (m) => { m = JSON.parse(JSON.stringify(m)); const o = aplicar(c, m), ch = "karaoke-sala-" + c; if (o) localStorage.setItem(ch, JSON.stringify(o)); else localStorage.removeItem(ch); canal.postMessage({ c, m }); avisar(c); };
       return {

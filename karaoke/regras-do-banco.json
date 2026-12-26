@@ -2,6 +2,15 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "votos": {
+      "$video": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $video.matches(/^[A-Za-z0-9_-]{11}$/)",
+          ".validate": "newData.isString() && newData.val().matches(/^(bom|ruim-[vfolc]{1,5})$/)"
+        }
+      }
+    },
     "salas": {
       "$sala": {
         ".read": "auth != null",

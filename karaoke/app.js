@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js?v=2";
-import { conectar, salaVale } from "./banco.js?v=2";
+import { conectar, salaVale } from "./banco.js?v=3";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
 const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]];
@@ -91,7 +91,7 @@ function fechar(msg) {
   if (!S) return; const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); x.s.largarPresenca("pessoas/" + banco.uid);
   pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
   sairCheia(); el("sala").classList.remove("escolhendo");
-  for (const i of ["busca", "gente", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; el("codigo").value = ""; erro(""); if (msg) recado(msg);
+  ouvirVotos(); for (const i of ["busca", "gente", "motivo", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; el("codigo").value = ""; erro(""); if (msg) recado(msg);
 }
 async function sairDaSala() {
   const x = S; if (!x) return; const m = {};
@@ -117,7 +117,7 @@ function pintar() {
     // tem fila, mas o palco ainda não abriu (a tela de quem criou a sala está fechada ou carregando)
     const f = S.fila[0], m = musica(f.m); el("quem").textContent = `Próxima: ${f.n}`; el("musica").textContent = m.nome; el("artista").textContent = m.artista;
   }
-  pintarReacoes();
+  pintarReacoes(); ouvirVotos();
   const ol = el("fila"); ol.replaceChildren(...S.fila.map((f, i) => {
     const m = musica(f.m), eu = f.u === banco.uid, li = cria("li", "item" + (eu ? " eu" : "")), d = cria("div");
     d.append(cria("b", "", m.nome), cria("small", "", f.n + (eu ? " (você)" : ""))); li.append(cria("i", "", i + 1), d);
@@ -165,6 +165,26 @@ function trocouPalco() {
   if (S.palco.u === banco.uid && S.palco.fase === "chamada") { recado("É a sua vez! Vá para o microfone."); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
 }
 
+/* ---------- joinha: diz se a versão é boa ---------- */
+const MOTIVOS = [["v", "O vídeo está ruim"], ["f", "O vídeo não abre"], ["o", "Não é a versão original"], ["l", "A letra está errada ou fora do tempo"], ["c", "Tem a voz de quem canta"]];
+let voto = { video: "", para: null, meu: "" }, reclama = "";
+function ouvirVotos() {   // acompanha os votos do vídeo que está tocando (palco/v diz qual é, quando não é o primeiro da lista)
+  const p = S && S.palco, v = p && p.fase === "cantando" ? p.v || musica(p.m).videos?.[0] || "" : ""; if (v === voto.video) return;
+  if (voto.para) voto.para(); const x = voto = { video: v, para: null, meu: "" }; pintarVotos({}); if (v) x.para = banco.votos(v).ouvir((t) => { if (voto === x) pintarVotos(t); });
+}
+function pintarVotos(t) {
+  voto.meu = t[banco.uid] || ""; const n = Object.values(t).filter((x) => x === "bom").length, bom = voto.meu === "bom", ruim = voto.meu.startsWith("ruim");
+  for (const [i, on] of [["bom", bom], ["ruim", ruim]]) { el(i).setAttribute("aria-pressed", on); el(i).classList.toggle("on", on); }
+  el("n-bom").textContent = n || ""; el("bom").setAttribute("aria-label", "Boa versão" + (n ? `, ${n} ${n === 1 ? "curtida" : "curtidas"}` : ""));
+}
+async function votar(v, t) { try { await comPrazo(banco.votos(v).gravar(t)); return true; } catch (e) { falhou(); return false; } }
+el("bom").onclick = () => { if (voto.video) votar(voto.video, voto.meu === "bom" ? null : "bom"); };
+for (const [k, nome] of MOTIVOS) { const b = cria("button", "motivo", nome); b.type = "button"; b.dataset.k = k; b.onclick = () => marcaMotivo(b, b.getAttribute("aria-pressed") !== "true"); el("motivos").append(b); }
+function marcaMotivo(b, on) { b.setAttribute("aria-pressed", on); el("motivo-ok").disabled = !el("motivos").querySelector("[aria-pressed=true]"); }
+el("ruim").onclick = () => { if (!voto.video) return; if (voto.meu.startsWith("ruim")) return votar(voto.video, null); reclama = voto.video; for (const b of el("motivos").children) marcaMotivo(b, false); abrirJanela("motivo", "motivo-x"); };
+el("motivo-x").onclick = () => fecharJanela("motivo");
+el("motivo-ok").onclick = async () => { const t = "ruim-" + [...el("motivos").querySelectorAll("[aria-pressed=true]")].map((b) => b.dataset.k).join(""); fecharJanela("motivo"); if (await votar(reclama, t)) recado("Anotado! Vamos revisar esta versão."); };
+
 /* ---------- quem criou a sala conduz: chama, toca o vídeo e passa para a próxima ---------- */
 const novoId = () => Math.round(banco.agora()).toString(36).padStart(9, "0") + Math.random().toString(36).slice(2, 6);
 function conduzir() {
@@ -208,7 +228,8 @@ async function tocar(p) {
   player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: m.videos[0], playerVars: { autoplay: 1, playsinline: 1, controls: 0, disablekb: 1, iv_load_policy: 3, rel: 0, fs: 0, origin: location.origin }, events: {   // fs: 0 tira o botão de tela cheia do YouTube (o nosso faz isso)
     onReady: (e) => { if (ativo()) { e.target.playVideo(); vigia(); } },
     onStateChange: (e) => { if (!ativo()) return; if (e.data === 1) { el("aviso-video").textContent = ""; pintarPausa(true, false); } if (e.data === 2) pintarPausa(true, true); if (e.data === 0) proxima(); },
-    onError: () => { if (!ativo()) return; v.i++; if (v.i < m.videos.length) { player.loadVideoById(m.videos[v.i]); vigia(); } else { recado(`O vídeo de ${m.nome} não abriu. Vamos para a próxima.`, true); proxima(); } },
+    onError: (e) => { if (!ativo()) return; if ([100, 101, 150].includes(e?.data)) banco.votos(m.videos[v.i]).gravar("ruim-f").catch(() => {});   // vídeo fora do ar: já fica anotado para a revisão
+      v.i++; if (v.i < m.videos.length) { S.s.gravar({ "palco/v": m.videos[v.i] }).catch(() => {}); player.loadVideoById(m.videos[v.i]); vigia(); } else { recado(`O vídeo de ${m.nome} não abriu. Vamos para a próxima.`, true); proxima(); } },
   } });
 }
 
@@ -256,7 +277,7 @@ el("ver-gente").onclick = () => { pintarGente(); abrirJanela("gente", "gente-x")
 const perguntaSair = () => { el("gente").hidden = true; el("t-sair").textContent = S.dono ? "Sair e fechar a sala?" : "Sair da sala?"; abrirJanela("sair", "sair-nao"); };
 el("sair-topo").onclick = el("sair-gente").onclick = perguntaSair; el("sair-nao").onclick = () => fecharJanela("sair"); el("sair-sim").onclick = sairDaSala;
 for (const v of todos(".veu")) v.onclick = (e) => { if (e.target === v) fecharJanela(v.id); };
-addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["sair", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) return fecharBusca(); if (el("coluna").classList.contains("cheio")) sairCheia(); });
+addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["sair", "motivo", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) return fecharBusca(); if (el("coluna").classList.contains("cheio")) sairCheia(); });
 for (const b of todos(".convidar")) b.onclick = async () => {
   const url = location.origin + location.pathname + "?sala=" + S.c, text = `Entre no karaokê com o código ${S.c}`;
   if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "Karaokê", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
@@ -267,8 +288,9 @@ for (const b of todos(".convidar")) b.onclick = async () => {
 const TOQUE = matchMedia("(pointer: coarse)").matches || !document.fullscreenEnabled, estaCheia = () => !!document.fullscreenElement || el("coluna").classList.contains("cheio");
 function pintarCheia() { const on = estaCheia(); el("cheia").innerHTML = ic(on ? "i-menor" : "i-cheia"); el("cheia").setAttribute("aria-label", on ? "Sair da tela cheia" : "Tela cheia"); }
 function sairCheia() { el("coluna").classList.remove("cheio"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); pintarCheia(); }
-el("cheia").onclick = () => { if (estaCheia()) return sairCheia(); if (TOQUE) { el("coluna").classList.add("cheio"); pintarCheia(); } else el("coluna").requestFullscreen().catch(() => { el("coluna").classList.add("cheio"); pintarCheia(); }); };
-document.addEventListener("fullscreenchange", pintarCheia);
+// A página inteira vai para a tela cheia (assim as janelas e os avisos continuam aparecendo). Onde o navegador não deixa, como no iPhone, o palco ocupa só a página.
+el("cheia").onclick = () => { if (estaCheia()) return sairCheia(); el("coluna").classList.add("cheio"); pintarCheia(); const d = document.documentElement; if (d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); };
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) el("coluna").classList.remove("cheio"); pintarCheia(); });
 
 /* ---------- começo ---------- */
 {
