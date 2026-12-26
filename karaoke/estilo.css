@@ -172,3 +172,4 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 }
 @media (min-width: 1700px) { #casa { zoom: 1.2; } }
 @media (min-width: 900px) and (max-width: 1699px) { #inicio h1 { top: calc(50vh - 250px); } #entrada { top: calc(50vh - 144px); } }
+#coluna.cheio { transition: padding-bottom .3s; } #coluna.cheio.folga { padding-bottom: 128px; }

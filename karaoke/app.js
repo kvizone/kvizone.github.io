@@ -287,10 +287,17 @@ for (const b of todos(".convidar")) b.onclick = async () => {
 // Computador: tela cheia de verdade.
 const TOQUE = matchMedia("(pointer: coarse)").matches || !document.fullscreenEnabled, estaCheia = () => !!document.fullscreenElement || el("coluna").classList.contains("cheio");
 function pintarCheia() { const on = estaCheia(); el("cheia").innerHTML = ic(on ? "i-menor" : "i-cheia"); el("cheia").setAttribute("aria-label", on ? "Sair da tela cheia" : "Tela cheia"); }
-function sairCheia() { el("coluna").classList.remove("cheio"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); pintarCheia(); }
+function sairCheia() { el("coluna").classList.remove("cheio", "folga"); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); pintarCheia(); }
 // A página inteira vai para a tela cheia (assim as janelas e os avisos continuam aparecendo). Onde o navegador não deixa, como no iPhone, o palco ocupa só a página.
-el("cheia").onclick = () => { if (estaCheia()) return sairCheia(); el("coluna").classList.add("cheio"); pintarCheia(); const d = document.documentElement; if (d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); };
-document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) el("coluna").classList.remove("cheio"); pintarCheia(); });
+// Aberto pelo ícone da tela inicial já não tem barra nenhuma: não pede ao navegador e o aviso dele não aparece.
+const APP = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches && !document.fullscreenElement; let folga;
+el("cheia").onclick = () => {
+  if (estaCheia()) return sairCheia(); if (!el("busca").hidden) fecharBusca(); el("coluna").classList.add("cheio"); pintarCheia(); const d = document.documentElement; if (APP || !d.requestFullscreen) return;
+  // no tablet, o navegador mostra um aviso embaixo por alguns segundos (o site não consegue tirar): os botões sobem enquanto isso
+  if (TOQUE) { el("coluna").classList.add("folga"); clearTimeout(folga); folga = setTimeout(() => el("coluna").classList.remove("folga"), 6500); }
+  d.requestFullscreen({ navigationUI: "hide" }).catch(() => el("coluna").classList.remove("folga"));
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) el("coluna").classList.remove("cheio", "folga"); pintarCheia(); });
 
 /* ---------- começo ---------- */
 {
