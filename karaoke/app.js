@@ -17,9 +17,30 @@ if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoint
 
 /* ---------- estado ---------- */
 let banco = null, S = null;            // S: a sala em que estou
-let MUSICAS = [], POR_ID = {};
+let MUSICAS = [], INICIO = [], POR_ID = {};
+// as 20 que abrem a lista de escolher música, antes de a pessoa buscar; depois delas vêm as mais populares
+const TOPO = `por-supuesto-marina-sena
+  birds-of-a-feather-billie-eilish
+  k-o
+  complicated-avril-lavigne
+  i-want-it-that-way
+  eu-te-seguro
+  pos
+  numa-ilha
+  golden
+  corpo-sensual-vai-passar-mal-pabllo-vittar-mateus-ca
+  flash
+  i-m-with-you-avril-lavigne
+  as-long-as-you-love-me-backstreet-boys
+  end-of-beginning-djo
+  wildflower
+  eu-duvido-guilherme-benuto-panda
+  lua-cheia-marina-sena
+  die-with-a-smile
+  postinho-de-gasolina-joao-gustavo-e-murilo-grelo
+  problema-seu-quem-mandou-voce-se-apaixonar-pabllo-vi`.split(/\s+/);
 const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
-const carregarMusicas = fetch("musicas.json?v=5").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } });
+const carregarMusicas = fetch("musicas.json?v=5").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } const topo = TOPO.map((i) => POR_ID[i]).filter(Boolean), ja = new Set(topo); INICIO = [...topo, ...l.filter((m) => !ja.has(m))]; });
 carregarMusicas.catch(() => {});
 const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
 const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
@@ -243,7 +264,7 @@ function quase(a, b) {
 function parecida(m, ps) { const w = (m.t + " " + m.a).split(" "); return ps.every((p) => w.some((x) => (p.length < 4 ? x === p : x.startsWith(p) || quase(p, x)))); }
 function listar() {
   const q = limpo(el("q").value), ps = q.split(" ").filter(Boolean); el("limpa").hidden = !el("q").value;
-  const l = ps.length ? MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]) : MUSICAS;
+  const l = ps.length ? MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]) : INICIO;
   if (!l.length && ps.some((p) => p.length > 3)) for (const m of MUSICAS) if (parecida(m, ps)) l.push(m);
   achadas = l; el("lista").replaceChildren(...(l.length ? [] : [cria("li", "nada", "Não achamos essa. Tente outro nome ou o artista.")])); el("lista").scrollTop = 0; maisLista();
 }
