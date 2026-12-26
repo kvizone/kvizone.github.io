@@ -163,7 +163,7 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 #casa .menu { background: var(--azul); padding: 40px var(--lado) 48px; } .papel { position: relative; background: var(--creme); padding: 24px 20px 26px; max-width: 900px; margin: 0 auto; }
 .papel::before, .papel::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 0h16l-8 8z' fill='%23fff6e6'/%3E%3C/svg%3E") repeat-x; } .papel::after { top: 100%; } .papel::before { bottom: 100%; transform: scaleY(-1); }
 .papel dl { margin-top: 10px; } .papel dl div { padding: 12px 0; border-bottom: 2px dotted #cdbd9f; } .papel dl div:last-child { border: 0; } .papel dd { color: var(--suave); }
-#casa .festa { background: var(--verde); padding: 40px var(--lado) 52px; display: grid; gap: 34px; } .festa .texto > p { margin-top: 8px; } #casa .festa ol li::before { color: var(--preto); } .festa svg { width: 100%; height: auto; } .festa figcaption { margin-top: 12px; font-size: 11.5px; }
+#casa .festa { background: var(--verde); padding: 40px var(--lado) 52px; display: grid; gap: 34px; } .festa .texto > p { margin-top: 8px; } #casa .festa ol li::before { color: var(--preto); } .festa svg { width: 100%; height: auto; }
 @media (min-width: 900px) {
   #inicio { min-height: calc(100dvh - 64px); } #casa { font-size: 14px; } #casa h2 { font-size: 26px; } #casa b, #casa dt { font-size: 16px; }
   #casa .passos { padding: 16px 7vw 52px; } #casa .passos ol { grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 30px; } #casa ol li { grid-template-columns: 48px 1fr; } #casa ol li::before { font-size: 42px; }
@@ -173,3 +173,18 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 @media (min-width: 1700px) { #casa { zoom: 1.2; } }
 @media (min-width: 900px) and (max-width: 1699px) { #inicio h1 { top: calc(50vh - 250px); } #entrada { top: calc(50vh - 144px); } }
 #coluna.cheio { transition: padding-bottom .3s; } #coluna.cheio.folga { padding-bottom: 128px; }
+/* EMPRESAS: a TV passa por três exemplos, e a ideia da vez fica marcada na lista */
+#casa .empresa { background: var(--creme); padding: 40px var(--lado) 52px; display: grid; gap: 30px; } .empresa .texto > p { margin-top: 10px; } .empresa svg.filme { width: 100%; height: auto; }
+.empresa ul { display: grid; gap: 4px; margin: 14px -12px 0; } .empresa li { padding: 10px 12px; border-radius: 10px; animation: vez 13.5s linear infinite; } .empresa li:nth-child(2) { animation-delay: -9s; } .empresa li:nth-child(3) { animation-delay: -4.5s; }
+@keyframes vez { 0%, 31% { background-color: var(--amarelo); } 34%, 97% { background-color: transparent; } 100% { background-color: var(--amarelo); } }
+.trilho { animation: passa 13.5s cubic-bezier(.7, 0, .2, 1) infinite; } @keyframes passa { 0%, 28% { transform: translateX(0); } 33.33%, 61.5% { transform: translateX(-592px); } 66.66%, 95% { transform: translateX(-1184px); } 100% { transform: translateX(-1776px); } }
+.trilho .mexe { transform-box: fill-box; transform-origin: 50% 90%; animation: danca .56s ease-in-out infinite alternate; } @keyframes danca { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-5px); } }
+.trilho .bilhete { transform-box: fill-box; transform-origin: 50% 0; animation: pendura 1.7s ease-in-out infinite alternate; } @keyframes pendura { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.trilho .barra { transform-box: fill-box; transform-origin: 0 50%; animation: enche 13.5s ease-out infinite; } @keyframes enche { 0%, 64% { transform: scaleX(0); } 74%, 97% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+.empresa.parado * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .empresa li, .trilho, .trilho * { animation: none; } }
+#casa footer { background: var(--preto); color: var(--creme); padding: 26px var(--lado) max(28px, env(safe-area-inset-bottom)); font-size: 12px; display: grid; gap: 6px; } #casa footer p a { text-decoration: underline; text-underline-offset: .25em; color: inherit; display: inline-block; padding: 6px 0; } #casa footer .btn { margin-top: 10px; }
+@media (min-width: 900px) {
+  #casa .empresa { padding: 64px 7vw 76px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 5vw; align-items: center; } .empresa figure { order: -1; }
+  #casa footer { padding: 24px 7vw; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; } #casa footer .btn { margin: 0; }
+}

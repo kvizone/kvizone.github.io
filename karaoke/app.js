@@ -299,6 +299,9 @@ el("cheia").onclick = () => {
 };
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) el("coluna").classList.remove("cheio", "folga"); pintarCheia(); });
 
+// a animação dos exemplos só roda quando está à vista
+{ const e = document.querySelector(".empresa"); if (e && "IntersectionObserver" in window) new IntersectionObserver(([x]) => e.classList.toggle("parado", !x.isIntersecting)).observe(e); }
+
 /* ---------- começo ---------- */
 {
   const g = lembrada(), c = (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
