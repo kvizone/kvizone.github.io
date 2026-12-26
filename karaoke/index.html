@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#53d37e">
 <title>Karaokê | PRISMO</title>
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
 <!-- ícones -->
@@ -24,7 +24,7 @@
 <symbol id="i-cheia" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
 <symbol id="r-amei" viewBox="0 0 48 48"><path d="M24 41C10 31 5 24 5 16.5 5 10.5 9.5 7 14.5 7c4 0 7.5 2.3 9.5 6 2-3.7 5.5-6 9.5-6C38.5 7 43 10.5 43 16.5 43 24 38 31 24 41z" fill="#f8135b"/><path d="M12 15c.5-2 2-3 4-3" stroke="#ffc1d2" stroke-width="3.5" stroke-linecap="round" fill="none"/></symbol>
 <symbol id="r-fogo" viewBox="0 0 48 48"><path d="M25 4c1 8 13 12 13 25 0 9-6 15-14 15S10 38 10 29c0-6 3-9 5-13 1 4 3 6 5 7 1-7 0-13 5-19z" fill="#ff7a1f"/><path d="M24.5 24c.5 4 6 6 6 12 0 4-3 6.5-6.5 6.5S17.5 40 17.5 36c0-3 1.5-4.5 2.5-6.5 1 1.5 2 2 3 2.5.3-3 0-5 1.5-8z" fill="#ffd23f"/></symbol>
-<symbol id="r-chopp" viewBox="0 0 48 48"><path d="M34 19h5c3 0 4.5 2 4.5 4.5v7c0 3-2 5-5 5H34" fill="none" stroke="#171614" stroke-width="4"/><path d="M9 15h26v24a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#ffb11f"/><path d="M16 23v13M22 23v13M28 23v13" stroke="#d98200" stroke-width="3" stroke-linecap="round"/><path d="M7 15.5C5 11 9 7.5 12.5 9 14 4.5 20 4 22.5 7c3-2.5 8-1.5 9 2 4-1 6.5 3 4.5 6.5-1 2-3.5 2-5 1.5-1 3-5 3-6 0-2 2-5 2-6.5 0-2.5 2-9 2-11.5-1.5z" fill="#fff" stroke="#171614" stroke-width="2.5"/></symbol>
+<symbol id="r-chopp" viewBox="0 0 48 48"><path d="M34 19h5c3 0 4.5 2 4.5 4.5v7c0 3-2 5-5 5H34" fill="none" stroke="#d98200" stroke-width="4"/><path d="M9 15h26v24a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#ffb11f"/><path d="M16 23v13M22 23v13M28 23v13" stroke="#d98200" stroke-width="3" stroke-linecap="round"/><path d="M7 15.5C5 11 9 7.5 12.5 9 14 4.5 20 4 22.5 7c3-2.5 8-1.5 9 2 4-1 6.5 3 4.5 6.5-1 2-3.5 2-5 1.5-1 3-5 3-6 0-2 2-5 2-6.5 0-2.5 2-9 2-11.5-1.5z" fill="#fff" stroke="#171614" stroke-width="2.5"/></symbol>
 <symbol id="r-tomate" viewBox="0 0 48 48"><path d="M24 14c9-4 19 1 19 13 0 10-8 17-19 17S5 37 5 27c0-12 10-17 19-13z" fill="#e2372b"/><path d="M12 22c1.5-3 3.5-4 6-4" stroke="#ff9b86" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M24 15c-3-3-7-3-9-1 2 1 3 3 3 5 3 0 5-1 6-3 1 2 3 3 6 3 0-2 1-4 3-5-2-2-6-2-8 0 0-3 1-5 3-7l-3-2c-2 3-2 6-1 10z" fill="#4fae5a"/></symbol>
 
 </defs></svg>
@@ -36,8 +36,8 @@
   <form id="entrada" autocomplete="off" novalidate>
     <div class="linha"><label for="nome">Nome</label><input id="nome" class="campo" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Digite aqui" enterkeyhint="done" aria-describedby="erro"></div>
     <p id="erro" role="alert"></p>
-    <button id="criar" class="btn claro" type="button"><svg><use href="#i-mais"/></svg>Criar sala</button>
     <div class="linha"><input id="codigo" class="campo" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Código da sala" aria-label="Código da sala" enterkeyhint="go"><button id="entrar" class="btn" type="submit">Entrar</button></div>
+    <button id="criar" class="btn claro" type="button"><svg><use href="#i-mais"/></svg>Criar sala</button>
   </form>
 </main>
 
@@ -95,6 +95,6 @@
 </div></div>
 
 <p id="recado" role="status"></p>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

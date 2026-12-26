@@ -2,7 +2,7 @@ import { CONFIG } from "./config.js";
 import { conectar, salaVale } from "./banco.js";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
-const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]], LIMITE = 30;
+const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]];
 const ic = (n) => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 const limpo = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) e.className = cl; if (txt != null) e.textContent = txt; return e; };
@@ -10,7 +10,7 @@ const cria = (tag, cl, txt) => { const e = document.createElement(tag); if (cl) 
 /* ---------- cenas ---------- */
 for (const c of todos("[data-cena]")) {
   const g = c.dataset.cena;
-  c.innerHTML = `<div class="parede"></div><div class="azulejo"></div><div class="chao"></div><img class="mesa" src="img/mesa.webp" alt=""><img class="engradado" src="img/engradado.webp" alt=""><img class="${g}" src="img/${g}.webp" alt="">${g === "gata" ? '<img class="nota n1" src="img/nota.webp" alt=""><img class="nota n2" src="img/nota.webp" alt="">' : ""}`;
+  c.innerHTML = `<div class="parede"></div><div class="azulejo"></div><div class="chao"></div><img class="mesa" src="img/mesa.webp" alt=""><img class="engradado" src="img/engradado.webp?v=2" alt=""><img class="${g}" src="img/${g}.webp" alt="">${g === "gata" ? '<img class="nota n1" src="img/nota.webp" alt=""><img class="nota n2" src="img/nota.webp" alt="">' : ""}`;
 }
 // no iPhone, campo com letra pequena dá zoom sozinho ao tocar: isto evita (o zoom com os dedos continua)
 if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.querySelector("meta[name=viewport]").content += ", maximum-scale=1";
@@ -72,7 +72,7 @@ el("nome").oninput = () => erro("");
 /* ---------- a sala ---------- */
 function abrir(c, s, nome, dono) {
   const souDono = dono === banco.uid;
-  S = { c, s, nome, dono: souDono, pessoas: {}, fila: [], palco: null, soma: {}, minhas: {}, vez: "", paradas: [], tela: souDono ? Math.random().toString(36).slice(2) : "", toco: false, chegou: {} };
+  S = { c, s, nome, dono: souDono, pessoas: {}, fila: [], palco: null, soma: {}, minha: "", vez: "", paradas: [], tela: souDono ? Math.random().toString(36).slice(2) : "", toco: false, chegou: {} };
   lembrar({ c, nome }); history.replaceState(null, "", "?sala=" + c);
   el("inicio").hidden = true; el("sala").hidden = false; document.body.scrollTop = 0; scrollTo(0, 0);
   for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c;
@@ -117,7 +117,7 @@ function pintar() {
     // tem fila, mas o palco ainda não abriu (a tela de quem criou a sala está fechada ou carregando)
     const f = S.fila[0], m = musica(f.m); el("quem").textContent = `Próxima: ${f.n}`; el("musica").textContent = m.nome; el("artista").textContent = m.artista;
   }
-  for (const b of el("reacoes").children) { const t = b.dataset.t; b.lastChild.textContent = S.soma[t] || 0; b.disabled = !p; }
+  pintarReacoes();
   const ol = el("fila"); ol.replaceChildren(...S.fila.map((f, i) => {
     const m = musica(f.m), eu = f.u === banco.uid, li = cria("li", "item" + (eu ? " eu" : "")), d = cria("div");
     d.append(cria("b", "", m.nome), cria("small", "", f.n + (eu ? " (você)" : ""))); li.append(cria("i", "", i + 1), d);
@@ -136,14 +136,17 @@ function pintarGente() {
 }
 
 /* ---------- reações ---------- */
+// uma reação por pessoa em cada música: tocar em outra troca, tocar na mesma tira
 for (const [t, nome] of TIPOS) {
-  const b = cria("button"); b.type = "button"; b.dataset.t = t; b.setAttribute("aria-label", nome); b.innerHTML = ic("r-" + t); b.append(cria("span", "", 0)); el("reacoes").append(b);
+  const b = cria("button"); b.type = "button"; b.dataset.t = t; b.setAttribute("aria-label", nome); b.innerHTML = ic("r-" + t); b.append(cria("span")); el("reacoes").append(b);
   b.onclick = () => {
-    if (!S || !S.palco) return; const n = S.minhas[t] || 0; if (n >= LIMITE) return recado("Você já mandou bastante. Guarde para a próxima.");
-    S.minhas[t] = n + 1; S.soma[t] = (S.soma[t] || 0) + 1; b.lastChild.textContent = S.soma[t]; pular(t);
-    const vez = S.palco.id; clearTimeout(S.tReac); (S.pend ||= {})[t] = S.minhas[t];
-    S.tReac = setTimeout(() => { if (!S || !S.palco || S.palco.id !== vez) return; const m = {}; for (const k in S.pend) m[`reac/${vez}/${banco.uid}/${k}`] = S.pend[k]; S.pend = null; S.s.gravar(m).catch(() => {}); }, 350);
+    if (!S || !S.palco) return; const antes = S.minha, vez = S.palco.id; S.minha = antes === t ? "" : t; if (S.minha) pular(t); pintarReacoes();
+    S.s.gravar({ [`reac/${vez}/${banco.uid}`]: S.minha || null }).catch(() => { if (S && S.vez === vez) { S.minha = antes; pintarReacoes(); falhou(); } });
   };
+}
+function pintarReacoes() {
+  el("reacoes").classList.toggle("escolhi", !!S.minha);
+  for (const b of el("reacoes").children) { const t = b.dataset.t, n = (S.soma[t] || 0) + (S.minha === t ? 1 : 0); b.lastChild.textContent = n || ""; b.setAttribute("aria-pressed", S.minha === t); b.disabled = !S.palco; }
 }
 function pular(t) {
   const b = el("reacoes").querySelector(`[data-t=${t}]`); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
@@ -152,11 +155,12 @@ function pular(t) {
   v.style.left = (dir ? 14 + Math.random() * 16 : 68 + Math.random() * 16) + "%"; v.style.setProperty("--giro", (Math.random() * 50 - 25) + "deg"); v.addEventListener("animationend", () => v.remove()); el("voos").append(v);
 }
 function trocouPalco() {
-  const id = S.palco ? S.palco.id : ""; if (id === S.vez) return; S.vez = id; S.minhas = {}; S.soma = {}; S.pend = null; if (S.pararReac) S.pararReac(); S.pararReac = null; if (!id) return;
+  const id = S.palco ? S.palco.id : ""; if (id === S.vez) return; S.vez = id; S.minha = ""; S.soma = {}; if (S.pararReac) S.pararReac(); S.pararReac = null; if (!id) return;
   let primeiro = true;
   S.pararReac = S.s.ouvir("reac/" + id, (v) => { if (!S || S.vez !== id) return; const soma = {};
-    for (const [u, r] of Object.entries(v || {})) { for (const t in r) { if (u === banco.uid) { S.minhas[t] = Math.max(S.minhas[t] || 0, r[t]); } else soma[t] = (soma[t] || 0) + r[t]; } }
-    for (const [t] of TIPOS) { const n = (soma[t] || 0) + (S.minhas[t] || 0), antes = S.soma[t] || 0; if (!primeiro) for (let i = 0; i < Math.min(5, n - antes); i++) setTimeout(() => S && pular(t), i * 130); S.soma[t] = n; el("reacoes").querySelector(`[data-t=${t}]`).lastChild.textContent = n; } primeiro = false; });
+    for (const [u, t] of Object.entries(v || {})) { if (u !== banco.uid) soma[t] = (soma[t] || 0) + 1; else if (primeiro) S.minha = t; }
+    if (!primeiro) for (const [t] of TIPOS) for (let i = 0; i < Math.min(5, (soma[t] || 0) - (S.soma[t] || 0)); i++) setTimeout(() => S && pular(t), i * 130);
+    primeiro = false; S.soma = soma; pintarReacoes(); });
   if (S.palco.u === banco.uid && S.palco.fase === "chamada") { recado("É a sua vez! Vá para o microfone."); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
 }
 

@@ -46,7 +46,7 @@
           "$vez": {
             "$uid": {
               ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/palco/id').val() === $vez",
-              "$tipo": { ".validate": "$tipo.matches(/^(amei|fogo|chopp|tomate)$/) && newData.isNumber() && newData.val() > 0 && newData.val() <= 30" }
+              ".validate": "newData.isString() && newData.val().matches(/^(amei|fogo|chopp|tomate)$/)"
             }
           }
         }
