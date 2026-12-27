@@ -157,7 +157,7 @@ el("ir").onclick = async () => {
   try { trava = await navigator.wakeLock?.request("screen"); } catch (e) { /* sem suporte */ }
   let semBusca = false; const busca = async (q, part = "id") => { if (semBusca) return null; try { return (await api("search", { part, q, type: "video", maxResults: 50, regionCode: "BR", videoEmbeddable: "true" })).items; } catch (e) { if (e instanceof Limite) { semBusca = true; return null; } throw e; } };
   try {
-    const M = (await (await fetch("../musicas.json?t=" + Date.now())).json()).m; anda(0, 1, "Preparando…");
+    const M = (await Promise.all(["musicas", "musicas-mais"].map(async (a) => (await (await fetch(`../${a}.json?t=` + Date.now())).json()).m))).flat(); anda(0, 1, "Preparando…");
     // 1) pedidos
     for (const q of PEDIDOS) if (!E.pedidos[q]) { anda(0, 1, "1 de 6 · Procurando Getúlio Abelha"); const it = await busca(q); if (!it) break; const ids = it.map((x) => x.id.videoId).filter(Boolean); await detalhes(ids); E.pedidos[q] = ids; }
     // 2) os vídeos que já temos: canal, título e se ainda abrem

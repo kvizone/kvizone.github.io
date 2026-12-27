@@ -40,7 +40,18 @@ const TOPO = `por-supuesto-marina-sena
   postinho-de-gasolina-joao-gustavo-e-murilo-grelo
   problema-seu-quem-mandou-voce-se-apaixonar-pabllo-vi`.split(/\s+/);
 const musica = (id) => POR_ID[id] || { id, nome: "Música", artista: "", videos: [] };
-const carregarMusicas = fetch("musicas.json?v=5").then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => { const l = Array.isArray(d) ? d : d.m.map(([id, nome, artista, v]) => ({ id, nome, artista, videos: v.split(" ") })); MUSICAS = l; for (const m of l) { m.t = limpo(m.nome); m.a = limpo(m.artista); POR_ID[m.id] = m; } const topo = TOPO.map((i) => POR_ID[i]).filter(Boolean), ja = new Set(topo); INICIO = [...topo, ...l.filter((m) => !ja.has(m))]; });
+// a lista vem em duas partes: as mais populares abrem logo e o resto chega em seguida, aos poucos, para não travar o celular
+let completa = false;
+const baixar = (arq) => fetch(arq).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => d.m);
+const juntar = (l) => { for (const [id, nome, artista, v] of l) { const m = { id, nome, artista, videos: v.split(" "), t: limpo(nome), a: limpo(artista) }; m.b = ` ${m.t} | ${m.a}`; POR_ID[id] = m; MUSICAS.push(m); } };
+const carregarMusicas = baixar("musicas.json?v=7").then((l) => { juntar(l); const topo = TOPO.map((i) => POR_ID[i]).filter(Boolean), ja = new Set(topo); INICIO = [...topo, ...MUSICAS.filter((m) => !ja.has(m))]; });
+const carregarResto = carregarMusicas.then(async () => {
+  for (let t = 0; ; t++) try {
+    const l = await baixar("musicas-mais.json?v=7"); for (let i = 0; i < l.length; i += 2500) { juntar(l.slice(i, i + 2500)); await new Promise((k) => setTimeout(k, 8)); } break;
+  } catch (e) { if (t > 4) throw e; await new Promise((k) => setTimeout(k, 3000 * (t + 1))); }
+  completa = true; if (S) pintar(); if (!el("busca").hidden && el("q").value) listar();
+});
+carregarResto.catch(() => {});
 carregarMusicas.catch(() => {});
 const guarda = CONFIG.firebase.apiKey ? localStorage : sessionStorage;
 const lembrar = (v) => { try { v ? guarda.setItem("karaoke-sala", JSON.stringify(v)) : guarda.removeItem("karaoke-sala"); } catch (e) { /* opcional */ } };
@@ -277,7 +288,9 @@ function pintarPausa(mostra, p) { pausado = p; el("pausa").hidden = !mostra; el(
 el("pausa").onclick = () => { try { if (pausado) player.playVideo(); else player.pauseVideo(); } catch (e) { /* vídeo ainda abrindo */ } };
 function pararVideo() { videoAtual = null; pintarPausa(false, false); el("aviso-video").textContent = ""; if (player) { try { player.destroy(); } catch (e) { /* já foi */ } player = null; } el("video").replaceChildren(); }
 async function tocar(p) {
-  const m = musica(p.m), v = videoAtual = { id: p.id, i: 0 }; el("aviso-video").textContent = "";
+  const v = videoAtual = { id: p.id, i: 0 }; el("aviso-video").textContent = "";
+  if (!POR_ID[p.m] && !completa) { try { await comPrazo(carregarResto, 20000); } catch (e) { /* segue sem ela */ } if (videoAtual !== v || !S) return; }
+  const m = musica(p.m);
   try { await comPrazo(carregarYT(), 15000); } catch (e) { if (videoAtual === v) el("aviso-video").textContent = "O YouTube não abriu. Confira a internet e toque em Pular."; return; }
   if (videoAtual !== v || !S) return;
   const alvo = cria("div"); el("video").replaceChildren(alvo); const ativo = () => videoAtual === v;
@@ -300,13 +313,16 @@ function quase(a, b) {
 function parecida(m, ps) { const w = (m.t + " " + m.a).split(" "); return ps.every((p) => w.some((x) => (p.length < 4 ? x === p : x.startsWith(p) || quase(p, x)))); }
 function achar(q) {
   const ps = q.split(" ").filter(Boolean); if (!ps.length) return INICIO;
-  const l = MUSICAS.map((m, i) => [pontua(m, ps, q), i, m]).filter((x) => x[0]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]);
-  if (!l.length && ps.some((p) => p.length > 3)) for (const m of MUSICAS) if (parecida(m, ps)) l.push(m);
-  return l;
+  const l = []; MUSICAS.forEach((m, i) => { for (const p of ps) if (!m.b.includes(p)) return; l.push([pontua(m, ps, q), i, m]); });
+  const r = l.sort((a, b) => b[0] - a[0] || a[1] - b[1]).map((x) => x[2]);
+  // siglas e nomes juntos ou separados: "acdc", "ymca", "bluejeans"
+  const jt = ps.join(""); if (!r.length && jt.length > 3) for (const m of MUSICAS) if (m.t[0] === jt[0] && m.t.replaceAll(" ", "").startsWith(jt) || m.a[0] === jt[0] && m.a.replaceAll(" ", "").startsWith(jt)) r.push(m);
+  if (!r.length && ps.some((p) => p.length > 3)) for (const m of MUSICAS) if (parecida(m, ps)) r.push(m);
+  return r;
 }
 function listar() {
   const l = achar(limpo(el("q").value)); el("limpa").hidden = !el("q").value;
-  achadas = l; el("lista").replaceChildren(...(l.length ? [] : [cria("li", "nada", "Não achamos essa. Tente outro nome ou o artista.")])); el("lista").scrollTop = 0; maisLista();
+  achadas = l; el("lista").replaceChildren(...(l.length ? [] : [cria("li", "nada", completa ? "Não achamos essa. Tente outro nome ou o artista." : "Procurando…")])); el("lista").scrollTop = 0; maisLista();
 }
 let achadas = [];
 // a lista tem milhares de músicas: desenha de 60 em 60, conforme a pessoa rola
