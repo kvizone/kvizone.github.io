@@ -219,6 +219,7 @@
     .entrar-btn svg { width: 18px; height: 18px; }
     .eu-nav { position: relative; }
     .eu-btn { padding-left: 7px; background: #efe6dc; }
+    .eu-btn .coroa { position: absolute; left: 6px; top: -9px; width: 24px; rotate: -8deg; }
     .eu-av { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background: var(--amarelo); }
     .eu-av img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: contain; transform: scale(1.5); transform-origin: 50% 36%; margin: 0 !important; }   /* centralizado e maior; o !important protege de 'nav img' no celular */
     .eu-nome { max-width: 12ch; overflow: hidden; text-overflow: ellipsis; }
@@ -939,6 +940,7 @@
         const a = m.avatarDe(eu), total = Object.values(eu?.colecao || {}).reduce((x, y) => x + y, 0);
         euBtn.querySelector(".eu-av").style.background = m.corAvatar(a);
         euBtn.querySelector("img").src = m.imgBichinho(a);
+        euBtn.querySelector(".coroa")?.remove(); if (m.temCoroa?.(eu)) euBtn.insertAdjacentHTML("beforeend", m.COROA);   // completou a Bicharada
         euBtn.querySelector(".eu-nome").textContent = eu?.apelido || "Minha conta";
         euBtn.setAttribute("aria-label", "Conta de " + (eu?.apelido || "você"));
         menu.querySelector("small").textContent = total === 1 ? "1 bichinho" : total + " bichinhos";
