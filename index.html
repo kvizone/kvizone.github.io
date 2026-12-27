@@ -224,6 +224,29 @@
     .eu-menu button:hover, .eu-menu button:focus-visible { background: #efe6dc; }
     .eu-menu small { font-weight: 600; font-size: 11px; opacity: .6; }
 
+    /* SAC: a pessoa conta o que precisa e deixa o WhatsApp para receber a resposta */
+    .cafe-btn.sac-btn { background: var(--verde); }
+    .cafe-btn .so-cel { display: none; }
+    #sac { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; color: var(--preto); background: var(--creme); border: 0; border-radius: 30px; }
+    #sac::backdrop { background: rgba(23, 22, 20, .66); }
+    #sac[open] { animation: abre .38s cubic-bezier(.2, 1.5, .4, 1); }
+    #sac .fechar { position: absolute; right: 14px; top: 14px; z-index: 2; width: 44px; height: 44px; display: grid; place-items: center; font: 800 16px/1 system-ui; color: var(--preto); background: var(--creme); border: 0; border-radius: 50%; cursor: pointer; }
+    #sac .faixa { height: 184px; overflow: hidden; background: var(--rosa) repeating-conic-gradient(from 3deg at 50% 100%, #dd0c4e 0 10deg, transparent 10deg 20deg); }
+    #sac .atd { display: block; width: 352px; height: 196px; overflow: visible; }
+    #sac .faixa { display: grid; justify-content: center; align-items: end; border-bottom: 0; }
+    #sac form, #sac .foi { display: grid; gap: 14px; padding: 20px 24px 26px; }
+    #sac h2 { font-size: 24px; line-height: 1.1; text-align: center; }
+    #sac label { display: grid; gap: 6px; font-weight: 800; font-size: 13px; }
+    #sac input, #sac textarea { width: 100%; padding: 14px 16px; font: 600 16px/1.4 "Unbounded", system-ui, sans-serif; color: var(--preto); background: #f4e6cc; border: 0; border-radius: 14px; resize: none; }
+    #sac input:focus-visible, #sac textarea:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+    #sac .acao { height: 54px; margin-top: 4px; font: 800 15px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--verde); border: 0; border-radius: 99px; cursor: pointer; }
+    #sac .foi { text-align: center; } #sac .foi p { font-size: 14px; line-height: 1.7; } #sac .foi a { font-weight: 800; white-space: nowrap; text-decoration: underline; text-underline-offset: .25em; }
+    #sac .cab { transform-origin: 180px 150px; animation: sac-cab 4s ease-in-out infinite; } #sac .pup { animation: sac-pup 5s ease-in-out infinite; } #sac .rabo { transform-origin: 252px 176px; animation: sac-cab 2.4s ease-in-out infinite; }
+    #sac .ondas { opacity: 0; } #sac[data-foi] .ondas { animation: sac-onda .5s 3; } #sac[data-foi] .sino { transform-origin: 72px 176px; animation: sac-sino .5s 3; }
+    @keyframes sac-cab { 50% { transform: rotate(2.5deg); } } @keyframes sac-pup { 0%, 40%, 100% { transform: none; } 50%, 85% { transform: translateX(-5px); } }
+    @keyframes sac-onda { 40% { opacity: 1; } } @keyframes sac-sino { 40% { transform: scale(1.06, .9); } }
+    @media (max-width: 760px) { .cafe-btn .so-pc { display: none; } .cafe-btn .so-cel { display: inline; } nav .cafe-btn, nav .entrar-btn { padding: 0 13px; margin-left: 4px; } }
+
     /* POPUP DO CAFÉ: monta, a máquina prepara e o Pix aparece sozinho quando fica pronto */
     #cafe { width: min(400px, calc(100% - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; color: var(--preto); background: var(--creme); border: 0; border-radius: 30px; }
     #cafe::backdrop { background: rgba(23, 22, 20, .66); }
@@ -378,7 +401,7 @@
 
   <nav class="miolo" aria-label="Principal">
     <a href="/" aria-label="PRISMO"><img src="prismo-logo.svg" alt="PRISMO" width="148" height="34"></a>
-    <div><a href="#jogos">Jogos</a><a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a><button type="button" class="cafe-btn" id="abrir-cafe">Tomar um café ☕</button><button type="button" class="entrar-btn" id="nav-entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Entrar</span></button><span class="eu-nav" id="nav-eu" hidden><button type="button" class="eu-btn" id="nav-eu-btn" aria-haspopup="menu" aria-expanded="false"><span class="eu-av"><img alt=""></span><span class="eu-nome"></span><span class="seta" aria-hidden="true">▾</span></button><span class="eu-menu" id="nav-menu" role="menu" hidden><button type="button" role="menuitem" data-acao="colecao">Minha coleção <small></small></button><button type="button" role="menuitem" data-acao="conta">Minha conta</button><button type="button" role="menuitem" data-acao="sair">Sair</button></span></span></div>
+    <div><a href="#jogos">Jogos</a><a href="https://www.instagram.com/prismo_studio" target="_blank" rel="noopener">@prismo_studio</a><button type="button" class="cafe-btn sac-btn" id="abrir-sac">SAC</button><button type="button" class="cafe-btn" id="abrir-cafe" aria-label="Tomar um café"><span class="so-pc">Tomar um café ☕</span><span class="so-cel">☕</span></button><button type="button" class="entrar-btn" id="nav-entrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Entrar</span></button><span class="eu-nav" id="nav-eu" hidden><button type="button" class="eu-btn" id="nav-eu-btn" aria-haspopup="menu" aria-expanded="false"><span class="eu-av"><img alt=""></span><span class="eu-nome"></span><span class="seta" aria-hidden="true">▾</span></button><span class="eu-menu" id="nav-menu" role="menu" hidden><button type="button" role="menuitem" data-acao="colecao">Minha coleção <small></small></button><button type="button" role="menuitem" data-acao="conta">Minha conta</button><button type="button" role="menuitem" data-acao="sair">Sair</button></span></span></div>
   </nav>
 
   <!-- TOPO -->
@@ -595,6 +618,43 @@
     </div>
     <p class="rod">Madame Ratô consultou os astros, a bola de cristal e uma salada de grão-de-bico. Não se responsabiliza por nada.</p>
   </dialog>
+
+  <dialog id="sac" aria-labelledby="sac-titulo">
+    <button type="button" class="fechar" aria-label="Fechar">✕</button>
+    <div class="faixa"><svg class="atd" viewBox="0 0 360 200" aria-hidden="true"><defs><filter id="sac-mao" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="3.2"/></filter></defs><g filter="url(#sac-mao)" stroke-linejoin="round" stroke-linecap="round">
+<path class="rabo" d="M252 176 C290 170 262 128 292 112" fill="none" stroke="#171614" stroke-width="16"/>
+<path d="M110 200 C108 158 130 144 180 144 C230 144 252 158 250 200Z" fill="#171614"/>
+<g class="cab"><path d="M118 72 L116 24 L148 46 Q180 38 212 46 L244 24 L242 72 Q250 92 244 116 Q234 150 180 150 Q126 150 116 116 Q110 92 118 72Z" fill="#171614"/><path d="M125 42 L126 58 L137 51Z M235 42 L234 58 L223 51Z" fill="#f8135b"/>
+<g class="olhos"><ellipse cx="154" cy="88" rx="18" ry="16" fill="#ffd94a"/><ellipse cx="208" cy="88" rx="18" ry="16" fill="#ffd94a"/><g class="pup"><ellipse cx="156" cy="90" rx="7" ry="10" fill="#171614"/><ellipse cx="206" cy="90" rx="7" ry="10" fill="#171614"/></g><path d="M134 88 V68 H174 V82Z M228 88 V68 H188 V82Z" fill="#171614"/><path d="M135 82 L174 80 M188 80 L227 82" stroke="#fff6e6" stroke-width="5" fill="none"/></g>
+<path d="M144 110q10 4 20 0 M198 110q10 4 20 0" stroke="#6f6a66" stroke-width="3.5" fill="none"/><path d="M174 106h14l-7 8z" fill="#f8135b"/><path d="M166 127 Q181 137 197 125" stroke="#fff6e6" stroke-width="5" fill="none"/><path d="M130 114 L98 108 M130 122 L100 126 M232 114 L264 108 M232 122 L262 126" stroke="#fff6e6" stroke-width="3.2"/>
+<path d="M110 84 C104 6 256 6 250 84" fill="none" stroke="#171614" stroke-width="19"/><path d="M110 84 C104 6 256 6 250 84" fill="none" stroke="#ffb11f" stroke-width="10"/><rect x="94" y="68" width="26" height="42" rx="12" fill="#0134a7" stroke="#171614" stroke-width="5"/><rect x="240" y="68" width="26" height="42" rx="12" fill="#0134a7" stroke="#171614" stroke-width="5"/>
+<path d="M107 110 C106 142 128 146 146 141" fill="none" stroke="#fff6e6" stroke-width="5"/><ellipse cx="151" cy="139" rx="11" ry="8" fill="#ffb11f" stroke="#171614" stroke-width="4"/></g>
+<rect x="-60" y="176" width="480" height="70" fill="#ffb11f" stroke="#171614" stroke-width="5"/>
+<path d="M112 184 v-14 a19 17 0 0 1 38 0 v14Z M212 184 v-14 a19 17 0 0 1 38 0 v14Z" fill="#171614"/><path d="M126 172v9 M136 172v9 M226 172v9 M236 172v9" stroke="#8b8580" stroke-width="3.2"/>
+<g class="sino"><path d="M46 174 a26 24 0 0 1 52 0Z" fill="#fff6e6" stroke="#171614" stroke-width="5"/><path d="M40 176h64" stroke="#171614" stroke-width="7"/><path d="M72 148v-7" stroke="#171614" stroke-width="9"/></g></g>
+<g class="ondas" fill="none" stroke="#fff6e6" stroke-width="5" stroke-linecap="round"><path d="M40 142l-9-9"/><path d="M104 142l9-9"/><path d="M72 126v-12"/></g></svg></div>
+    <form id="sac-form">
+      <h2 id="sac-titulo">Como podemos ajudar?</h2>
+      <label>Nome<input name="nome" autocomplete="name" maxlength="40" required></label>
+      <label>O que você precisa?<textarea name="msg" rows="3" maxlength="600" required></textarea></label>
+      <button type="submit" class="acao">Enviar pelo WhatsApp</button>
+    </form>
+    <div class="foi" role="status" hidden><h2>Continue no WhatsApp</h2><p>Sua mensagem já está escrita, é só enviar.<br>Não abriu? Chame no <a href="https://wa.me/5548988715330" target="_blank" rel="noopener">(48) 98871-5330</a></p><button type="button" class="acao" id="sac-ok">Fechar</button></div>
+  </dialog>
+  <script>
+    // SAC: abre o WhatsApp da PRISMO com a mensagem já escrita
+    (() => {
+      const d = document.getElementById("sac"), f = document.getElementById("sac-form"), foi = d.querySelector(".foi");
+      document.getElementById("abrir-sac").addEventListener("click", () => { f.hidden = false; foi.hidden = true; delete d.dataset.foi; d.showModal(); });
+      d.querySelector(".fechar").onclick = document.getElementById("sac-ok").onclick = () => d.close();
+      d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+      f.addEventListener("submit", (e) => {
+        e.preventDefault(); const nome = f.nome.value.trim(), msg = f.msg.value.trim(), vazio = !nome ? f.nome : !msg ? f.msg : null; if (vazio) return vazio.focus();
+        window.open("https://wa.me/5548988715330?text=" + encodeURIComponent(`Oi! Sou ${nome} e vim pelo site da PRISMO.\n\n${msg}`), "_blank", "noopener");
+        f.hidden = true; foi.hidden = false; d.dataset.foi = 1; document.getElementById("sac-ok").focus();
+      });
+    })();
+  </script>
 
   <dialog id="cafe" aria-labelledby="cafe-card-titulo">
     <div class="cafe-card" id="card-cafe" data-etapa="montar" aria-live="polite">
