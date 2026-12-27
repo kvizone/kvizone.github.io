@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#fff6e6"><title>SAC | PRISMO</title>
+<style>
+@font-face { font-family: "Unbounded"; font-weight: 600; font-display: swap; src: url(../fonte/unbounded-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Unbounded"; font-weight: 800; font-display: swap; src: url(../fonte/unbounded-latin-800-normal.woff2) format("woff2"); }
+:root { --azul: #0134a7; --preto: #171614; --verde: #53d37e; --amarelo: #ffb11f; --creme: #fff6e6; --papel: #f4e6cc; --erro: #c4003f; }
+* { box-sizing: border-box; margin: 0; padding: 0; } [hidden] { display: none !important; }
+body { font: 600 14px/1.5 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--creme); }
+main { width: min(720px, 100% - 32px); margin: 0 auto; padding: 20px 0 60px; display: grid; gap: 18px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; } header img { display: block; height: 28px; width: auto; }
+h1 { font-size: 26px; line-height: 1.1; } button, .bt { font: 800 13px/1 "Unbounded", system-ui, sans-serif; color: var(--preto); border: 0; border-radius: 99px; cursor: pointer; }
+.bt { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; background: var(--papel); text-decoration: none; } .bt.vai { background: var(--verde); }
+.sair { min-height: 44px; padding: 0 8px; background: none; text-decoration: underline; text-underline-offset: .25em; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+form { display: grid; gap: 14px; max-width: 400px; } label { display: grid; gap: 6px; font-weight: 800; font-size: 13px; }
+input { width: 100%; padding: 14px 16px; font: 600 16px/1.4 "Unbounded", system-ui, sans-serif; color: var(--preto); background: var(--papel); border: 0; border-radius: 14px; }
+.erro { color: var(--erro); font-weight: 800; font-size: 13px; } .abas { display: flex; gap: 8px; } .abas button { min-height: 44px; padding: 0 18px; background: var(--papel); } .abas button[aria-pressed="true"] { background: var(--preto); color: var(--creme); }
+ul { list-style: none; display: grid; gap: 12px; } li { display: grid; gap: 12px; padding: 18px; background: #fff; border-radius: 20px; }
+li header b { font-size: 16px; overflow-wrap: anywhere; } li small { font-size: 11px; color: #6f675b; white-space: nowrap; } li p { white-space: pre-wrap; overflow-wrap: anywhere; } .acoes { display: flex; flex-wrap: wrap; gap: 8px; } .vazio { padding: 40px 0; text-align: center; color: #6f675b; }
+</style></head>
+<body><main>
+<header><a href="/" aria-label="PRISMO"><img src="../prismo-logo.svg" width="122" height="28" alt="PRISMO"></a><button class="sair" id="sair" type="button" hidden>Sair</button></header>
+<h1>SAC</h1><p id="aviso" role="status">Abrindo…</p>
+<form id="login" hidden><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required></label><p class="erro" role="alert"></p><button class="bt vai" type="submit">Entrar</button></form>
+<section id="instalar" hidden><button class="bt vai" id="copiar" type="button">Copiar as regras</button></section>
+<section id="caixa" hidden><div class="abas"><button type="button" data-aba="0" aria-pressed="true">Novos</button><button type="button" data-aba="1" aria-pressed="false">Resolvidos</button></div><br><ul id="lista"></ul></section>
+</main>
+<script type="module">
+const V = "https://www.gstatic.com/firebasejs/10.12.2/firebase-", el = (i) => document.getElementById(i), aviso = (t) => { el("aviso").textContent = t; el("aviso").hidden = !t; };
+const cria = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const INSTALAR = new URLSearchParams(location.search).has("instalar");
+try {
+  const [A, U, F] = await Promise.all(["app.js", "auth.js", "firestore.js"].map((x) => import(V + x)));
+  // a mesma conta do site: quem já entrou lá, entra direto aqui
+  const app = A.initializeApp({ apiKey: "AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0", authDomain: "prismo-jogos.firebaseapp.com", projectId: "prismo-jogos", storageBucket: "prismo-jogos.firebasestorage.app", messagingSenderId: "490223082751", appId: "1:490223082751:web:ece7be688abff928a840ca" }), auth = U.getAuth(app), db = F.getFirestore(app);
+  let pare = null, aba = 0, L = [];
+  const mudar = async (f) => { try { await f(); aviso(""); } catch (e) { console.error(e); aviso("Não foi possível salvar. Tente de novo."); } };
+  const pinta = () => {
+    const n = L.filter((p) => !p.feito).length, l = L.filter((p) => p.feito === !!aba); document.title = (n ? `(${n}) ` : "") + "SAC | PRISMO";
+    el("caixa").querySelectorAll("[data-aba]").forEach((b) => { b.setAttribute("aria-pressed", String(+b.dataset.aba === aba)); b.textContent = +b.dataset.aba ? "Resolvidos" : `Novos${n ? " (" + n + ")" : ""}`; });
+    el("lista").replaceChildren(...(l.length ? l.map((p) => {
+      const li = cria("li"), h = cria("header"), ac = cria("div", "acoes"), zap = cria("a", "bt vai", "Responder no WhatsApp"), ok = cria("button", "bt", p.feito ? "Voltar para novos" : "Resolvido");
+      h.append(cria("b", "", p.nome), cria("small", "", p.quando ? p.quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "agora"));
+      zap.href = `https://wa.me/55${p.zap}?text=` + encodeURIComponent(`Oi, ${p.nome}! Aqui é da PRISMO, sobre a mensagem que você mandou pelo site.`); zap.target = "_blank"; zap.rel = "noopener";
+      ok.type = "button"; ok.onclick = () => mudar(() => F.updateDoc(F.doc(db, "sac", p.id), { feito: !p.feito })); ac.append(zap, ok);
+      if (p.feito) { const x = cria("button", "bt", "Apagar"); x.type = "button"; x.onclick = () => { if (x.dataset.certeza) return mudar(() => F.deleteDoc(F.doc(db, "sac", p.id))); x.dataset.certeza = 1; x.textContent = "Apagar mesmo?"; setTimeout(() => { delete x.dataset.certeza; x.textContent = "Apagar"; }, 4000); }; ac.append(x); }
+      li.append(h, cria("p", "", p.msg), ac); return li;
+    }) : [cria("p", "vazio", aba ? "Nenhum pedido resolvido ainda." : "Nenhum pedido novo.")]));
+  };
+  el("caixa").querySelectorAll("[data-aba]").forEach((b) => { b.onclick = () => { aba = +b.dataset.aba; pinta(); }; });
+  U.onAuthStateChanged(auth, (u) => {
+    pare?.(); pare = null; const dentro = !!u && !u.isAnonymous; el("login").hidden = dentro; el("sair").hidden = !dentro; el("caixa").hidden = true; el("instalar").hidden = !(dentro && INSTALAR); L = [];
+    if (!dentro) return aviso("Entre com a sua conta da PRISMO."); if (INSTALAR) return aviso("Copie as regras e cole no Firebase, no projeto prismo-jogos: Firestore Database > Regras > Publicar.");
+    aviso("Buscando os pedidos…");
+    pare = F.onSnapshot(F.query(F.collection(db, "sac"), F.orderBy("quando", "desc"), F.limit(300)), (s) => { L = s.docs.map((d) => { const x = d.data(); return { id: d.id, nome: x.nome, msg: x.msg, zap: x.zap, feito: x.feito, quando: x.quando?.toDate() }; }); aviso(""); el("caixa").hidden = false; pinta(); }, (e) => { console.error(e); el("caixa").hidden = true; aviso(e.code === "permission-denied" ? "Esta conta não tem acesso ao SAC." : "Não foi possível buscar os pedidos. Recarregue a página."); });
+  });
+  el("login").onsubmit = async (e) => { e.preventDefault(); const f = e.target, er = f.querySelector(".erro"), b = f.querySelector("button"); er.textContent = ""; b.disabled = true; try { await U.signInWithEmailAndPassword(auth, f.email.value.trim(), f.senha.value); f.reset(); } catch (x) { er.textContent = /network/.test(x.code) ? "Sem internet agora. Tente de novo." : /too-many/.test(x.code) ? "Muitas tentativas. Espere um pouco." : "E-mail ou senha não batem."; } b.disabled = false; };
+  el("sair").onclick = () => U.signOut(auth);
+  // busca antes, para a cópia acontecer na hora do toque
+  let regras = ""; if (INSTALAR) regras = await (await fetch("/jogos/firestore.rules?t=" + Date.now())).text();
+  el("copiar").onclick = async () => { const t = regras.replace("UID_DA_DONA", auth.currentUser.uid); if (!regras.includes("UID_DA_DONA")) return aviso("As regras não carregaram. Recarregue a página."); try { await navigator.clipboard.writeText(t); } catch (e) { const x = document.createElement("textarea"); x.value = t; document.body.append(x); x.select(); document.execCommand("copy"); x.remove(); } el("copiar").textContent = "Copiado!"; setTimeout(() => { el("copiar").textContent = "Copiar as regras"; }, 2500); };
+} catch (e) { console.error(e); aviso("Não foi possível abrir. Recarregue a página."); }
+</script></body></html>
