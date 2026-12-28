@@ -13,6 +13,8 @@ export function nomeNoJogo(iframe, apelido, pronto) {
   const comeco = Date.now(); let ultimo = null;
   function escrever(D) {
     const ap = apelido(); if (!ap) return;
+    // jogo com login (login: true no ranking.js): se a conta só carregou depois de o jogo abrir, entrega o apelido e avisa
+    const w = D.defaultView; if (w?.PRISMO_NOMES && w.PRISMO_NOMES.meuNome() !== chave(ap).slice(0, 12)) { localStorage.setItem('prismo-meu-nome', chave(ap).slice(0, 12)); w.dispatchEvent(new w.Event('storage')); }
     for (const c of D.querySelectorAll(CAMPOS)) {
       const v = (/^\/karaoke\//.test(D.location?.pathname) ? ap : chave(ap)).slice(0, c.maxLength > 0 ? c.maxLength : 12);
       if (c.value === v || c.readOnly) continue; c.value = v; c.dispatchEvent(new Event('input', { bubbles: true }));

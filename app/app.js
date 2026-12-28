@@ -8,7 +8,7 @@ import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar, jogados 
 import { capaEasy } from './capas-easy.js?v=3';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
-import { nomeNoJogo } from './nome-no-jogo.js?v=2';
+import { nomeNoJogo } from './nome-no-jogo.js?v=3';
 import { voltarNoJogo } from './voltar-no-jogo.js?v=2';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -398,7 +398,10 @@ const ehSaida = (u) => { try { const x = new URL(u); return (x.origin === locati
 let aberto = null;
 function abrirJogo(url) {
   if ($('#jogo')) return; const u = new URL(url, location.origin); if (DEMO && /jogos/.test(u.pathname)) u.searchParams.set('demo', '');
-  if (eu?.apelido) try { localStorage.setItem('prismo-nome', chaveNome(eu.apelido)); } catch { /* ignora */ }
+  // jogo antigo lê "prismo-nome"; jogo com login lê "prismo-meu-nome" (PRISMO_NOMES.meuNome)
+  if (eu?.apelido) try { localStorage.setItem('prismo-nome', chaveNome(eu.apelido)); localStorage.setItem('prismo-meu-nome', chaveNome(eu.apelido)); } catch { /* ignora */ }
+  // endereço sempre diferente, para o aparelho não abrir uma versão antiga guardada
+  if (u.origin === location.origin) u.searchParams.set('app', Date.now().toString(36));
   const d = document.createElement('div'); d.id = 'jogo'; d.className = 'abrindo'; const f = document.createElement('iframe');
   f.title = 'Jogo'; f.allow = 'fullscreen; autoplay; microphone; camera; gamepad; accelerometer; gyroscope; screen-wake-lock; clipboard-write; web-share; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.src = u.href; d.append(f); document.body.append(d); nomeNoJogo(f, () => eu?.apelido || '', () => d.classList.remove('abrindo'));
   aberto = { path: u.pathname, em: Date.now() }; history.pushState({ jogo: 1 }, ''); app.inert = true;
