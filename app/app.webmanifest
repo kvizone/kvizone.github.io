@@ -1,0 +1,19 @@
+{
+ "id": "/app/",
+ "name": "PRISMO",
+ "short_name": "PRISMO",
+ "description": "Jogos indie para testar e se divertir.",
+ "lang": "pt-BR",
+ "start_url": "/app/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#8fb4ff",
+ "theme_color": "#fff6e6",
+ "categories": ["games"],
+ "icons": [
+  { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icone-recorte.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}
