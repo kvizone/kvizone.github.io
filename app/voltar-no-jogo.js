@@ -1,7 +1,7 @@
 // Seta de voltar na tela inicial dos jogos, igual à da Easy Prismy. Só existe dentro do aplicativo e volta para o aplicativo.
 // Durante a partida ela some: cada jogo tem o próprio botão de sair, que volta para a tela inicial dele.
 // Jogo novo com a tela inicial em #tela-inicio, #inicio ou #menu já funciona. Outro nome: acrescente aqui.
-const INICIOS = '#tela-inicio, #inicio, #menu, #start-screen, #modal-start, #lobbyArea, #screen-boot, #screen-lobby, #tela-jogadores, #girar';
+const INICIOS = '#tela-inicio, #inicio, #menu, #start-screen, #modal-start, #lobbyArea, #screen-boot, #screen-lobby, #tela-jogadores, #tela-regras, #girar';
 const ESTILO = `:is(${INICIOS}) :is(img.logo, img#marca, img.logo-prismo)[src*="prismo.svg"] { visibility: hidden !important; }
 #tela-inicio > img#logo[alt="Gatinete"] { scale: .66; transform-origin: 100% 30%; }
 @media (orientation: portrait) { #tela-inicio:has(img[src*="prismo.svg"]) h1 { scale: .84; transform-origin: 68% 100%; } }`;
