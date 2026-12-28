@@ -1,6 +1,6 @@
 // Aplicativo PRISMO: guarda as telas para abrir rápido e aguentar internet ruim.
 // Sempre tenta a versão nova primeiro; a guardada só entra se a internet falhar.
-const CAIXA = 'prismo-app-1';
+const CAIXA = 'prismo-app-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('prismo-app-') && x !== CAIXA).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
