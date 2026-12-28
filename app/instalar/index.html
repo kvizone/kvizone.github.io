@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffb11f">
+<meta name="robots" content="noindex">
+<title>Instale o app da PRISMO</title>
+<meta property="og:title" content="Instale o app da PRISMO">
+<meta property="og:description" content="Todos os jogos em um só lugar.">
+<meta property="og:image" content="https://prismo.space/app/icone-512.png">
+<meta property="og:url" content="https://prismo.space/app/instalar/">
+<link rel="manifest" href="/app/app.webmanifest">
+<link rel="icon" href="/app/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/app/icone-192.png">
+<link rel="stylesheet" href="/app/app.css?v=9">
+<style>
+#p{height:100dvh;display:flex;flex-direction:column}
+.cx-i{flex:none;width:100%;max-width:440px;margin:0 auto;padding:28px 24px calc(28px + var(--sb));text-align:center}
+.cx-i p{color:var(--tx2);margin:8px 0 20px}
+.cx-i .bt{width:100%;min-height:56px;font-size:18px}
+.cx-i ol{text-align:left;font-size:16px;line-height:1.4;margin:16px 0 0;padding-left:24px}.cx-i li{margin-top:10px}
+</style>
+<script>
+// O Chrome pode avisar cedo que dá para instalar: guarda o aviso antes de tudo
+let convite = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; window.mudou?.(); });
+addEventListener('appinstalled', () => { convite = null; window.pronto?.(); });
+</script>
+</head>
+<body>
+<main id="p">
+<div class="arte-e"><img class="logo" src="/prismo-logo.svg" alt="PRISMO"><div id="gata" style="display:contents"></div></div>
+<section class="cx-i" aria-live="polite"><h1 id="t">Instale o app</h1><p id="d">Todos os jogos em um só lugar.</p><ol id="passos" hidden></ol><button type="button" class="bt az" id="b">Instalar</button></section>
+</main>
+<script type="module">
+import { GATA } from '/app/gata-login.js?v=1';
+const $ = (s) => document.querySelector(s), ua = navigator.userAgent;
+$('#gata').innerHTML = GATA;
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const android = /Android/.test(ua), dentro = android && /; wv\)|Instagram|FBAN|FBAV/.test(ua); // navegador de dentro de outro app: não instala
+const texto = (t, d, b) => { $('#t').textContent = t; $('#d').textContent = d; $('#d').hidden = !d; $('#b').textContent = b; };
+const passos = (l) => { $('#passos').hidden = !l; $('#passos').innerHTML = (l || []).map((x) => `<li>${x}</li>`).join(''); $('#b').hidden = !!l; };
+let acao;
+const normal = () => { passos(); texto('Instale o app', 'Todos os jogos em um só lugar.', 'Instalar'); acao = instalar; };
+const manual = () => {
+  texto('Falta pouco', '', 'Instalar');
+  passos(ios ? ['Abra esta página no Safari', 'Toque em Compartilhar', 'Escolha Adicionar à Tela de Início']
+    : android ? ['Toque nos três pontinhos do navegador', 'Escolha Instalar app ou Adicionar à tela inicial', 'Confirme em Instalar']
+    : ['Abra esta página no Chrome', 'Clique no ícone de instalar, na barra de endereço']);
+};
+async function instalar() {
+  if (!convite) return manual();
+  const c = convite; convite = null; c.prompt(); const { outcome } = await c.userChoice;
+  if (outcome === 'accepted' && acao === instalar) { texto('Instalando', 'O ícone da PRISMO aparece no celular em alguns segundos.', ''); $('#b').hidden = true; }
+}
+window.mudou = () => { if (acao === instalar) normal(); };
+window.pronto = () => { passos(); texto('App instalado', 'Abra pelo ícone da PRISMO na tela do celular.', 'Abrir agora'); acao = () => { location.href = '/app/'; }; };
+$('#b').onclick = () => acao();
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('/app/');
+else if (dentro) { texto('Instale o app', 'A instalação acontece no Chrome.', 'Abrir no Chrome'); acao = () => { location.href = 'intent://prismo.space/app/instalar/#Intent;scheme=https;package=com.android.chrome;end'; }; }
+else normal();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js').catch(() => {});
+</script>
+</body>
+</html>
