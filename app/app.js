@@ -5,6 +5,7 @@
 import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=29';
 import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=29';
 import { capaEasy } from './capas-easy.js?v=1';
+import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { nomeNoJogo } from './nome-no-jogo.js?v=1';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -124,7 +125,7 @@ jan.addEventListener('click', (e) => { if (e.target === jan) fecharJanela(); });
 
 /* ================= telas ================= */
 let tela = '', filtro = 'todos', abaCol = 'bichinhos', jogoRank = '', editando = false, nivel = 'facil', signo = null;
-const CLARO = '#fff6e6', FUNDO = { entrar: '#8fb4ff', horoscopo: '#1d1147' };
+const CLARO = '#fff6e6', FUNDO = { entrar: '#ffb11f', horoscopo: '#1d1147' };
 const FORA = ['entrar', 'esqueci', 'cadastro']; // telas de quem ainda não entrou
 const RAIZES = ['inicio', 'favoritos', 'ranking', 'perfil', 'entrar'];
 function ir(t, novo = true) {
@@ -143,8 +144,7 @@ addEventListener('popstate', (e) => {
   const t = e.state?.t || (logado() ? 'inicio' : 'entrar'); tela = logado() === FORA.includes(t) && !completando ? (logado() ? 'inicio' : 'entrar') : t; editando = false; pintar(true);
 });
 
-const TURMA = '<div class="turma">' + ['capivara', 'capuz', 'sapo', 'pitu', 'madame', 'gata'].map((n, i) => `<img class="p${i}" src="${imgBichinho(n)}" alt="">`).join('') + '</div>';
-const arteE = `<div class="arte-e">${LOGO}${TURMA}</div>`;
+const arteE = arteGata(LOGO);
 const campo = (id, r, x = '', t = 'text') => `<label class="c"><span>${r}</span><span class="cx"><input id="${id}" type="${t}" ${x}>${t === 'password' ? `<button type="button" data-olho="${id}" aria-label="Mostrar senha">${I('olho')}</button>` : ''}</span></label>`;
 const form = (id, dentro, simples) => `<section class="tela entra ${simples ? 'cad' : ''}">${simples ? '' : arteE}<form class="form" id="f-${id}" novalidate>${dentro}</form></section>`;
 const lugar = `<label class="c"><span>País</span><span class="cx"><select id="pais" autocomplete="country-name"></select>${I('baixo')}</span></label><div class="dois"><label class="c"><span>Estado</span><span class="cx" id="cx-estado"></span></label><label class="c"><span>Cidade</span><span class="cx" id="cx-cidade"></span></label></div>`;
@@ -287,7 +287,7 @@ const V = (id) => ($('#' + id)?.value || '').trim();
 function erro(t, id, bom) { const e = $('.erro', jan.open ? jan : app); if (e) { e.textContent = t || ''; e.classList.toggle('bom', !!bom); } $$('.cx.mal').forEach((x) => x.classList.remove('mal')); if (id) { const c = $('#' + id)?.closest('.cx'); c?.classList.add('mal'); $('#' + id)?.focus(); } }
 const limpo = (s) => s.replace(/\s+/g, ' ').trim(), emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const DEPOIS = {
-  entrar() { const e = ler('app-prismo-email'); if (e) $('#email').value = e; faixaNoLogin(); },
+  entrar() { const e = ler('app-prismo-email'); if (e) $('#email').value = e; faixaNoLogin(); acordarGata(app); },
   cadastro() { for (const k of ['apelido', 'nome', 'sobrenome', 'email', 'whatsapp', 'senha']) if ($('#' + k)) $('#' + k).value = novo[k] || ''; montarLugar(); $('#aceito').checked = !!novo.aceito; },
   ranking: mostrarRank, desafio: () => conferirMedalhas(),
   perfil() { if (!editando) return; for (const k of ['nome', 'sobrenome', 'whatsapp']) $('#' + k).value = cad[k] || ''; $('#apelido').value = eu?.apelido || ''; montarLugar(); },
