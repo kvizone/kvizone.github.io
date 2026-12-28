@@ -28,5 +28,7 @@ export const CAPAS_EASY = {
   // a batata fugindo do óleo que sobe
   'fry-fly':arte(C,`<path d="M0 116C22 98 40 98 60 112 74 122 82 122 100 110 124 96 142 98 160 110 176 120 188 118 200 110V150H0z" fill="${Y}"/>
   <g transform="rotate(9 100 66)"><path d="M100 34C99 26 100 20 101 14" stroke="#1f9a4a" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M101 17C90 2 74 6 70 14 80 24 94 24 101 17zM101 17C108 0 126 2 131 9 123 21 109 24 101 17z" fill="${V}"/><path d="M100 30c25 0 37 20 37 39 0 21-15 33-37 33S63 90 63 69c0-19 12-39 37-39z" fill="#d99a5b"/><path d="M76 56q4-10 13-14" stroke="#efbf8a" stroke-width="6" stroke-linecap="round" fill="none"/>${olhos(101,66,12)}<path d="M96 80q5 5 10 0" stroke="${P}" stroke-width="3.500" fill="none" stroke-linecap="round"/></g>`),
+  // uma boca se fechando no escuro
+  buuuuuh: arte(P, `<rect y="-40" width="200" height="54" fill="${R}"/><rect y="136" width="200" height="54" fill="${R}"/>${[0, 50, 100, 150].map((x) => `<path d="M${x + 3} 10h44v16q-4 18-22 24-18-6-22-24z" fill="${B}"/><path d="M${x + 3} 140h44v-16q-4-18-22-24-18 6-22 24z" fill="${B}"/>`).join('')}${olhos(100, 75, 17, B, 1.5)}`),
 };
 export const capaEasy = (url) => CAPAS_EASY[url.replace(/^\/jogos\//, '').replace(/[/?].*$/, '')];
