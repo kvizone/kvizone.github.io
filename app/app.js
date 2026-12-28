@@ -4,6 +4,7 @@
 // Para testar sem mexer no banco de verdade: /app/?demo
 import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=30';
 import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=30';
+import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar } from './medalhas.js?v=1';
 import { capaEasy } from './capas-easy.js?v=2';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
@@ -81,7 +82,7 @@ const estrelas = () => (cad.dias || []).length;
 async function carregarCadastro() {
   cad = ler(CH()) || {}; let la = null; semBanco = false;
   try { la = await prazo(B.lerCadastro(), 7000); } catch (e) { semBanco = true; console.warn('cadastro', e?.code || e); }
-  if (la) { const { quando, ...x } = la; if (cad.falta && cad.favoritos) delete x.favoritos; cad = { ...cad, ...x, dias: unir(cad.dias, x.dias), medalhas: unir(cad.medalhas, x.medalhas) }; }
+  if (la) { const { quando, ...x } = la; if (cad.falta && cad.favoritos) delete x.favoritos; cad = { ...cad, ...x, dias: unir(cad.dias, x.dias), medalhas: arrumar(unir(cad.medalhas, x.medalhas), {}, null, rankVale) }; }
   juntarDias(); if (!semBanco && cad.falta) salvarCadastro();
 }
 const prazo = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('demorou')), ms))]);
@@ -105,17 +106,35 @@ function juntarDias() {
 }
 const pelucias = () => Object.keys(eu?.colecao || {}).filter((k) => eu.colecao[k] > 0);
 const NATAL = (t) => t.endsWith('_natal');
-function sequencia() { let m = 0, a = 0, ant = -9; for (const d of cad.dias || []) { a = d === ant + 1 ? a + 1 : 1; ant = d; m = Math.max(m, a); } return m; }
-const MEDALHAS = [
-  ['desafio', 'Primeiro desafio', 'estrela', '#ffb11f', () => estrelas() > 0], ['sete', '7 dias seguidos', 'quad', '#53d37e', () => sequencia() >= 7], ['top3', 'Top 3 no ranking', 'coroa', '#f8135b'],
-  ['karaoke', 'Cantou no karaokê', 'bola', '#8fb4ff'], ['gata', 'Ganhou da gata', 'tri', '#0134a7'], ['trinta', '30 dias seguidos', 'quad', '#ff472f', () => sequencia() >= 30],
-  ['primeiro', '1º lugar', 'coroa', '#ffb11f'], ['turma', 'Turma completa', 'bola', '#53d37e', () => !!eu && TIPOS_VALIDOS.every((t) => BICHARADA.includes(t) || NATAL(t) || eu.colecao?.[t] > 0)], ['bicharada', 'The Animals Game completo', 'estrela', '#f8135b', () => !!eu && BICHARADA.every((t) => eu.colecao?.[t] > 0)],
-];
-function ganhar(...ids) {
-  const tem = new Set(cad.medalhas || []), novas = ids.filter((i) => !tem.has(i)); if (!novas.length || !logado()) return;
-  cad.medalhas = unir(cad.medalhas, novas); salvarCadastro(); avisar('Medalha nova: ' + MEDALHAS.find((m) => m[0] === novas[0])[1]);
+// quantas vezes cada medalha já foi ganha, quando dá para calcular. As outras chegam por acontecimento: ranking, karaokê e Xeque Miau
+function sequenciasDe(n) { let q = 0, a = 0, ant = -9; for (const d of cad.dias || []) { a = d === ant + 1 ? a + 1 : 1; ant = d; if (a % n === 0) q++; } return q; }
+const CONTAGEM = { desafio: () => estrelas(), sete: () => sequenciasDe(7), trinta: () => sequenciasDe(30), bicharada: () => eu ? Math.min(...BICHARADA.map((t) => eu.colecao?.[t] || 0)) : 0 };
+const tenho = (id) => vezes(cad.medalhas, id), minhasMedalhas = () => MEDALHAS.filter((m) => tenho(m[0])).length;
+const rankVale = (k) => [mesAgora(), semanaAgora(), isoDia(diaAgora())].some((p) => k.endsWith('-' + p));
+let recado = '';
+// n: { código: total de vezes }. O total só sobe
+function contar(n, marcas) {
+  if (!logado()) return; const subiu = MEDALHAS.filter(([id]) => (n[id] || 0) > tenho(id)), nova = subiu.find(([id]) => !tenho(id)) || subiu.find(([id]) => id !== 'desafio');
+  if (!subiu.length && !marcas) return;
+  cad.medalhas = arrumar(cad.medalhas, n, marcas, rankVale); salvarCadastro();
+  if (nova) { const t = tenho(nova[0]) > 1 ? `Medalha ${nova[1]}: ${tenho(nova[0])}x` : 'Medalha nova: ' + nova[1]; if ($('#jogo')) recado = t; else avisar(t); }
 }
-const conferirMedalhas = () => logado() && ganhar(...MEDALHAS.filter((m) => m[4]?.()).map((m) => m[0]));
+const ganhar = (id) => contar({ [id]: tenho(id) + 1 });
+const conferirMedalhas = () => logado() && contar(Object.fromEntries(Object.entries(CONTAGEM).map(([k, f]) => [k, f()])));
+// posição num ranking: cada jogo conta uma vez por período (mês, semana ou dia). Subir do 3º para o 1º conta só o 1º lugar a mais
+function contarRank(r, pos) {
+  if (pos < 0 || pos > 2 || DEMO) return; const k = `${r.id}-${{ mes: mesAgora, semana: semanaAgora, dia: () => isoDia(diaAgora()) }[r.p]()}`, M = (cad.medalhas || []).filter((x) => x.includes('@')), ja = M.find((x) => x.slice(2) === k)?.[0], p = pos === 0 ? '1' : '3';
+  if (ja === '1' || ja === p) return;
+  // medalha de antes da contagem existir: a primeira marca é ela mesma
+  const velha = !M.length, soma = (id) => velha && tenho(id) ? tenho(id) : tenho(id) + 1, n = {}; if (!ja) n.top3 = soma('top3'); if (p === '1') n.primeiro = soma('primeiro');
+  contar(n, [...M.filter((x) => x.slice(2) !== k), p + '@' + k]);
+}
+// ao sair de um jogo com ranking, vê se a pessoa entrou no pódio (lê só os 3 primeiros)
+async function conferirPodio(path) {
+  const r = listaRank().find((x) => chaveJogo(x.j) === path), nome = chaveNome(eu?.apelido); if (!r || !nome || DEMO) return;
+  let pos = -1; for (const nv of r.n ? ['facil', 'medio', 'dificil'] : [nivel]) try { const i = (await lerRank(r, nv, 3)).findIndex((x) => chaveNome(x.nome) === nome); if (i >= 0 && (pos < 0 || i < pos)) pos = i; } catch { /* sem internet: confere na próxima */ }
+  if (logado()) contarRank(r, pos);
+}
 
 /* ================= avisos e janelas ================= */
 let tAviso = 0;
@@ -192,10 +211,10 @@ const TELAS = {
     const abas = [['bichinhos', 'Bichinhos'], ['roupas', 'Roupas'], ['medalhas', 'Medalhas']], tit = (t, a, b) => `<div class="tt"><h2>${t}</h2><em>${a} de ${b}</em></div>`;
     const bi = (t) => { const n = eu?.colecao?.[t] || 0; return `<div class="bi ${n ? '' : 'nao'}"><i><img src="${imgBichinho(t)}" alt="" loading="lazy"></i>${n > 1 ? `<span class="vz2">${n}x</span>` : ''}<b>${n ? NOMES[t] : '?'}</b></div>`; };
     const grupo = (t, l) => tit(t, l.filter((k) => eu?.colecao?.[k] > 0).length, l.length) + `<div class="g3">${l.map(bi).join('')}</div>`;
-    const a = avatarDe(eu), tem = new Set(cad.medalhas || []);
+    const a = avatarDe(eu);
     const corpo = abaCol === 'bichinhos' ? grupo('Bichinhos', TIPOS_VALIDOS.filter((t) => !BICHARADA.includes(t))) + grupo('The Animals Game', BICHARADA)
       : abaCol === 'roupas' ? `<div class="ves" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></div>${tit('Roupas', 0, 5)}<div class="g3">${'<div class="ro nao"><i>?</i><b>?</b></div>'.repeat(5)}</div>`
-      : tit('Medalhas', MEDALHAS.filter((m) => tem.has(m[0])).length, MEDALHAS.length) + `<div class="g3 gm">${MEDALHAS.map((m) => medalha(m, tem.has(m[0]))).join('')}</div>`;
+      : tit('Medalhas', minhasMedalhas(), MEDALHAS.length) + `<div class="cm">${CATEGORIAS_MEDALHAS.map((l) => `<div class="g3 gm">${l.map(medalha).join('')}</div>`).join('')}</div>`;
     return `<section class="tela casca">${nav('inicio')}<div class="pagina">${cab('Coleção')}<div class="abas" role="group" aria-label="Coleção">${abas.map(([k, n]) => `<button data-col="${k}" class="${k === abaCol ? 'on' : ''}" aria-pressed="${k === abaCol}">${n}</button>`).join('')}</div>${corpo}</div></section>`;
   },
   horoscopo: () => {
@@ -210,7 +229,7 @@ const TELAS = {
     return `<section id="ranking" class="tela casca">${nav('ranking')}<div class="pagina">${cab('Ranking', false)}<div class="lados"><div class="pk">${R.map((x) => { const on = x === r || x.id === r?.id; return `<button data-rank="${x.id}" class="${on ? 'on' : ''}" aria-pressed="${on}">${capa(x.j)}${ehFav(x.j) ? `<i>${I('cora')}</i>` : ''}<span>${esc(x.j.nome)}</span></button>`; }).join('')}</div><div><div class="tt rt"><h2>${esc(r?.j.nome || '')}</h2><em>${{ mes: 'neste mês', semana: 'nesta semana', dia: 'hoje' }[r?.p] || ''}</em>${r ? botaoFav(r.j) : ''}</div>${r?.n ? `<div class="nv3">${fil([['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil']], nivel, 'nivel', 'Nível')}</div>` : ''}<ol class="rk" aria-live="polite"><li class="rec">Carregando...</li></ol></div></div></div></section>`;
   },
   perfil: () => {
-    const a = avatarDe(eu), n = [[estrelas(), 'estrela', 'estrelas', 'estrela'], [pelucias().length, 'bichinho', 'bichinhos', 'bicho'], [(cad.medalhas || []).length, 'medalha', 'medalhas', 'medalha']], trava = trocaApelidoEm(eu);
+    const a = avatarDe(eu), n = [[estrelas(), 'estrela', 'estrelas', 'estrela'], [pelucias().length, 'bichinho', 'bichinhos', 'bicho'], [minhasMedalhas(), 'medalha', 'medalhas', 'medalha']], trava = trocaApelidoEm(eu);
     const linha = (t, v) => `<div><dt>${t}</dt><dd>${esc(v || 'Não informado')}</dd></div>`, uf = UFS.find((u) => u[0] === cad.estado)?.[1] || cad.estado;
     const dados = editando ? `<form class="form" id="f-dados" novalidate>${campo('apelido', 'Apelido', `maxlength="12" ${trava ? 'disabled' : ''}`).replace('</label>', `<small>${trava ? `Você pode trocar de novo em ${dataCurta(trava)}.` : 'Aparece no ranking. Dá para trocar uma vez por mês.'}</small></label>`)}<div class="dois">${campo('nome', 'Nome', 'maxlength="40" autocapitalize="words"')}${campo('sobrenome', 'Sobrenome', 'maxlength="60" autocapitalize="words"')}</div>${ZAP}${lugar}<p class="erro" role="alert"></p><div class="dois"><button type="button" class="bt cl" data-f="cancelar">Cancelar</button><button class="bt az">Salvar</button></div></form>`
       : `<dl>${linha('Apelido', eu?.apelido)}${linha('Nome', cad.nome)}${linha('Sobrenome', cad.sobrenome)}${linha('E-mail', conta?.email)}${linha('WhatsApp', cad.whatsapp)}${linha('País', cad.pais)}${linha('Estado', uf)}${linha('Cidade', cad.cidade)}</dl>`;
@@ -222,9 +241,12 @@ const TELAS = {
 };
 const feito = (id) => { const p = EASY_PRISMY.partida(id); return !!p && p.dia === diaAgora() && p.fim && !p.desistiu; };
 const acabou = (id) => { const p = EASY_PRISMY.partida(id); return !!p && p.dia === diaAgora() && p.fim; };
-function medalha([, n, forma, cor], tem) {
-  const F = { estrela: 'M0-46 13-17 45-13 21 8 28 40 0 24-28 40-21 8-45-13-13-17z', coroa: 'M-42 30-46-24-20-4 0-40 20-4 46-24 42 30z', bola: 'M0-42a42 42 0 1 0 .1 0z', quad: 'M-36-36h72v72h-72z', tri: 'M0-40 44 34h-88z' }[forma], y = { estrela: 2, coroa: 12, tri: 14 }[forma] || 0, c = tem ? cor : '#e2d6c6', o = cor === '#0134a7' ? '#fff6e6' : '#171614';
-  return `<div class="md ${tem ? '' : 'nao'}"><svg viewBox="-60 -60 120 120" aria-hidden="true"><path d="${F}" fill="${c}" stroke="${c}" stroke-width="14" stroke-linejoin="round"/><g transform="translate(0 ${y})">${tem ? `<ellipse cx="-9" rx="4" ry="7" fill="${o}"/><ellipse cx="9" rx="4" ry="7" fill="${o}"/>` : '<path d="M-14 0q5 6 10 0M4 0q5 6 10 0" fill="none" stroke="#a89d90" stroke-width="3" stroke-linecap="round"/>'}</g></svg><b>${n}</b></div>`;
+function medalha(m) {
+  const n = tenho(m[0]); return `<button class="md ${n ? '' : 'nao'}" data-med="${m[0]}">${desenhoMedalha(m, n > 0)}${n > 1 ? `<span class="vz2">${n}x</span>` : ''}<b>${m[1]}</b></button>`;
+}
+function abrirMedalha(id) {
+  const m = MEDALHAS.find((x) => x[0] === id), n = tenho(id);
+  janela(`<div class="jm">${desenhoMedalha(m, n > 0)}<h2>${m[1]}</h2><p>${m[4]}</p><p><b>${n ? `Você já ganhou ${n === 1 ? 'uma vez' : n + ' vezes'}.` : 'Você ainda não ganhou esta.'}</b></p></div><button class="bt cl" data-fechar>Fechar</button>`);
 }
 
 /* ================= ranking: só leitura, direto do banco ================= */
@@ -241,10 +263,10 @@ const listaRank = () => todos().map((j) => { const r = j.easy ? EASY_POR_URL[cha
 const rankAtual = () => { const R = listaRank(); return R.find((x) => x.id === jogoRank) || R[0]; };
 const mesAgora = () => isoDia(diaAgora()).slice(0, 7);
 function semanaAgora() { const h = diaAgora(); return isoDia(h - (h + 3) % 7); }
-async function lerRank(r, nv = nivel) {
+async function lerRank(r, nv = nivel, ate = 100) {
   const pasta = r.p === 'dia' ? `${r.id}-${isoDia(diaAgora())}` : r.p === 'mes' ? `${r.id}${r.n ? '-' + nv : ''}-${mesAgora()}` : r.id;
   if (DEMO) return [['BIA', 89950], ['TOMAS', 89900], ['KARLA', 89800], ['NINA', 89700], ['LEO', 89650], ['RAFA', 89600], ['DUDA', 89500]].map(([nome, pontos]) => ({ nome, pontos: r.f === tempoP ? pontos : Math.round((pontos - 89000) * 2) }));
-  const q = { from: [{ collectionId: 'ranking' }], orderBy: [{ field: { fieldPath: 'pontos' }, direction: 'DESCENDING' }], limit: 100 };
+  const q = { from: [{ collectionId: 'ranking' }], orderBy: [{ field: { fieldPath: 'pontos' }, direction: 'DESCENDING' }], limit: ate };
   if (r.p === 'semana') q.where = { fieldFilter: { field: { fieldPath: 'semana' }, op: 'EQUAL', value: { stringValue: semanaAgora() } } };
   const x = await prazo(fetch(`https://firestore.googleapis.com/v1/projects/prismo-jogos/databases/(default)/documents/jogos/${pasta}:runQuery?key=AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0`, { method: 'POST', body: JSON.stringify({ structuredQuery: q }) }), 12000);
   if (!x.ok) throw new Error('banco ' + x.status);
@@ -258,7 +280,7 @@ async function mostrarRank() {
     const l = await lerRank(r); if (n !== pedido || tela !== 'ranking') return;
     const pos = l.findIndex((x) => chaveNome(x.nome) === eunome), li = (x, i, fora) => `<li class="${i === pos ? 'eu' : ''} ${fora ? 'fora' : ''}"><b>${i + 1}º</b><span>${esc(bonito(x.nome))}</span>${(r.f || numero)(x.pontos)}</li>`;
     $('.rk').innerHTML = l.length ? l.slice(0, 10).map((x, i) => li(x, i)).join('') + (pos > 9 ? li(l[pos], pos, true) : '') : '<li class="rec">Ninguém jogou ainda</li>';
-    if (pos >= 0 && !DEMO) ganhar(...[pos < 3 && 'top3', pos === 0 && 'primeiro', r.id === 'xeque-miau-tempo' && 'gata'].filter(Boolean));
+    contarRank(r, pos); if (pos >= 0 && !DEMO && r.id === 'xeque-miau-tempo' && !tenho('gata')) ganhar('gata');
   } catch (e) { console.warn(e); if (n === pedido && $('.rk')) $('.rk').innerHTML = '<li class="rec">Não deu para carregar o ranking</li>'; }
 }
 
@@ -359,7 +381,7 @@ document.addEventListener('click', async (e) => {
   else if (d.signo) { signo = +d.signo; try { localStorage.setItem('prismo-signo', signo); } catch { /* ignora */ } pintar(); $('.le').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   else if (d.rank) { const x = $('.pk').scrollLeft; jogoRank = d.rank; pintar(); $('.pk').scrollLeft = x; } else if (d.nivel) { const x = $('.pk').scrollLeft; nivel = d.nivel; pintar(); $('.pk').scrollLeft = x; }
   else if (d.olho) { const i = $('#' + d.olho), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.setAttribute('aria-label', v ? 'Esconder senha' : 'Mostrar senha'); b.style.color = v ? '#0134a7' : ''; }
-  else if ('fechar' in d) fecharJanela(); else if (d.f) FAZER[d.f]();
+  else if (d.med) abrirMedalha(d.med); else if ('fechar' in d) fecharJanela(); else if (d.f) FAZER[d.f]();
   else if (d.ava) { fecharJanela(); try { await B.mudarAvatar(d.ava); } catch { avisar('Não deu para trocar agora'); } }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#jogo')) fecharJogo(); });
@@ -388,10 +410,16 @@ function fecharJogo(voltar = true) {
   const d = $('#jogo'); if (!d) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const a = aberto; aberto = null; d.remove(); app.inert = false; if (voltar && history.state?.jogo) history.back();
   if (!logado()) return; if (juntarDias()) { salvarCadastro(); avisar('Você ganhou uma estrela!'); }
-  if (a?.path === '/karaoke/' && Date.now() - a.em > 120000) ganhar('karaoke');
-  conferirMedalhas(); if (tela !== 'entrar') pintar();
+  conferirMedalhas(); if (recado) { avisar(recado); recado = ''; } if (tela !== 'entrar') pintar();
+  if (a && Date.now() - a.em > 15000) conferirPodio(a.path);
 }
-addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'maquina:fechar') fecharJogo(); });
+addEventListener('message', (e) => {
+  if (e.origin !== location.origin) return; if (e.data === 'maquina:fechar') return fecharJogo();
+  if (e.source !== $('#jogo iframe')?.contentWindow || !e.data?.prismo) return;
+  if (e.data.prismo === 'venceu-gata') ganhar('gata');
+  // recarregar ou voltar para a mesma sala não conta de novo
+  if (e.data.prismo === 'karaoke') { const s = `${conta?.uid}-${e.data.sala}-${diaAgora()}`; if (ler('app-prismo-sala') !== s) { guardar('app-prismo-sala', s); ganhar('karaoke'); } }
+});
 
 /* ================= começo ================= */
 const esperar = async (f, ms) => { const t = Date.now(); while (!f() && Date.now() - t < ms) await new Promise((o) => setTimeout(o, 60)); };

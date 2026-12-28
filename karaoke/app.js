@@ -110,6 +110,7 @@ function abrir(c, s, nome, dono) {
   const souDono = dono === banco.uid;
   S = { c, s, nome, dono: souDono, pessoas: {}, fila: [], palco: null, envio: [], vez: "", paradas: [], tela: souDono ? Math.random().toString(36).slice(2) : "", toco: false, chegou: {} };
   lembrar({ c, nome }); history.replaceState(null, "", "?sala=" + c);
+  if (window.parent !== window) window.parent.postMessage({ prismo: "karaoke", sala: c }, location.origin);   // medalha no aplicativo
   el("inicio").hidden = true; el("sala").hidden = false; document.body.scrollTop = 0; scrollTo(0, 0);
   for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c;
   el("sala").className = "vazia pode-cheia" + (souDono ? " dono" : "");
