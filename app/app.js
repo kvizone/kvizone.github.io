@@ -422,6 +422,7 @@ function fecharJogo(voltar = true) {
 }
 addEventListener('message', (e) => {
   if (e.origin !== location.origin) return; if (e.data === 'maquina:fechar') return fecharJogo();
+  if (e.data === 'maquina:colecao' && $('#jogo')) { fecharJogo(); abaCol = 'bichinhos'; setTimeout(() => ir('colecao'), 160); return; }
   if (e.source !== $('#jogo iframe')?.contentWindow || !e.data?.prismo) return;
   if (e.data.prismo === 'venceu-gata') ganhar('gata');
   if (e.data.prismo === 'evidencias' && ler('app-prismo-evidencias') !== e.data.vez) { guardar('app-prismo-evidencias', e.data.vez); ganhar('evidencias'); }
