@@ -8,6 +8,7 @@ import { capaEasy } from './capas-easy.js?v=1';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
 import { nomeNoJogo } from './nome-no-jogo.js?v=1';
+import { voltarNoJogo } from './voltar-no-jogo.js?v=1';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -39,7 +40,7 @@ const cab = (t, volta = true) => `<header class="cbp">${volta ? `<button type="b
 // Capas do aplicativo: sem o nome do jogo, que já vem escrito embaixo. Jogo sem capa em app/capas usa a do site.
 const CAPAS = 'campo-miado campo-minado cat-robot chora-hermano flap-burger flechinha gatinete life-snake miaudoku paciencia perdidos-no-espaco picking-panic se-vira tacada blocos torre-de-lanche wobble-pad xeque-miau'.split(' ');
 const apelidoDe = (nome) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" src="${CAPAS.includes(apelidoDe(j.nome)) ? 'capas/' + apelidoDe(j.nome) + '.webp?v=2' : esc(j.img)}" alt="" loading="lazy">`;
+const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" src="${CAPAS.includes(apelidoDe(j.nome)) ? 'capas/' + apelidoDe(j.nome) + '.webp?v=3' : esc(j.img)}" alt="" loading="lazy">`;
 // Subtítulo curto de cada jogo. Jogo novo sem linha aqui usa a frase do site.
 const SUB = {
   'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
@@ -377,8 +378,8 @@ function abrirJogo(url) {
   f.addEventListener('load', () => {
     let w; try { w = f.contentWindow; if (ehSaida(w.location.href)) return fecharJogo(); w.navigation?.addEventListener('navigate', (e) => { if (ehSaida(e.destination.url)) { if (e.cancelable) e.preventDefault(); setTimeout(fecharJogo); } }); } catch { return fecharJogo(); }
     // jogos sem botão de sair ganham um do aplicativo
-    const D = w.document, tem = [...D.querySelectorAll('a[href]')].some((a) => ehSaida(a.href)) || w.EASY_PRISMY || /embed/.test(w.location.search); $('.fx', d)?.remove();
-    if (!tem) { const x = document.createElement('button'); x.className = 'fx'; x.setAttribute('aria-label', 'Sair do jogo'); x.innerHTML = I('x'); x.onclick = () => fecharJogo(); d.append(x); }
+    const D = w.document, tem = [...D.querySelectorAll('a[href]')].some((a) => ehSaida(a.href)) || w.EASY_PRISMY || /embed/.test(w.location.search); $('.fx', d)?.remove(); const seta = !w.EASY_PRISMY && !/embed/.test(w.location.search) && voltarNoJogo(d, f, () => fecharJogo());
+    if (!tem && !seta) { const x = document.createElement('button'); x.className = 'fx'; x.setAttribute('aria-label', 'Sair do jogo'); x.innerHTML = I('x'); x.onclick = () => fecharJogo(); d.append(x); }
     D.addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'); if (a && ehSaida(a.href)) { e.preventDefault(); e.stopPropagation(); fecharJogo(); } }, true);
     f.focus();
   });
