@@ -71,6 +71,15 @@ async function buscarConteudo() {
 // Jogos em teste: aparecem só no aplicativo, com a etiqueta "Teste". Quando o jogo ganhar card na Easy Prismy, sai daqui sozinho.
 const EM_TESTE = [{ nome: 'Tuntum', url: '/jogos/tuntum/', teste: true }].map(comCapa);
 const emTeste = () => EM_TESTE.filter((t) => ![...JOGOS, ...EASY.livre].some((j) => j.url.split('?')[0] === t.url));
+// Capa grande no alto da tela inicial, chamando para testar um jogo. Some quando o jogo sai do teste ou com DESTAQUE vazio.
+const DESTAQUE = '/jogos/tuntum/';
+const BLOCOS = ['#5ce1ff', '#ff622b', '#be78ff', '#3dff8f', '#2f6bff', '#ffc629'];
+function destaque() {
+  const j = emTeste().find((x) => x.url === DESTAQUE); if (!j) return '';
+  // o chão continua para a esquerda, para caber em qualquer largura
+  const chao = Array.from({ length: 26 }, (_, i) => `<rect x="${336 - i * 58}" y="${[118, 142, 142, 154, 160][i] ?? 164}" width="53" height="90" rx="12" fill="${BLOCOS[i % 6]}"/>`).join('');
+  return `<button class="dq" data-jogar="${esc(j.url)}"><svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${chao}<rect x="336" y="-30" width="53" height="70" rx="12" fill="#3dff8f"/><g class="pulo"><g transform="rotate(8 277 88)"><path d="M241 88a36 36 0 0 1 72 0v24a10 10 0 0 1-10 10h-52a10 10 0 0 1-10-10z" fill="#ff2e7e"/><g fill="#0f0b1e"><ellipse cx="268" cy="89" rx="6" ry="10.500"/><ellipse cx="292" cy="89" rx="6" ry="10.500"/></g></g></g></svg><span><em>Teste</em><h2>${esc(j.nome)}</h2><small>Estamos testando.<br>Venha jogar!</small></span></button>`;
+}
 // todos os jogos juntos, em ordem alfabética
 const todos = () => [...JOGOS, ...EASY.livre, ...emTeste()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 const chaveJogo = (j) => j.url.split('?')[0];
@@ -202,7 +211,7 @@ const TELAS = {
   inicio: () => {
     const feitos = EASY.dia.filter((j) => feito(j.id)).length, n = EASY.dia.length;
     return `<section id="inicio" class="tela casca">${nav('inicio')}<div class="pagina"><header class="top">${LOGO}<div class="sto">${bolha('Karaokê', '/karaoke/img/gata.webp', 'g', 'data-jogar="/karaoke/"')}${bolha('Máquina', '/img/maquina.webp', 'q', 'data-jogar="/jogos/maquina/?embed"')}${bolha('Horóscopo', imgBichinho('madame'), '', 'data-ir="horoscopo"')}${bolha('Coleção', imgBichinho('pitu'), '', 'data-ir="colecao"')}</div>${topoDir()}</header>${faixaInstalar()}
-    ${n ? `<button class="dd" data-ir="desafio"><span><h2>Desafio do dia</h2><small>${feitos === n ? 'Completo. Amanhã tem mais' : feitos ? `${feitos} de ${n} completos` : 'Três jogos novos hoje'}</small></span><span class="tres">${EASY.dia.map((j) => j.arte).join('')}</span></button>` : ''}
+    ${destaque()}${n ? `<button class="dd" data-ir="desafio"><span><h2>Desafio do dia</h2><small>${feitos === n ? 'Completo. Amanhã tem mais' : feitos ? `${feitos} de ${n} completos` : 'Três jogos novos hoje'}</small></span><span class="tres">${EASY.dia.map((j) => j.arte).join('')}</span></button>` : ''}
     ${fil([['todos', 'Todos'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<div class="grade">${jogosDoFiltro().map(cardJogo).join('')}</div></div></section>`;
   },
   favoritos: () => {
