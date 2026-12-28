@@ -470,12 +470,12 @@
         <div class="legenda"><h3>Gatinete <span class="tag ">1 player</span></h3><p>Ela não tem carteira, não tem habilidade e precisa fugir dos guardinhas.</p></div>
       </a>
 
-      <!-- Tetris -->
+      <!-- Blocos -->
       <a class="jogo" href="https://www.prismo.space/jogos/tetris/">
         <div class="capa" style="background: #0a1a52">
-          <img src="card-tetris.webp?v=3" alt="" loading="lazy" style="image-rendering: auto; object-position: 12% 50%;">
+          <img src="card-tetris.webp?v=4" alt="" loading="lazy" style="image-rendering: auto; object-position: 12% 50%;">
         </div>
-        <div class="legenda"><h3>Tetris <span class="tag ">1 player</span></h3><p>Limpe as linhas antes que o chão suba.</p></div>
+        <div class="legenda"><h3>Blocos <span class="tag ">1 player</span></h3><p>Limpe as linhas antes que o chão suba.</p></div>
       </a>
 
       <!-- Torre de Lanche -->
@@ -947,7 +947,7 @@
         const a = m.avatarDe(eu), total = Object.values(eu?.colecao || {}).reduce((x, y) => x + y, 0);
         euBtn.querySelector(".eu-av").style.background = m.corAvatar(a);
         euBtn.querySelector("img").src = m.imgBichinho(a);
-        euBtn.querySelector(".coroa")?.remove(); if (m.temCoroa?.(eu)) euBtn.insertAdjacentHTML("beforeend", m.COROA);   // completou a Bicharada
+        euBtn.querySelector(".coroa")?.remove(); if (m.temCoroa?.(eu)) euBtn.insertAdjacentHTML("beforeend", m.COROA);   // completou o The Animals Game
         euBtn.querySelector(".eu-nome").textContent = eu?.apelido || "Minha conta";
         euBtn.setAttribute("aria-label", "Conta de " + (eu?.apelido || "você"));
         menu.querySelector("small").textContent = total === 1 ? "1 bichinho" : total + " bichinhos";

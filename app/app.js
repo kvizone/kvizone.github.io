@@ -2,10 +2,11 @@
 // Conta, bichinhos e ranking são os mesmos do site (banco prismo-jogos, em /jogos/maquina/banco.js).
 // A lista de jogos sai da página principal do site e a dos minijogos sai da Easy Prismy: jogo novo lá aparece aqui sozinho.
 // Para testar sem mexer no banco de verdade: /app/?demo
-import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=29';
-import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=29';
+import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=30';
+import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=30';
 import { capaEasy } from './capas-easy.js?v=1';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
+import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
 import { nomeNoJogo } from './nome-no-jogo.js?v=1';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -36,14 +37,14 @@ const topoDir = () => `<span class="dir">${ficha()}<button class="av" data-ir="p
 const cab = (t, volta = true) => `<header class="cbp">${volta ? `<button type="button" class="vt" data-voltar aria-label="Voltar">${VOLTA}</button>` : ''}<h1>${t}</h1></header>`;
 
 // Capas do aplicativo: sem o nome do jogo, que já vem escrito embaixo. Jogo sem capa em app/capas usa a do site.
-const CAPAS = 'campo-miado campo-minado cat-robot chora-hermano flap-burger flechinha gatinete life-snake miaudoku paciencia perdidos-no-espaco picking-panic se-vira tacada tetris torre-de-lanche wobble-pad xeque-miau'.split(' ');
+const CAPAS = 'campo-miado campo-minado cat-robot chora-hermano flap-burger flechinha gatinete life-snake miaudoku paciencia perdidos-no-espaco picking-panic se-vira tacada blocos torre-de-lanche wobble-pad xeque-miau'.split(' ');
 const apelidoDe = (nome) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" src="${CAPAS.includes(apelidoDe(j.nome)) ? 'capas/' + apelidoDe(j.nome) + '.webp?v=2' : esc(j.img)}" alt="" loading="lazy">`;
 // Subtítulo curto de cada jogo. Jogo novo sem linha aqui usa a frase do site.
 const SUB = {
-  'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', tetris: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
+  'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
   'campo-minado': 'Ache as minas com a Pitú', 'campo-miado': 'Limpe a caixa de areia', 'cat-robot': 'Pegue pombas, fuja das IAs', 'picking-panic': 'Pedidos contra o relógio', 'life-snake': 'A cobrinha clássica', flechinha: 'Arco, flecha e balões', 'perdidos-no-espaco': 'Mímica em grupo', 'chora-hermano': 'Defenda o gol',
-  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-tetris': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente',
+  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente',
 };
 const sub = (j) => SUB[(j.easy ? 'e-' : '') + apelidoDe(j.nome)] || (j.desc || '').split('. ')[0];
 
@@ -62,7 +63,7 @@ async function buscarConteudo() {
   const s = site, i = s.indexOf('const HOROSCOPO = {'), f = s.indexOf('(() => {', i);
   let H = null; try { H = new Function(s.slice(i, f) + '; return { H: HOROSCOPO, E: HORO_ESPECIAIS };')(); H.E = H.E.map(({ deco, rata, ...x }) => x); } catch (e) { console.warn('horóscopo', e); }
   if (H) HORO = H;
-  guardar('app-prismo-conteudo-2', { JOGOS, EASY, HORO });
+  guardar('app-prismo-conteudo-3', { JOGOS, EASY, HORO });
 }
 
 // todos os jogos juntos, em ordem alfabética
@@ -102,12 +103,12 @@ function juntarDias() {
   guardar('easy-prismy-presenca', cad.dias.slice(-60)); return cad.dias.length > antes;
 }
 const pelucias = () => Object.keys(eu?.colecao || {}).filter((k) => eu.colecao[k] > 0);
-const NATAL = (t) => t.endsWith('_natal'), turma = () => TIPOS_VALIDOS.filter((t) => !BICHARADA.includes(t) && (!NATAL(t) || eu?.colecao?.[t] > 0));
+const NATAL = (t) => t.endsWith('_natal');
 function sequencia() { let m = 0, a = 0, ant = -9; for (const d of cad.dias || []) { a = d === ant + 1 ? a + 1 : 1; ant = d; m = Math.max(m, a); } return m; }
 const MEDALHAS = [
   ['desafio', 'Primeiro desafio', 'estrela', '#ffb11f', () => estrelas() > 0], ['sete', '7 dias seguidos', 'quad', '#53d37e', () => sequencia() >= 7], ['top3', 'Top 3 no ranking', 'coroa', '#f8135b'],
   ['karaoke', 'Cantou no karaokê', 'bola', '#8fb4ff'], ['gata', 'Ganhou da gata', 'tri', '#0134a7'], ['trinta', '30 dias seguidos', 'quad', '#ff472f', () => sequencia() >= 30],
-  ['primeiro', '1º lugar', 'coroa', '#ffb11f'], ['turma', 'Turma completa', 'bola', '#53d37e', () => !!eu && TIPOS_VALIDOS.every((t) => BICHARADA.includes(t) || NATAL(t) || eu.colecao?.[t] > 0)], ['bicharada', 'Bicharada completa', 'estrela', '#f8135b', () => !!eu && BICHARADA.every((t) => eu.colecao?.[t] > 0)],
+  ['primeiro', '1º lugar', 'coroa', '#ffb11f'], ['turma', 'Turma completa', 'bola', '#53d37e', () => !!eu && TIPOS_VALIDOS.every((t) => BICHARADA.includes(t) || NATAL(t) || eu.colecao?.[t] > 0)], ['bicharada', 'The Animals Game completo', 'estrela', '#f8135b', () => !!eu && BICHARADA.every((t) => eu.colecao?.[t] > 0)],
 ];
 function ganhar(...ids) {
   const tem = new Set(cad.medalhas || []), novas = ids.filter((i) => !tem.has(i)); if (!novas.length || !logado()) return;
@@ -182,17 +183,16 @@ const TELAS = {
     return `<section id="favoritos" class="tela casca">${nav('favoritos')}<div class="pagina">${cab('Favoritos', false)}${l.length ? `<div class="grade" style="padding-top:0">${l.map(cardJogo).join('')}</div>` : `<div class="vazio">${I('cora')}<h2>Nenhum favorito ainda</h2><p>Toque no coração de um jogo para ele ficar aqui.</p><button class="bt az" data-ir="inicio">Ver os jogos</button></div>`}</div></section>`;
   },
   desafio: () => {
-    const h = diaAgora(), foi = new Set(cad.dias || []);
-    const cal = [6, 5, 4, 3, 2, 1, 0].map((k) => { const d = h - k, x = foi.has(d), n = new Date(d * 864e5).getUTCDate(); return `<span class="${k ? '' : 'hj'} ${x ? 'x' : ''}"><em>${'STQQSSD'[(d + 3) % 7]}</em><b>${x ? `<span class="so-leitor">${n}, feito</span>${I('ok')}` : n}</b></span>`; }).join('');
+    const h = diaAgora();
     const prox = EASY.dia.find((j) => !acabou(j.id)), algum = EASY.dia.some((j) => EASY_PRISMY.partida(j.id)?.dia === h);
-    return `<section id="desafio" class="tela casca"><div class="pagina">${cab('Desafio do dia')}<div class="cal">${cal}</div>${EASY.dia.map((j) => { const p = EASY_PRISMY.partida(j.id), hj = p?.dia === h && p.fim; return `<button class="tj" data-jogar="${j.url}">${j.arte}<div><h3>${esc(j.nome)}</h3><small>${esc(sub(j))}</small></div>${hj ? `<span class="ok">${p.desistiu ? 'Desistiu' : relogio(p.seg)}</span>` : ''}</button>`; }).join('')}${prox ? `<button class="bt az bg" data-jogar="${prox.url}">${algum ? 'Continuar' : 'Começar'}</button>` : ''}</div></section>`;
+    return `<section id="desafio" class="tela casca"><div class="pagina">${cab('Desafio do dia')}<div class="dia"><div class="cal">${CALENDARIO}</div><div>${EASY.dia.map((j) => { const p = EASY_PRISMY.partida(j.id), hj = p?.dia === h && p.fim; return `<button class="tj" data-jogar="${j.url}">${j.arte}<div><h3>${esc(j.nome)}</h3><small>${esc(sub(j))}</small></div>${hj ? `<span class="ok">${p.desistiu ? 'Desistiu' : relogio(p.seg)}</span>` : ''}</button>`; }).join('')}${prox ? `<button class="bt az bg" data-jogar="${prox.url}">${algum ? 'Continuar' : 'Começar'}</button>` : ''}</div></div></div></section>`;
   },
   colecao: () => {
     const abas = [['bichinhos', 'Bichinhos'], ['roupas', 'Roupas'], ['medalhas', 'Medalhas']], tit = (t, a, b) => `<div class="tt"><h2>${t}</h2><em>${a} de ${b}</em></div>`;
     const bi = (t) => { const n = eu?.colecao?.[t] || 0; return `<div class="bi ${n ? '' : 'nao'}"><i><img src="${imgBichinho(t)}" alt="" loading="lazy"></i>${n > 1 ? `<span class="vz2">${n}x</span>` : ''}<b>${n ? NOMES[t] : '?'}</b></div>`; };
     const grupo = (t, l) => tit(t, l.filter((k) => eu?.colecao?.[k] > 0).length, l.length) + `<div class="g3">${l.map(bi).join('')}</div>`;
     const a = avatarDe(eu), tem = new Set(cad.medalhas || []);
-    const corpo = abaCol === 'bichinhos' ? grupo('Turma da máquina', turma()) + grupo('Bicharada', BICHARADA)
+    const corpo = abaCol === 'bichinhos' ? grupo('Bichinhos', TIPOS_VALIDOS.filter((t) => !BICHARADA.includes(t))) + grupo('The Animals Game', BICHARADA)
       : abaCol === 'roupas' ? `<div class="ves" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></div>${tit('Roupas', 0, 5)}<div class="g3">${'<div class="ro nao"><i>?</i><b>?</b></div>'.repeat(5)}</div>`
       : tit('Medalhas', MEDALHAS.filter((m) => tem.has(m[0])).length, MEDALHAS.length) + `<div class="g3 gm">${MEDALHAS.map((m) => medalha(m, tem.has(m[0]))).join('')}</div>`;
     return `<section class="tela casca">${nav('inicio')}<div class="pagina">${cab('Coleção')}<div class="abas" role="group" aria-label="Coleção">${abas.map(([k, n]) => `<button data-col="${k}" class="${k === abaCol ? 'on' : ''}" aria-pressed="${k === abaCol}">${n}</button>`).join('')}</div>${corpo}</div></section>`;
@@ -230,7 +230,7 @@ function medalha([, n, forma, cor], tem) {
 const TETO = 90000, tempoP = (p) => relogio(TETO - p), numero = (p) => p.toLocaleString('pt-BR');
 // p: período. mes = pasta por mês | semana = campo "semana" na mesma pasta | dia = pasta por dia. n: tem níveis
 const RANKS = {
-  'Xeque Miau': { id: 'xeque-miau-tempo', p: 'mes', f: tempoP }, Gatinete: { id: 'gatinete-fuga', p: 'mes' }, Tetris: { id: 'tetris', p: 'mes' }, 'Torre de Lanche': { id: 'torre-de-lanche', p: 'semana' }, 'Paciência': { id: 'paciencia', p: 'mes', f: tempoP }, 'Flap Burger': { id: 'flapburger', p: 'mes' },
+  'Xeque Miau': { id: 'xeque-miau-tempo', p: 'mes', f: tempoP }, Gatinete: { id: 'gatinete-fuga', p: 'mes' }, Blocos: { id: 'tetris', p: 'mes' }, 'Torre de Lanche': { id: 'torre-de-lanche', p: 'semana' }, 'Paciência': { id: 'paciencia', p: 'mes', f: tempoP }, 'Flap Burger': { id: 'flapburger', p: 'mes' },
   Miaudoku: { id: 'miaudoku', p: 'mes', n: 1, f: tempoP }, 'Campo Minado': { id: 'campo-minado', p: 'mes', n: 1, f: tempoP }, 'Campo Miado': { id: 'campo-miado', p: 'mes', n: 1, f: tempoP }, Flechinha: { id: 'flechinha', p: 'semana' }, 'Chora, Hermano!': { id: 'chora-hermano', p: 'semana' },
 };
 const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP }, Ladrilho: { id: 'ladrilho-desafio', p: 'dia', f: tempoP }, 'Linguiça': { id: 'linguica-desafio', p: 'dia', f: tempoP }, Soneca: { id: 'soneca', p: 'mes' }, Jujuba: { id: 'jujuba', p: 'mes' }, Borboleta: { id: 'borboleta', p: 'mes', f: tempoP }, Chiclete: { id: 'chiclete', p: 'mes' }, 'Cobogó': { id: 'cobogo', p: 'mes' }, 'Fry Fly': { id: 'fry-fly', p: 'mes', f: (p) => p + (p === 1 ? ' fase' : ' fases') } };
@@ -289,7 +289,7 @@ const limpo = (s) => s.replace(/\s+/g, ' ').trim(), emailOk = (e) => /^[^@\s]+@[
 const DEPOIS = {
   entrar() { const e = ler('app-prismo-email'); if (e) $('#email').value = e; faixaNoLogin(); acordarGata(app); },
   cadastro() { for (const k of ['apelido', 'nome', 'sobrenome', 'email', 'whatsapp', 'senha']) if ($('#' + k)) $('#' + k).value = novo[k] || ''; montarLugar(); $('#aceito').checked = !!novo.aceito; },
-  ranking: mostrarRank, desafio: () => conferirMedalhas(),
+  ranking: mostrarRank, desafio() { conferirMedalhas(); const h = diaAgora(), k = 'easy-prismy-riscado'; pintarCalendario(cad.dias || [], h, ler(k) !== h, () => guardar(k, h)); },
   perfil() { if (!editando) return; for (const k of ['nome', 'sobrenome', 'whatsapp']) $('#' + k).value = cad[k] || ''; $('#apelido').value = eu?.apelido || ''; montarLugar(); },
 };
 const guardaTela = () => { for (const k of ['nome', 'sobrenome', 'apelido', 'email', 'whatsapp', 'senha', 'pais', 'estado', 'cidade']) if ($('#' + k)) novo[k] = k === 'senha' ? $('#senha').value : V(k); if ($('#aceito')) novo.aceito = $('#aceito').checked; };
@@ -404,7 +404,7 @@ function comecar() { history.replaceState({ t: 'inicio' }, ''); tela = 'inicio';
 const chegou = Date.now(), pronta = () => setTimeout(() => $('#abre').classList.add('fim'), Math.max(0, 1100 - (Date.now() - chegou))); // dá tempo de ver a gata dançar
 async function abrir() {
   $('#abre-b').hidden = true; $('#abre-t').textContent = '';
-  const g = ler('app-prismo-conteudo-2'); if (g?.JOGOS?.length) ({ JOGOS, EASY, HORO } = g);
+  const g = ler('app-prismo-conteudo-3'); if (g?.JOGOS?.length) ({ JOGOS, EASY, HORO } = g);
   try {
     const cont = buscarConteudo().then(() => { if (tela === 'inicio' && !$('#jogo')) pintar(); }); if (!JOGOS.length) await cont; else cont.catch(() => {});
     B = await prazo(abrirBanco({ anonimo: false }), 15000);
