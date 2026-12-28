@@ -125,9 +125,11 @@ const campo = (id, r, x = '', t = 'text') => `<label class="c"><span>${r}</span>
 const passo = (n) => `<div class="cb"><button type="button" class="vt" data-voltar aria-label="Voltar">${VOLTA}</button><div class="pg" role="img" aria-label="Passo ${n} de 3">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div></div>`;
 const form = (id, dentro, cadastro) => `<section class="tela entra ${cadastro ? 'cad' : ''}">${arteE}<form class="form" id="f-${id}" novalidate>${dentro}</form></section>`;
 let instalar = null; const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar = e; if (['inicio', 'perfil'].includes(tela)) pintar(); });
-addEventListener('appinstalled', () => { instalar = null; if (['inicio', 'perfil'].includes(tela)) pintar(); });
-const faixaInstalar = () => (instalar && !instalado ? '<div class="inst"><span>Instale o app</span><button class="bt pt" data-f="instalar">Instalar</button></div>' : '');
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar = e; if (['inicio', 'perfil'].includes(tela)) pintar(); else faixaNoLogin(); });
+addEventListener('appinstalled', () => { instalar = null; if (['inicio', 'perfil'].includes(tela)) pintar(); else faixaNoLogin(); });
+// no login a faixa entra sem redesenhar a tela, para não apagar o que a pessoa já escreveu
+function faixaNoLogin() { const f = $('#f-entrar'); if (!f) return; $('.inst', f)?.remove(); f.insertAdjacentHTML('afterbegin', faixaInstalar()); }
+const faixaInstalar = () => (instalar && !instalado ? '<div class="inst"><span>Instale o app</span><button type="button" class="bt pt" data-f="instalar">Instalar</button></div>' : '');
 
 const novo = {}; let completando = false; // dados do cadastro em andamento
 const TERMOS = '2026-12-28';
@@ -249,7 +251,7 @@ const V = (id) => ($('#' + id)?.value || '').trim();
 function erro(t, id, bom) { const e = $('.erro', jan.open ? jan : app); if (e) { e.textContent = t || ''; e.classList.toggle('bom', !!bom); } $$('.cx.mal').forEach((x) => x.classList.remove('mal')); if (id) { const c = $('#' + id)?.closest('.cx'); c?.classList.add('mal'); $('#' + id)?.focus(); } }
 const limpo = (s) => s.replace(/\s+/g, ' ').trim(), emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const DEPOIS = {
-  entrar() { const e = ler('app-prismo-email'); if (e) $('#email').value = e; },
+  entrar() { const e = ler('app-prismo-email'); if (e) $('#email').value = e; faixaNoLogin(); },
   c1() { ['nome', 'sobrenome', 'apelido'].forEach((k) => { $('#' + k).value = novo[k] || ''; }); },
   c2() { ['email', 'whatsapp', 'senha'].forEach((k) => { if ($('#' + k)) $('#' + k).value = novo[k] || ''; }); },
   c3() { montarLugar(); $('#aceito').checked = !!novo.aceito; }, ranking: mostrarRank, desafio: () => conferirMedalhas(),
@@ -299,7 +301,7 @@ document.addEventListener('change', (e) => {
 });
 
 const FAZER = {
-  async instalar() { if (!instalar) return; instalar.prompt(); await instalar.userChoice; instalar = null; pintar(); },
+  async instalar() { if (!instalar) return; instalar.prompt(); await instalar.userChoice; instalar = null; if (tela === 'entrar') faixaNoLogin(); else pintar(); },
   avatar() { const a = avatarDe(eu); janela(`<h2>Escolha seu avatar</h2><div class="ava">${TIPOS_VALIDOS.filter((t) => ['gata', 'pitu', 'madame', 'capuz', 'urso'].includes(t) || eu?.colecao?.[t] > 0 || t === a || !BICHARADA.includes(t) && !NATAL(t)).map((t) => `<button data-ava="${t}" class="${t === a ? 'on' : ''}" aria-label="${NOMES[t]}" style="background:${corAvatar(t)}"><img src="${imgBichinho(t)}" alt="" loading="lazy"></button>`).join('')}</div><button class="bt cl" data-fechar>Fechar</button>`); },
   dados() {
     Object.assign(novo, cad, { pais: cad.pais || 'Brasil' });
