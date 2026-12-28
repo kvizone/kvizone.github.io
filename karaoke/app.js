@@ -1,5 +1,6 @@
 import { CONFIG } from "./config.js?v=2";
 import { conectar, salaVale } from "./banco.js?v=3";
+import { gataViva } from "./gata-viva.js?v=1";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
 const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]];
@@ -12,6 +13,7 @@ for (const c of todos("[data-cena]")) {
   const g = c.dataset.cena;
   c.innerHTML = `<div class="parede"></div><div class="azulejo"></div><div class="chao"></div><img class="mesa" src="img/mesa.webp" alt=""><img class="engradado" src="img/engradado.webp?v=2" alt=""><img class="${g}" src="img/${g}.webp" alt="">${g === "gata" ? '<img class="nota n1" src="img/nota.webp" alt=""><img class="nota n2" src="img/nota.webp" alt="">' : ""}`;
 }
+const gataInicio = gataViva(document.querySelector("#inicio .cena"));
 // no iPhone, campo com letra pequena dá zoom sozinho ao tocar: isto evita (o zoom com os dedos continua)
 if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) document.querySelector("meta[name=viewport]").content += ", maximum-scale=1";
 
@@ -74,10 +76,10 @@ async function tentar(f) {
 }
 function meuNome() {
   const n = el("nome").value.replace(/\s+/g, " ").trim().slice(0, 12);
-  if (!chaveNome(n)) { erro("Digite seu nome.", "nome"); return ""; }
+  if (!chaveNome(n)) { erro("Digite seu nome.", "nome"); gataInicio.erro(); return ""; }
   try { localStorage.setItem("karaoke-nome", n); } catch (e) { /* opcional */ } return n;
 }
-el("criar").onclick = () => { const n = meuNome(); if (!n) return; tentar(async () => {
+el("criar").onclick = () => { const n = meuNome(); if (!n) return; gataInicio.criar(); tentar(async () => {
   for (let i = 0; i < 8; i++) {
     const c = novoCodigo(), s = banco.sala(c); if (salaVale(await comPrazo(s.ler("info")), banco.agora())) continue;
     await comPrazo(s.gravar({ "": { info: { dono: banco.uid, criada: banco.agora() }, nomes: { [chaveNome(n)]: banco.uid }, pessoas: { [banco.uid]: { nome: n, entrou: banco.agora() } } } }));
@@ -86,10 +88,12 @@ el("criar").onclick = () => { const n = meuNome(); if (!n) return; tentar(async 
   throw new Error("sem código");
 }); };
 el("entrada").onsubmit = (e) => { e.preventDefault(); const n = meuNome(); if (!n) return; const c = el("codigo").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (c.length !== 4) return erro("O código tem 4 letras ou números.", "codigo"); tentar(() => entrar(c, n)); };
+  if (c.length !== 4) { gataInicio.erro(); return erro("O código tem 4 letras ou números.", "codigo"); } tentar(() => entrar(c, n)); };
 async function entrar(c, n) {
   const s = banco.sala(c), info = await comPrazo(s.ler("info"));
-  if (!salaVale(info, banco.agora())) return erro("Sala não encontrada. Confira o código.", "codigo");
+  if (!salaVale(info, banco.agora())) {   // sem abrir o teclado de novo: ele taparia a gata
+    erro("Sala não encontrada. Confira o código."); el("codigo").classList.add("ruim"); if (document.activeElement) document.activeElement.blur(); scrollTo({ top: 0, behavior: "smooth" }); return gataInicio.semSala();
+  }
   const ps = (await comPrazo(s.ler("pessoas"))) || {}, eu = ps[banco.uid];
   if (!eu && Object.values(ps).filter(viva).length >= CONFIG.maxPessoas) return erro("Esta sala já está cheia.");
   const k = chaveNome(n);
@@ -223,7 +227,7 @@ let querEssa = null;
 function perguntar(m) { querEssa = m; pararFala(); el("gata-certeza").src = "img/gata-julga.webp"; abrirJanela("certeza", "certeza-nao"); }
 el("certeza-nao").onclick = () => { fecharJanela("certeza"); el("q").value = ""; listar(); };
 el("certeza-sim").onclick = () => { fecharJanela("certeza"); if (querEssa) pedir(querEssa, true); };
-const FRASES = ["De novo essa...", "Tanta música no mundo...", "Eu avisei.", "São 21 mil músicas. Vinte e uma mil.", "Já pode pular, viu?", "Ainda falta muito?", "Eu desci do palco para isso?", "Meu ouvido não é de ferro.", "Respira, gata. Respira.", "Alguém esconde esse microfone.", "Vou fingir que não ouvi.", "Quem deixou?"];
+const FRASES = ["De novo essa...", "Tanta música no mundo...", "Eu avisei.", "São 68 mil músicas. Sessenta e oito mil.", "Já pode pular, viu?", "Ainda falta muito?", "Eu desci do palco para isso?", "Meu ouvido não é de ferro.", "Respira, gata. Respira.", "Alguém esconde esse microfone.", "Vou fingir que não ouvi.", "Quem deixou?"];
 let juiza = { vez: "", t: 0, frases: [] };
 function julgar() {   // liga quando Evidências começa e desliga quando acaba
   const p = S && S.palco, e = !!p && ehEvidencias(musica(p.m)), vez = e && p.fase === "cantando" ? p.id : "";

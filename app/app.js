@@ -7,7 +7,7 @@ import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta
 import { capaEasy } from './capas-easy.js?v=1';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
-import { nomeNoJogo } from './nome-no-jogo.js?v=1';
+import { nomeNoJogo } from './nome-no-jogo.js?v=2';
 import { voltarNoJogo } from './voltar-no-jogo.js?v=2';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
