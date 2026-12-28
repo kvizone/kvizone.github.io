@@ -55,9 +55,13 @@ async function instalar() {
   if (outcome === 'accepted' && acao === instalar) { texto('Instalando', 'O ícone da PRISMO aparece no celular em alguns segundos.', ''); $('#b').hidden = true; }
 }
 window.mudou = () => { if (acao === instalar) normal(); };
-window.pronto = () => { passos(); texto('App instalado', 'Abra pelo ícone da PRISMO na tela do celular.', 'Abrir agora'); acao = () => { location.href = '/app/'; }; };
+window.pronto = () => { passos(); texto('App instalado', 'Abra pelo ícone da PRISMO na tela do celular.', 'Abrir o app'); acao = abrirApp; $('#b').hidden = !android; };
+// Link comum fica no navegador; o intent pede para o Android abrir o app instalado.
+// Se mesmo assim cair no navegador, volta para esta página (?abrir), que manda tocar no ícone, nunca para o jogo no navegador
+const abrirApp = () => { location.href = `intent://prismo.space/app/instalar/?abrir#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${encodeURIComponent('https://prismo.space/app/instalar/?abrir')};end`; };
 $('#b').onclick = () => acao();
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('/app/');
+else if (new URLSearchParams(location.search).has('abrir')) { passos(); texto('App instalado', 'Feche o navegador e toque no ícone da PRISMO na tela do celular.', ''); $('#b').hidden = true; }
 else if (dentro) { texto('Instale o app', 'A instalação acontece no Chrome.', 'Abrir no Chrome'); acao = () => { location.href = 'intent://prismo.space/app/instalar/#Intent;scheme=https;package=com.android.chrome;end'; }; }
 else normal();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js').catch(() => {});
