@@ -4,7 +4,7 @@
 // Para testar sem mexer no banco de verdade: /app/?demo
 import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=30';
 import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=30';
-import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar } from './medalhas.js?v=2';
+import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=3';
 import { capaEasy } from './capas-easy.js?v=2';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
@@ -108,7 +108,11 @@ const pelucias = () => Object.keys(eu?.colecao || {}).filter((k) => eu.colecao[k
 const NATAL = (t) => t.endsWith('_natal');
 // quantas vezes cada medalha já foi ganha, quando dá para calcular. As outras chegam por acontecimento: ranking, karaokê e Xeque Miau
 function sequenciasDe(n) { let q = 0, a = 0, ant = -9; for (const d of cad.dias || []) { a = d === ant + 1 ? a + 1 : 1; ant = d; if (a % n === 0) q++; } return q; }
-const CONTAGEM = { desafio: () => estrelas(), sete: () => sequenciasDe(7), trinta: () => sequenciasDe(30), bicharada: () => eu ? Math.min(...BICHARADA.map((t) => eu.colecao?.[t] || 0)) : 0 };
+const pegos = () => Math.max(eu?.ganhas || 0, Object.values(eu?.colecao || {}).reduce((a, b) => a + b, 0));
+// raro = edição limitada. Hoje são os de Natal
+const listaJogos = () => [...new Map([...todos(), ...EASY.dia].map((j) => [chaveJogo(j), j])).values()], nomeCurto = (p) => p.split('/').filter(Boolean).pop();
+const faltaJogar = () => { const J = jogados(cad.medalhas), l = listaJogos(); return l.length < 10 ? l : l.filter((j) => !J.has(nomeCurto(chaveJogo(j)))); };
+const CONTAGEM = { desafio: () => estrelas(), sete: () => sequenciasDe(7), trinta: () => sequenciasDe(30), cem: () => sequenciasDe(100), pegou: () => pegos() > 0 ? 1 : 0, pegou30: () => Math.floor(pegos() / 30), raro: () => Object.entries(eu?.colecao || {}).reduce((a, [t, n]) => a + (NATAL(t) ? n : 0), 0), jogos: () => faltaJogar().length ? 0 : 1, bicharada: () => eu ? Math.min(...BICHARADA.map((t) => eu.colecao?.[t] || 0)) : 0 };
 const tenho = (id) => vezes(cad.medalhas, id), minhasMedalhas = () => MEDALHAS.filter((m) => tenho(m[0])).length;
 const rankVale = (k) => [mesAgora(), semanaAgora(), isoDia(diaAgora())].some((p) => k.endsWith('-' + p));
 let recado = '';
@@ -245,8 +249,9 @@ function medalha(m) {
   const n = tenho(m[0]); return `<button class="md ${n ? '' : 'nao'}" data-med="${m[0]}">${desenhoMedalha(m, n > 0)}${n > 1 ? `<span class="vz2">${n}x</span>` : ''}<b>${m[1]}</b></button>`;
 }
 function abrirMedalha(id) {
-  const m = MEDALHAS.find((x) => x[0] === id), n = tenho(id);
-  janela(`<div class="jm">${desenhoMedalha(m, n > 0)}<h2>${m[1]}</h2><p>${m[4]}</p><p><b>${n ? `Você já ganhou ${n === 1 ? 'uma vez' : n + ' vezes'}.` : 'Você ainda não ganhou esta.'}</b></p></div><button class="bt cl" data-fechar>Fechar</button>`);
+  const m = MEDALHAS.find((x) => x[0] === id), n = tenho(id), falta = id === 'jogos' && !n ? faltaJogar() : [], total = listaJogos().length;
+  const quanto = id === 'jogos' && !n ? `Você já jogou ${total - falta.length} de ${total}.${falta.length <= 5 ? ' Falta ' + falta.map((j) => esc(j.nome)).join(', ') + '.' : ''}` : id === 'pegou30' ? `Você já pegou ${pegos()}.` : '';
+  janela(`<div class="jm">${desenhoMedalha(m, n > 0)}<h2>${m[1]}</h2><p>${m[4]}</p>${quanto ? `<p>${quanto}</p>` : ''}<p><b>${n ? `Você já ganhou ${n === 1 ? 'uma vez' : n + ' vezes'}.` : 'Você ainda não ganhou esta.'}</b></p></div><button class="bt cl" data-fechar>Fechar</button>`);
 }
 
 /* ================= ranking: só leitura, direto do banco ================= */
@@ -410,6 +415,8 @@ function fecharJogo(voltar = true) {
   const d = $('#jogo'); if (!d) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const a = aberto; aberto = null; d.remove(); app.inert = false; if (voltar && history.state?.jogo) history.back();
   if (!logado()) return; if (juntarDias()) { salvarCadastro(); avisar('Você ganhou uma estrela!'); }
+  // jogou de verdade: ficou pelo menos 20 segundos
+  if (a && Date.now() - a.em > 20000) { const n = nomeCurto(a.path); if (listaJogos().some((j) => nomeCurto(chaveJogo(j)) === n) && !jogados(cad.medalhas).has(n)) { cad.medalhas = arrumar([...(cad.medalhas || []), 'jogou#' + n], {}, null, rankVale); salvarCadastro(); } }
   conferirMedalhas(); if (recado) { avisar(recado); recado = ''; } if (tela !== 'entrar') pintar();
   if (a && Date.now() - a.em > 15000) conferirPodio(a.path);
 }
@@ -417,6 +424,7 @@ addEventListener('message', (e) => {
   if (e.origin !== location.origin) return; if (e.data === 'maquina:fechar') return fecharJogo();
   if (e.source !== $('#jogo iframe')?.contentWindow || !e.data?.prismo) return;
   if (e.data.prismo === 'venceu-gata') ganhar('gata');
+  if (e.data.prismo === 'evidencias' && ler('app-prismo-evidencias') !== e.data.vez) { guardar('app-prismo-evidencias', e.data.vez); ganhar('evidencias'); }
   // recarregar ou voltar para a mesma sala não conta de novo
   if (e.data.prismo === 'karaoke') { const s = `${conta?.uid}-${e.data.sala}-${diaAgora()}`; if (ler('app-prismo-sala') !== s) { guardar('app-prismo-sala', s); ganhar('karaoke'); } }
 });

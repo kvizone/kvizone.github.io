@@ -233,6 +233,7 @@ let juiza = { vez: "", t: 0, frases: [] };
 function julgar() {   // liga quando Evidências começa e desliga quando acaba
   const p = S && S.palco, e = !!p && ehEvidencias(musica(p.m)), vez = e && p.fase === "cantando" ? p.id : "";
   const g = document.querySelector("#tela .gata"), src = "img/gata" + (e ? "-julga" : "") + ".webp"; if (g && g.getAttribute("src") !== src) g.src = src;
+  if (vez && vez !== juiza.vez && p.u === banco.uid && window.parent !== window) window.parent.postMessage({ prismo: "evidencias", vez }, location.origin);   // medalha no aplicativo
   if (vez === juiza.vez) return; clearTimeout(juiza.t); el("juiza").classList.remove("on"); el("sala").classList.remove("julgando"); juiza = { vez, t: 0, frases: [] }; if (!vez) return;
   for (const [c, n] of [["a", "gata-espia"], ["b", "gata-espia2"]]) el("juiza").querySelector("." + c).src = `img/${n}.webp`;
   juiza.t = setTimeout(aparecer, 3000);
