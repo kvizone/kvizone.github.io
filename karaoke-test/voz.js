@@ -23,15 +23,18 @@ export function avaliar(tons) {
 }
 const PEDIDO = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
 export const temMicrofone = () => !!(navigator.mediaDevices?.getUserMedia && (window.AudioContext || window.webkitAudioContext));
-export async function pedirPermissao() { try { (await navigator.mediaDevices.getUserMedia(PEDIDO)).getTracks().forEach((t) => t.stop()); return true; } catch (e) { return false; } }
+// Um só AudioContext, criado num toque da pessoa: o iPhone não deixa ligar o som sem toque
+let ctx = null;
+function contexto() { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== "running") ctx.resume().catch(() => {}); return ctx; }
+export async function pedirPermissao() { try { contexto(); (await navigator.mediaDevices.getUserMedia(PEDIDO)).getTracks().forEach((t) => t.stop()); return true; } catch (e) { return false; } }
 // começa a ouvir; .parar() desliga o microfone e devolve a nota (ou null)
 export async function ouvirVoz() {
-  let som, ctx, t, trava; const tons = [];
+  let som, t, trava, fonte; const tons = [];
   try {
-    som = await navigator.mediaDevices.getUserMedia(PEDIDO); ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(som).connect(an); const b = new Float32Array(2048), m = new Float32Array(TAM);
+    som = await navigator.mediaDevices.getUserMedia(PEDIDO); contexto();
+    const an = ctx.createAnalyser(); an.fftSize = 2048; fonte = ctx.createMediaStreamSource(som); fonte.connect(an); const b = new Float32Array(2048), m = new Float32Array(TAM);
     t = setInterval(() => { if (ctx.state !== "running") return; an.getFloatTimeDomainData(b); for (let i = 0; i < TAM; i++) m[i] = (b[2 * i] + b[2 * i + 1]) / 2; tons.push(tom(m, ctx.sampleRate / 2)); }, PASSO);
     navigator.wakeLock?.request("screen").then((w) => { trava = w; if (!som) w.release(); }).catch(() => {});   // com a tela apagada o celular corta o microfone
-  } catch (e) { som?.getTracks().forEach((x) => x.stop()); ctx?.close().catch(() => {}); return null; }
-  return { parar() { clearInterval(t); try { som.getTracks().forEach((x) => x.stop()); ctx.close().catch(() => {}); trava?.release().catch(() => {}); } catch (e) { /* já parou */ } som = null; try { return avaliar(tons); } catch (e) { return null; } } };
+  } catch (e) { som?.getTracks().forEach((x) => x.stop()); return null; }
+  return { parar() { clearInterval(t); try { som.getTracks().forEach((x) => x.stop()); fonte.disconnect(); trava?.release().catch(() => {}); } catch (e) { /* já parou */ } som = null; try { return avaliar(tons); } catch (e) { return null; } } };
 }

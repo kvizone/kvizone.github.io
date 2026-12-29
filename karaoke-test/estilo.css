@@ -321,3 +321,7 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 @media (prefers-reduced-motion: reduce) { #proximas ol { transition: none; } }
 
 #lista .presa b { color: var(--suave); } #lista .presa small { font-weight: 800; color: #b3003f; }
+
+/* setas do administrador para mudar a ordem da fila */
+.setas { display: flex; flex: none; gap: 4px; } .setas button { width: 34px; height: 38px; display: grid; place-items: center; border-radius: 9px; background: var(--papel2); color: var(--preto); } .setas button:disabled { opacity: .3; }
+.setas svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }

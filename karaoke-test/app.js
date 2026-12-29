@@ -5,7 +5,7 @@ import { soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./cont
 
 import { desenharQR } from "./qr.js?v=1";
 import { criarRanking } from "./ranking.js?v=3";
-import { temMicrofone, pedirPermissao, ouvirVoz } from "./voz.js?v=1";
+import { temMicrofone, pedirPermissao, ouvirVoz } from "./voz.js?v=2";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
 const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]];
@@ -179,7 +179,20 @@ function abrir(c, s, nome, info, entrou = 0) {
   pintar(); pintarGente();
 }
 // ninguém canta duas seguidas: se alguém tirar uma música e juntar duas da mesma pessoa, a segunda espera a vez de outra
-function ordenar() { const resto = [...S.crua], l = []; let ult = S.palco?.u; while (resto.length) { const i = resto.findIndex((f) => f.u !== ult || f.casa), [f] = resto.splice(Math.max(0, i), 1); l.push(f); ult = f.u; } S.fila = l; }
+function emOrdem(lista) { const resto = [...lista], l = []; let ult = S.palco?.u; while (resto.length) { const i = resto.findIndex((f) => f.u !== ult || f.casa), [f] = resto.splice(Math.max(0, i), 1); l.push(f); ult = f.u; } return l; }
+function ordenar() { S.fila = emOrdem(S.crua); }
+// o administrador troca duas músicas de lugar. Os endereços na fila ficam, o que muda é quem está em cada um
+async function mover(id, passo) {
+  const x = S, i = x.fila.findIndex((f) => f.id === id), j = i + passo; if (i < 0 || j < 0 || j >= x.fila.length || x.movendo) return;
+  const nova = [...x.fila]; [nova[i], nova[j]] = [nova[j], nova[i]];
+  const seguidas = (l) => l.filter((f, k) => !f.casa && f.u === (k ? l[k - 1].u : x.palco?.u)).length;
+  if (seguidas(nova) > seguidas(x.fila) || emOrdem(nova).some((f, k) => f !== nova[k])) return recado("Assim a mesma pessoa cantaria duas seguidas.", true);
+  const tira = {}, poe = {};
+  x.crua.forEach((velha, k) => { const f = nova[k]; if (f.id === velha.id) return;
+    poe["fila/" + velha.id] = { m: f.m, n: f.n, u: f.u, ...(f.casa ? { casa: true } : {}) };
+    if (!velha.casa) tira[`pedidos/${velha.u}/${velha.id}`] = null; if (!f.casa) poe[`pedidos/${f.u}/${velha.id}`] = true; });
+  x.movendo = true; try { await comPrazo(x.s.gravar({ ...tira, ...poe })); } catch (e) { console.warn(e); falhou(); } x.movendo = false;
+}
 function fechar(msg) {
   if (!S) return; fecharPlacar(); S.palco = null; cuidarDaVoz(); pararRevelar(); clearInterval(relogioVoto); S.pararVotos?.(); const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); if (x.paraTela) x.paraTela(); x.paraRk?.(); if (!x.dono) x.s.largarPresenca("pessoas/" + banco.uid);
   pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
@@ -226,6 +239,7 @@ function pintar() {
   const ol = el("fila"); ol.replaceChildren(...S.fila.map((f, i) => {
     const m = musica(f.m), eu = f.u === banco.uid, li = cria("li", "item" + (eu ? " eu" : "")), d = cria("div");
     d.append(cria("b", "", m.nome), cria("small", "", f.n + (eu ? " (você)" : ""))); li.append(cria("i", "", i + 1), d);
+    if (S.dono && S.fila.length > 1) { const s = cria("span", "setas"); for (const [passo, ico, t] of [[-1, "i-cima", "Subir"], [1, "i-baixo", "Descer"]]) { const b = cria("button"); b.type = "button"; b.innerHTML = ic(ico); b.setAttribute("aria-label", `${t} ${m.nome}`); b.disabled = i + passo < 0 || i + passo >= S.fila.length; b.onclick = () => mover(f.id, passo); s.append(b); } li.append(s); }
     if (eu || S.dono) { const x = cria("button", "quadrado limpo"); x.type = "button"; x.innerHTML = ic("i-x"); x.setAttribute("aria-label", `Tirar ${m.nome} da fila`); x.onclick = () => S.s.gravar({ ["fila/" + f.id]: null }).catch(falhou); li.append(x); }
     return li;
   }));
@@ -287,16 +301,14 @@ function revelar(p) {
 }
 function confete(e) { const c = cria("div", "confete"); c.setAttribute("aria-hidden", "true"); for (let i = 0; i < 26; i++) { const s = cria("i"); s.style.cssText = `left:${(i * 3.9 + Math.random() * 3).toFixed(1)}%;background:${["#ffb11f", "#f8135b", "#53d37e", "#fff6e6"][i % 4]};animation-delay:${(Math.random() * .9).toFixed(2)}s;--g:${Math.round(Math.random() * 500 - 250)}deg`; c.append(s); } e.prepend(c); }
 
-/* ---------- voz na nota: opcional, só no celular de quem canta ---------- */
-let querVoz = false, escutando = null;
-const temVez = () => !!S && !S.dono && (S.fila.some((f) => f.u === banco.uid) || (cantaAqui() && /chamada|cantando/.test(S.palco.fase)));
-function pintarEscuta() { el("escuta").hidden = !temMicrofone() || !temVez(); el("escuta-b").setAttribute("aria-checked", querVoz); el("escuta-t").textContent = escutando ? "Ouvindo. Deixe o celular perto de você." : "Vale 20%. O som não é gravado nem enviado."; }
-el("escuta-b").onclick = async () => { if (querVoz) { querVoz = false; if (escutando) { escutando.o?.then((o) => o?.parar()); escutando = null; } return pintarEscuta(); } el("escuta-b").disabled = true; querVoz = await pedirPermissao(); el("escuta-b").disabled = false; if (S) { cuidarDaVoz(); pintarEscuta(); } };
+/* ---------- voz na nota: só no celular de quem canta. Quem dá a permissão é a janela do próprio navegador ---------- */
+let escutando = null, pediuVoz = false;
+function prepararVoz() { if (pediuVoz || !S || S.dono || !temMicrofone()) return; pediuVoz = true; pedirPermissao(); }
 function cuidarDaVoz() {   // liga quando a música começa e entrega o número quando acaba. Se algo falhar, a nota fica só com a plateia
   const p = S?.palco, minha = !!p && cantaAqui();
-  if (querVoz && minha && p.fase === "cantando" && !escutando) escutando = { vez: p.id, s: S.s, o: ouvirVoz().catch(() => null) };
+  if (temMicrofone() && minha && p.fase === "cantando" && !escutando) escutando = { vez: p.id, s: S.s, o: ouvirVoz().catch(() => null) };
   else if (escutando && !(minha && p.id === escutando.vez && p.fase === "cantando")) { const e = escutando; escutando = null; e.o.then((o) => { const n = o ? o.parar() : null; if (n != null && minha && p.id === e.vez && p.fase === "votar") e.s.gravar({ ["voz/" + e.vez]: n }).catch(() => {}); }); }
-  pintarEscuta();
+
 }
 
 /* ---------- ranking da noite: o componente está em ranking.js; aqui só abre e fecha ---------- */
@@ -550,7 +562,7 @@ async function pedir(m, certeza) {
   if (!S || S.pedindo) return; if (tocandoAgora(m.id)) return recado("Essa está tocando agora. Escolha outra.", true); if (S.fila.some((f) => f.m === m.id)) return recado("Essa já está na fila. Escolha outra.", true);
   // nada de duas seguidas: a última da fila (ou quem está cantando, se a fila estiver vazia) não pode ser você
   const ult = S.fila.at(-1) || S.palco; if (!S.dono && ult && ult.u === banco.uid) return recado("Você não pode colocar duas seguidas. Espere outra pessoa escolher.", true);
-  if (ehEvidencias(m) && !certeza) return perguntar(m); S.pedindo = true;
+  if (ehEvidencias(m) && !certeza) return perguntar(m); S.pedindo = true; prepararVoz();
   const livre = !S.palco && !S.fila.length, pos = S.fila.length + 1;
   try { await comPrazo(S.s.gravar({ ["fila/" + novoId()]: { m: m.id, n: S.nome, u: banco.uid, ...(S.dono ? { casa: true } : {}) } })); if (livre) fecharBusca(); else recado(`Na fila! Sua música é a ${pos}ª.`); } catch (e) { falhou(); }
   if (S) S.pedindo = false;
