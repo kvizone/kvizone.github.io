@@ -112,7 +112,7 @@ async function entrar(c, n) {
   if (!(await comPrazo(s.pegarNome(k)))) return erro(`${n} já está nesta sala. Escolha outro nome.`, "nome");
   const m = { ["pessoas/" + banco.uid]: { nome: n, entrou: eu ? eu.entrou : banco.agora() } };
   if (eu && chaveNome(eu.nome) !== k) m["nomes/" + chaveNome(eu.nome)] = null;
-  await comPrazo(s.gravar(m)); return abrir(c, s, n, info);
+  await comPrazo(s.gravar(m)); return abrir(c, s, n, info, m["pessoas/" + banco.uid].entrou);
 }
 el("codigo").oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); erro(""); };
 el("nome").oninput = () => erro("");
@@ -157,10 +157,10 @@ el("adm-fechar").onclick = async () => { const x = S; if (!x) return; x.viInfo =
 
 /* ---------- a sala ---------- */
 const linkDaSala = (c) => location.origin + location.pathname.replace(/index\.html$/, "") + "?sala=" + c;
-function abrir(c, s, nome, info) {
+function abrir(c, s, nome, info, entrou = 0) {
   const adm = !!banco.admin;   // dono = administrador; toco = é este aparelho que mostra o vídeo
   S = { c, s, nome, dono: adm, info, pessoas: {}, crua: [], fila: [], palco: null, envio: [], vez: "", paradas: [], toco: false, chegou: {} };
-  if (!adm) lembrar({ c, nome }); history.replaceState(null, "", "?sala=" + c);
+  if (!adm) lembrar({ c, nome, entrou }); history.replaceState(null, "", "?sala=" + c);
   el("inicio").hidden = true; el("sala").hidden = false; document.body.scrollTop = 0; scrollTo(0, 0);
   for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c; for (const e of todos(".cod")) e.textContent = c;
   try { desenharQR(linkDaSala(c)); } catch (e) { console.warn(e); document.body.classList.add("sem-qr"); }
@@ -170,7 +170,10 @@ function abrir(c, s, nome, info) {
   o("info", (v) => { if (!v) { if (S.viInfo) fechar("A sala foi fechada."); return; } S.viInfo = true; S.info = v;
     if (S.toco && v.tela && v.tela !== APARELHO) { tocarAqui(false); sairCheia(); recado("O vídeo passou para o outro aparelho."); } pintar(); });
   o("pessoas", (v) => { S.pessoas = v || {}; pintarGente(); });
-  o("fila", (v) => { S.crua = Object.entries(v || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.id < b.id ? -1 : 1)); ordenar(); S.chegou.fila = true; pintar(); conduzir(); });
+  // o administrador pode tirar alguém da sala: o aviso vale se for mais novo que a entrada desta pessoa
+  if (!adm) o("fora/" + banco.uid, (v) => { if (v && v >= entrou) fechar("O administrador tirou você da sala."); });
+  else o("pedidos", (v) => { S.pedidos = v || {}; pintarGente(); });
+  o("fila", (v) => { S.crua = Object.entries(v || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.id < b.id ? -1 : 1)); ordenar(); S.chegou.fila = true; if (adm) { anotarPedidos(); pintarGente(); } pintar(); conduzir(); });
   o("palco", (v) => { S.palco = v; S.chegou.palco = true; ordenar(); trocouPalco(); pintar(); conduzir(); });
   let caiu; S.paradas.push(s.presenca(adm ? "" : "pessoas/" + banco.uid, (on) => { clearTimeout(caiu); if (!on) caiu = setTimeout(() => S && recado("Sem internet. Tentando voltar…", true), 5000); }));
   pintar(); pintarGente();
@@ -290,11 +293,33 @@ function abrirPlacar() { if (!S) return; if (!el("busca").hidden) fecharBusca();
 function fecharPlacar() { if (el("placar").hidden) return; paraRanking?.(); paraRanking = null; el("sala").classList.remove("escolhendo"); fecharJanela("placar"); }
 el("ver-placar").onclick = () => (el("placar").hidden ? abrirPlacar() : fecharPlacar()); el("placar-x").onclick = fecharPlacar;
 const falhou = () => recado("Não deu certo. Tente de novo.", true);
+// quantas músicas cada um já pediu (quem anota é o aparelho do administrador, que vê a fila mudar)
+function anotarPedidos() {
+  const x = S, m = {}; x.anotados ||= new Set();
+  for (const f of x.crua) if (!f.casa && !x.anotados.has(f.id) && !x.pedidos?.[f.u]?.[f.id]) { x.anotados.add(f.id); m[`pedidos/${f.u}/${f.id}`] = true; }
+  if (Object.keys(m).length) x.s.gravar(m).catch((e) => console.warn(e));
+}
+const pediu = (u) => new Set([...Object.keys(S.pedidos?.[u] || {}), ...S.crua.filter((f) => f.u === u).map((f) => f.id)]).size;
+const haQuanto = (t) => { const m = Math.max(0, Math.floor((banco.agora() - t) / 60000)); return m < 1 ? "entrou agora" : m < 60 ? `na sala há ${m} min` : `na sala há ${Math.floor(m / 60)} h ${m % 60} min`; };
 function pintarGente() {
   if (!S) return; const l = Object.entries(S.pessoas).filter(([, p]) => viva(p)).sort((a, b) => a[1].nome.localeCompare(b[1].nome, "pt-BR"));
-  el("n-gente").textContent = l.length; el("t-gente").textContent = `${l.length} de ${CONFIG.maxPessoas} na sala`;
-  el("nomes").replaceChildren(...l.map(([u, p]) => cria("li", u === banco.uid ? "eu" : "", p.nome + (u === banco.uid ? " (você)" : ""))));
+  el("n-gente").textContent = l.length; el("t-gente").textContent = `${l.length} de ${CONFIG.maxPessoas} na sala`; el("nomes").classList.toggle("adm", S.dono);
+  if (!S.dono) return el("nomes").replaceChildren(...l.map(([u, p]) => cria("li", u === banco.uid ? "eu" : "", p.nome + (u === banco.uid ? " (você)" : ""))));
+  // administrador: quem ainda não pediu nada vem primeiro, do mais antigo para o mais novo
+  l.sort((a, b) => pediu(a[0]) - pediu(b[0]) || a[1].entrou - b[1].entrou);
+  el("nomes").replaceChildren(...l.map(([u, p]) => {
+    const n = pediu(u), li = cria("li", n ? "" : "zero"), d = cria("div"), certo = S.confirma === u, x = cria("button", certo ? "tirar certo" : "tirar");
+    d.append(cria("b", "", p.nome), cria("small", "", haQuanto(p.entrou))); x.type = "button"; x.innerHTML = certo ? "Remover" : ic("i-lixo"); x.setAttribute("aria-label", `Remover ${p.nome} da sala`);
+    x.onclick = () => { if (S.confirma === u) return remover(u, p); S.confirma = u; pintarGente(); setTimeout(() => { if (S?.confirma === u) { S.confirma = ""; pintarGente(); } }, 4000); };
+    li.append(d, cria("span", "quantas", `${n} ${n === 1 ? "música" : "músicas"}`), x); return li;
+  }));
 }
+async function remover(u, p) {
+  const x = S; x.confirma = ""; const m = { ["pessoas/" + u]: null, ["nomes/" + chaveNome(p.nome)]: null, ["fora/" + u]: banco.agora() };
+  for (const f of x.crua) if (f.u === u) m["fila/" + f.id] = null;
+  try { await x.s.gravar(m); recado(`${p.nome} saiu da sala.`); } catch (e) { console.warn(e); falhou(); }
+}
+setInterval(() => { if (S?.dono && !el("gente").hidden) pintarGente(); }, 30000);
 
 /* ---------- reações ---------- */
 // Cada pessoa grava o total dela por tipo; os outros aparelhos animam a diferença. O tomate fica à parte: só durante a música e com um intervalo.
@@ -580,5 +605,5 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
   pintarInicio();
   // recarregou a página no meio da festa: volta para a mesma sala (o administrador volta para a sala aberta)
   if (guarda.getItem("kbar-adm")) tentar(async () => { if (banco.admin) vigiarAberta(); });
-  else if (g && (!c || c === g.c)) tentar(async () => { const i = await comPrazo(banco.sala(g.c).ler("info")); if (salaVale(i, banco.agora())) await entrar(g.c, g.nome); else lembrar(null); });
+  else if (g && (!c || c === g.c)) tentar(async () => { const s = banco.sala(g.c), i = await comPrazo(s.ler("info")), fora = await comPrazo(s.ler("fora/" + banco.uid)); if (salaVale(i, banco.agora()) && !(fora && fora >= (g.entrou || 0))) await entrar(g.c, g.nome); else lembrar(null); });
 }

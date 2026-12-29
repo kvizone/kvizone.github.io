@@ -298,3 +298,12 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 @media (min-width: 900px) and (min-height: 701px) and (max-height: 900px) {
   .dono #coluna:is(:fullscreen, .cheio) .qr-cheia { width: min(100%, 20vh); } .dono #coluna:is(:fullscreen, .cheio) #lado-cheia { gap: 1vh; } .dono.toco #coluna.cheio .rk-cheia .ranking { gap: .4vh; } .rk-cheia .ranking li { padding: .35vh .6vw; } .rk-cheia .ranking h3 { line-height: 1.2; }
 }
+
+/* lista de pessoas do administrador */
+#gente #nomes { min-height: 0; }
+#gente #nomes.adm { grid-template-columns: 1fr; align-content: start; } #nomes.adm li { height: auto; min-height: 50px; gap: 10px; padding: 4px 4px 4px 12px; white-space: normal; flex: none; }
+#nomes.adm li div { flex: 1; min-width: 0; } #nomes.adm b, #nomes.adm small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #nomes.adm b { font-size: 13px; } #nomes.adm small { font-size: 10.5px; color: var(--suave); }
+#nomes.adm .quantas { flex: none; font-weight: 800; font-size: 12px; } #nomes.adm li.zero .quantas { color: #b3003f; }
+.tirar { flex: none; min-width: 42px; height: 42px; display: grid; place-items: center; border-radius: 9px; color: var(--preto); } .tirar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .tirar.certo { background: var(--erro); color: #fff; padding: 0 12px; font-weight: 800; font-size: 12px; }
+/* na tela cheia o ranking só mostra quem já pontuou; sem ninguém, some inteiro e fica o QR Code */
+.rk-cheia li.livre { display: none; } .dono.toco .rk-cheia:not(:has(li:not(.livre))) { display: none; }
