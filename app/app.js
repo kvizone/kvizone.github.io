@@ -2,8 +2,8 @@
 // Conta, bichinhos e ranking são os mesmos do site (banco prismo-jogos, em /jogos/maquina/banco.js).
 // A lista de jogos sai da página principal do site e a dos minijogos sai da Easy Prismy: jogo novo lá aparece aqui sozinho.
 // Para testar sem mexer no banco de verdade: /app/?demo
-import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=30';
-import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=30';
+import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=31';
+import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=31';
 import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=3';
 import { capaEasy } from './capas-easy.js?v=6';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
@@ -306,24 +306,40 @@ const listaRank = () => todos().map((j) => { const r = j.easy ? EASY_POR_URL[cha
 const rankAtual = () => { const R = listaRank(); return R.find((x) => x.id === jogoRank) || R[0]; };
 const mesAgora = () => isoDia(diaAgora()).slice(0, 7);
 function semanaAgora() { const h = diaAgora(); return isoDia(h - (h + 3) % 7); }
-async function lerRank(r, nv = nivel, ate = 100) {
-  const pasta = r.p === 'dia' ? `${r.id}-${isoDia(diaAgora())}` : r.p === 'mes' ? `${r.id}${r.n ? '-' + nv : ''}-${mesAgora()}` : r.id;
+// Cada linha lida do banco gasta a cota do dia: lê só os 10 primeiros e, se a pessoa não estiver neles, a linha dela e a posição
+const BANCO = 'https://firestore.googleapis.com/v1/projects/prismo-jogos/databases/(default)/documents/jogos/', CHAVE_BANCO = '?key=AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0';
+const pastaRank = (r, nv) => r.p === 'dia' ? `${r.id}-${isoDia(diaAgora())}` : r.p === 'mes' ? `${r.id}${r.n ? '-' + nv : ''}-${mesAgora()}` : r.id;
+const onde = (campo, op, value) => ({ fieldFilter: { field: { fieldPath: campo }, op, value } }), juntos = (l) => l.length > 1 ? { compositeFilter: { op: 'AND', filters: l } } : l[0];
+const daSemana = (r) => r.p === 'semana' ? [onde('semana', 'EQUAL', { stringValue: semanaAgora() })] : [];
+const DE = [{ collectionId: 'ranking' }], ORDEM = [{ field: { fieldPath: 'pontos' }, direction: 'DESCENDING' }];
+async function perguntar(pasta, acao, corpo) { const x = await prazo(fetch(`${BANCO}${pasta}:${acao}${CHAVE_BANCO}`, { method: 'POST', body: JSON.stringify(corpo) }), 12000); if (!x.ok) throw new Error('banco ' + x.status); return x.json(); }
+const linhasRank = (j) => j.filter((d) => d.document).map(({ document: { fields: f } }) => ({ nome: f.nome?.stringValue || '', pontos: Number(f.pontos?.integerValue) || 0, t: Date.parse(f.quando?.timestampValue || 0) || 0 })).filter((d) => d.nome);
+async function lerRank(r, nv = nivel, ate = 10) {
   if (DEMO) return [['BIA', 89950], ['TOMAS', 89900], ['KARLA', 89800], ['NINA', 89700], ['LEO', 89650], ['RAFA', 89600], ['DUDA', 89500]].map(([nome, pontos]) => ({ nome, pontos: r.f === tempoP ? pontos : Math.round((pontos - 89000) * 2) }));
-  const q = { from: [{ collectionId: 'ranking' }], orderBy: [{ field: { fieldPath: 'pontos' }, direction: 'DESCENDING' }], limit: ate };
-  if (r.p === 'semana') q.where = { fieldFilter: { field: { fieldPath: 'semana' }, op: 'EQUAL', value: { stringValue: semanaAgora() } } };
-  const x = await prazo(fetch(`https://firestore.googleapis.com/v1/projects/prismo-jogos/databases/(default)/documents/jogos/${pasta}:runQuery?key=AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0`, { method: 'POST', body: JSON.stringify({ structuredQuery: q }) }), 12000);
-  if (!x.ok) throw new Error('banco ' + x.status);
-  return (await x.json()).filter((d) => d.document).map(({ document: { fields: f } }) => ({ nome: f.nome?.stringValue || '', pontos: Number(f.pontos?.integerValue) || 0, t: Date.parse(f.quando?.timestampValue || 0) || 0 })).filter((d) => d.nome).sort((a, b) => b.pontos - a.pontos || a.t - b.t);
+  const f = daSemana(r), q = { from: DE, orderBy: ORDEM, limit: ate, ...(f.length ? { where: juntos(f) } : {}) };
+  return linhasRank(await perguntar(pastaRank(r, nv), 'runQuery', { structuredQuery: q })).sort((a, b) => b.pontos - a.pontos || a.t - b.t);
+}
+async function meuLugar(r, nv, nome) {
+  const pasta = pastaRank(r, nv), minha = linhasRank(await perguntar(pasta, 'runQuery', { structuredQuery: { from: DE, where: juntos([onde('nome', 'EQUAL', { stringValue: nome }), ...daSemana(r)]), limit: 1 } }))[0]; if (!minha) return null;
+  const n = await perguntar(pasta, 'runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: DE, where: juntos([...daSemana(r), onde('pontos', 'GREATER_THAN', { integerValue: String(minha.pontos) })]), orderBy: ORDEM }, aggregations: [{ alias: 'n', count: {} }] } });
+  return { ...minha, pos: Math.max(10, Number(n[0]?.result?.aggregateFields?.n?.integerValue) || 0) };
+}
+// guarda por 1 minuto o que já leu. Sair de um jogo limpa, para o ponto novo aparecer na hora
+const rankLido = new Map();
+function rankDaTela(r, nv, nome) {
+  const k = pastaRank(r, nv) + '|' + nome, g = rankLido.get(k); if (g && Date.now() - g.em < 60000) return g.p;
+  const p = (async () => { const l = await lerRank(r, nv), fora = nome && !DEMO && l.length > 9 && !l.some((x) => chaveNome(x.nome) === nome); return { l, eu1: fora ? await meuLugar(r, nv, nome).catch((e) => { console.warn('posição', e); return null; }) : null }; })();
+  rankLido.set(k, { em: Date.now(), p }); p.catch(() => rankLido.delete(k)); return p;
 }
 let pedido = 0;
 async function mostrarRank() {
   const r = rankAtual(), n = ++pedido; if (!r) return; const eunome = chaveNome(eu?.apelido);
   $('.pk .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   try {
-    const l = await lerRank(r); if (n !== pedido || tela !== 'ranking') return;
-    const pos = l.findIndex((x) => chaveNome(x.nome) === eunome), li = (x, i, fora) => `<li class="${i === pos ? 'eu' : ''} ${fora ? 'fora' : ''}"><b>${i + 1}º</b><span>${esc(bonito(x.nome))}</span>${(r.f || numero)(x.pontos)}</li>`;
-    $('.rk').innerHTML = l.length ? l.slice(0, 10).map((x, i) => li(x, i)).join('') + (pos > 9 ? li(l[pos], pos, true) : '') : '<li class="rec">Ninguém jogou ainda</li>';
-    contarRank(r, pos); if (pos >= 0 && !DEMO && r.id === 'xeque-miau-tempo' && !tenho('gata')) ganhar('gata');
+    const { l, eu1 } = await rankDaTela(r, nivel, eunome); if (n !== pedido || tela !== 'ranking') return;
+    const pos = l.findIndex((x) => chaveNome(x.nome) === eunome), li = (x, i, fora) => `<li class="${i === pos || fora ? 'eu' : ''} ${fora ? 'fora' : ''}"><b>${i + 1}º</b><span>${esc(bonito(x.nome))}</span>${(r.f || numero)(x.pontos)}</li>`;
+    $('.rk').innerHTML = l.length ? l.slice(0, 10).map((x, i) => li(x, i)).join('') + (eu1 ? li(eu1, eu1.pos, true) : '') : '<li class="rec">Ninguém jogou ainda</li>';
+    contarRank(r, pos); if ((pos >= 0 || eu1) && !DEMO && r.id === 'xeque-miau-tempo' && !tenho('gata')) ganhar('gata');
   } catch (e) { console.warn(e); if (n === pedido && $('.rk')) $('.rk').innerHTML = '<li class="rec">Não deu para carregar o ranking</li>'; }
 }
 
@@ -454,7 +470,7 @@ function abrirJogo(url) {
 }
 function fecharJogo(voltar = true) {
   const d = $('#jogo'); if (!d) return; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  const a = aberto; aberto = null; d.remove(); app.inert = false; if (voltar && history.state?.jogo) history.back();
+  const a = aberto; aberto = null; rankLido.clear(); d.remove(); app.inert = false; if (voltar && history.state?.jogo) history.back();
   if (!logado()) return; if (juntarDias()) { salvarCadastro(); avisar('Você ganhou uma estrela!'); }
   // jogou de verdade: ficou pelo menos 20 segundos
   if (a && Date.now() - a.em > 20000) { const n = nomeCurto(a.path); if (listaJogos().some((j) => nomeCurto(chaveJogo(j)) === n) && !jogados(cad.medalhas).has(n)) { cad.medalhas = arrumar([...(cad.medalhas || []), 'jogou#' + n], {}, null, rankVale); salvarCadastro(); } }
