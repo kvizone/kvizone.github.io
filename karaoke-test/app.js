@@ -3,6 +3,7 @@ import { conectar, salaVale } from "./banco.js?v=2";
 import { gataViva } from "./gata-viva.js?v=1";
 import { soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./contato.js?v=1";
 
+import { desenharQR } from "./qr.js?v=1";
 import { criarRanking } from "./ranking.js?v=2";
 import { temMicrofone, pedirPermissao, ouvirVoz } from "./voz.js?v=1";
 
@@ -130,7 +131,7 @@ function vigiarAberta() {   // criou no computador, o celular já logado entra s
   if (paraAberta) paraAberta(); paraAberta = null; codAberta = ""; if (!banco?.admin) return pintarInicio();
   paraAberta = banco.aberta.ouvir(async (c) => { try { codAberta = c && (await salaAberta()) || ""; pintarInicio(); if (codAberta && !S && saiuDe !== codAberta && el("conta").hidden) await entrarAdmin(codAberta); } catch (e) { console.warn(e); } }); pintarInicio();
 }
-function abrirConta() { el("erro-conta").textContent = TESTE ? "Versão de teste: qualquer e-mail e senha entram." : ""; el("erro-conta").classList.toggle("dica", TESTE); el("senha").value = ""; abrirJanela("conta", "email"); }
+function abrirConta() { el("inicio").classList.remove("convidado"); el("erro-conta").textContent = TESTE ? "Versão de teste: qualquer e-mail e senha entram." : ""; el("erro-conta").classList.toggle("dica", TESTE); el("senha").value = ""; abrirJanela("conta", "email"); }
 el("login").onclick = async () => {
   if (!banco?.admin) return abrirConta(); if (paraAberta) paraAberta(); paraAberta = null;
   try { await banco.sairConta(); } catch (e) { console.warn(e); } guarda.removeItem("kbar-adm"); banco = null; codAberta = saiuDe = ""; pintarInicio(); recado("Você saiu da conta.");
@@ -155,12 +156,14 @@ el("adm-sair").onclick = () => { const x = S; if (!x) return; saiuDe = x.c; if (
 el("adm-fechar").onclick = async () => { const x = S; if (!x) return; x.viInfo = false; fechar(); codAberta = ""; pintarInicio(); try { await banco.aberta.gravar(null); await x.s.gravar({ "": null }); } catch (e) { falhou(); } };
 
 /* ---------- a sala ---------- */
+const linkDaSala = (c) => location.origin + location.pathname.replace(/index\.html$/, "") + "?sala=" + c;
 function abrir(c, s, nome, info) {
   const adm = !!banco.admin;   // dono = administrador; toco = é este aparelho que mostra o vídeo
   S = { c, s, nome, dono: adm, info, pessoas: {}, crua: [], fila: [], palco: null, envio: [], vez: "", paradas: [], toco: false, chegou: {} };
   if (!adm) lembrar({ c, nome }); history.replaceState(null, "", "?sala=" + c);
   el("inicio").hidden = true; el("sala").hidden = false; document.body.scrollTop = 0; scrollTo(0, 0);
-  for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c;
+  for (const i of ["cod-topo", "cod-grande", "cod-cheia"]) el(i).textContent = c; for (const e of todos(".cod")) e.textContent = c;
+  try { desenharQR(linkDaSala(c)); } catch (e) { console.warn(e); document.body.classList.add("sem-qr"); }
   el("sala").className = "vazia pode-cheia" + (adm ? " dono" : "");
   const o = (p, f) => S.paradas.push(s.ouvir(p, (v) => { if (S && S.c === c) f(v); }));
   if (adm && info.tela === APARELHO) tocarAqui(true);
@@ -547,7 +550,7 @@ el("sair-topo").onclick = el("sair-gente").onclick = perguntaSair; el("sair-nao"
 for (const v of todos(".veu")) v.onclick = (e) => { if (e.target !== v) return; if (v.id === "votacao") { if (!S?.palco || S.palco.fase === "nota" || S.votei) fecharVotacao(); } else fecharJanela(v.id); };
 addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!el("votacao").hidden) return fecharVotacao(); for (const i of ["conta", "certeza", "sair", "motivo", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) return fecharBusca(); if (!el("placar").hidden) return fecharPlacar(); if (el("coluna").classList.contains("cheio")) sairCheia(); });
 for (const b of todos(".convidar")) b.onclick = async () => {
-  const url = location.origin + location.pathname + "?sala=" + S.c, text = `Entre no karaokê com o código ${S.c}`;
+  const url = linkDaSala(S.c), text = `Entre no karaokê com o código ${S.c}`;
   if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({ title: "Karaokê", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(`${text}: ${url}`); recado("Convite copiado. Cole no grupo."); } catch (e) { recado(`Código da sala: ${S.c}`); }
 };
@@ -572,6 +575,7 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 {
   const g = lembrada(), c = (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
   try { el("nome").value = localStorage.getItem("kbar-nome") || ""; } catch (e) { /* opcional */ } el("codigo").value = c; el("zap").value = bonito(zapGuardado());
+  if (c.length === 4) el("inicio").classList.add("convidado");   // chegou pelo QR Code ou pelo convite: só falta nome e WhatsApp
   pintarInicio();
   // recarregou a página no meio da festa: volta para a mesma sala (o administrador volta para a sala aberta)
   if (guarda.getItem("kbar-adm")) tentar(async () => { if (banco.admin) vigiarAberta(); });

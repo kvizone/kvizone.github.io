@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="../karaoke/img/icone.png">
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 <!-- ícones -->
@@ -75,7 +75,7 @@
   <section id="livre">
     <div class="cena" data-cena="pedestal"></div>
     <div class="texto">
-      <p>Código da sala</p><b id="cod-grande" class="codigo"></b>
+      <div class="qr-cartao qr-livre"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p></div><p>Código da sala</p><b id="cod-grande" class="codigo"></b>
       <div class="acoes"><button class="btn claro convidar" type="button"><svg><use href="#i-manda"/></svg>Convidar</button><button class="btn escolher" type="button"><svg><use href="#i-mais"/></svg>Escolher música</button></div>
       <p id="entre-em"></p>
     </div>
@@ -98,9 +98,10 @@
       <div id="reacoes"></div>
       <div id="escuta" hidden><button id="escuta-b" type="button" role="switch" aria-checked="false"><svg><use href="#i-mic"/></svg><span><b>Usar minha voz na nota</b><small id="escuta-t"></small></span><i></i></button></div>
       <div id="rodape-cheia"><span id="proxima"></span><span><span id="endereco"></span><b class="codigo" id="cod-cheia"></b></span></div>
+      <div class="qr-cartao qr-cheia"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p><b class="codigo cod"></b></div>
     </div>
     <div id="fila-caixa"><h2>Fila</h2><ol id="fila"></ol><p id="fila-vazia">A fila está vazia.</p></div>
-    <div id="pe"><button class="btn claro escolher" type="button"><svg><use href="#i-mais"/></svg>Escolher música</button></div>
+    <div id="pe"><div class="qr-cartao qr-pe"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p><b class="codigo cod"></b></div><button class="btn claro escolher" type="button"><svg><use href="#i-mais"/></svg>Escolher música</button></div>
   </section>
 </div>
 
@@ -121,6 +122,7 @@
 <div id="gente" class="veu" hidden role="dialog" aria-modal="true" aria-labelledby="t-gente"><div class="folha">
   <div class="topo"><h2 id="t-gente"></h2><button id="gente-x" class="quadrado limpo" type="button" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
   <ul id="nomes"></ul>
+  <div class="qr-cartao qr-gente"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p></div>
   <div class="linha"><button id="sair-gente" class="btn escuro so-cel" type="button"><svg><use href="#i-sair"/></svg>Sair</button><button class="btn claro convidar" type="button"><svg><use href="#i-manda"/></svg>Convidar</button></div>
 </div></div>
 
@@ -160,6 +162,6 @@
 </div></div>
 
 <p id="recado" role="status"></p>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
