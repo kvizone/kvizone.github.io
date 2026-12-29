@@ -39,14 +39,14 @@ const topoDir = () => `<span class="dir">${ficha()}<button class="av" data-ir="p
 const cab = (t, volta = true) => `<header class="cbp">${volta ? `<button type="button" class="vt" data-voltar aria-label="Voltar">${VOLTA}</button>` : ''}<h1>${t}</h1></header>`;
 
 // Capas do aplicativo: sem o nome do jogo, que já vem escrito embaixo. Jogo sem capa em app/capas usa a do site.
-const CAPAS = 'campo-miado campo-minado cat-robot chora-hermano flap-burger flechinha gatinete life-snake miaudoku paciencia perdidos-no-espaco picking-panic se-vira tacada blocos torre-de-lanche wobble-pad xeque-miau'.split(' ');
+const CAPAS = 'campo-miado campo-minado cat-robot chora-hermano flap-burger flechinha gatinete life-snake miaudoku paciencia perdidos-no-espaco picking-panic purr-ball se-vira tacada blocos torre-de-lanche wobble-pad xeque-miau'.split(' ');
 const apelidoDe = (nome) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" src="${CAPAS.includes(apelidoDe(j.nome)) ? 'capas/' + apelidoDe(j.nome) + '.webp?v=3' : esc(j.img)}" alt="" loading="lazy">`;
 // Subtítulo curto de cada jogo. Jogo novo sem linha aqui usa a frase do site.
 const SUB = {
   'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
   'campo-minado': 'Ache as minas com a Pitú', 'campo-miado': 'Limpe a caixa de areia', 'cat-robot': 'Pegue pombas, fuja das IAs', 'picking-panic': 'Pedidos contra o relógio', 'life-snake': 'A cobrinha clássica', flechinha: 'Arco, flecha e balões', 'perdidos-no-espaco': 'Mímica em grupo', 'chora-hermano': 'Defenda o gol',
-  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-toc-da-gata': 'Arrume a fila de bolinhas',
+  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'e-purr-ball': 'Junte três gatos iguais',
 };
 const sub = (j) => SUB[(j.easy ? 'e-' : '') + apelidoDe(j.nome)] || (j.desc || '').split('. ')[0];
 
@@ -69,13 +69,14 @@ async function buscarConteudo() {
 }
 
 // Jogos em teste: aparecem só no aplicativo, com a etiqueta "Teste". Quando o jogo ganhar card na Easy Prismy, sai daqui sozinho.
-const EM_TESTE = [{ nome: 'Toc da gata', url: '/jogos/toc-da-gata/', teste: true }, { nome: 'Tuntum', url: '/jogos/tuntum/', teste: true }].map(comCapa);
+const EM_TESTE = [{ nome: 'Purr Ball', url: '/jogos/purr-ball/', teste: true }, { nome: 'Toc da gata', url: '/jogos/toc-da-gata/', teste: true }, { nome: 'Tuntum', url: '/jogos/tuntum/', teste: true }].map(comCapa);
 const emTeste = () => EM_TESTE.filter((t) => ![...JOGOS, ...EASY.livre].some((j) => j.url.split('?')[0] === t.url));
 // Capas grandes no alto da tela inicial, chamando para testar os jogos, na ordem de DESTAQUES. Com mais de uma, desliza para o lado.
 // Cada uma some quando o jogo sai do teste ou da lista.
-const DESTAQUES = ['/jogos/toc-da-gata/', '/jogos/tuntum/'];
+const DESTAQUES = ['/jogos/purr-ball/', '/jogos/toc-da-gata/', '/jogos/tuntum/'];
 const BLOCOS = ['#5ce1ff', '#ff622b', '#be78ff', '#3dff8f', '#2f6bff', '#ffc629'];
 const ARTE_DESTAQUE = {
+  '/jogos/purr-ball/': () => '<img src="capas/purr-ball-destaque.webp?v=1" alt="">',
   '/jogos/tuntum/': () => {
     // o chão continua para a esquerda, para caber em qualquer largura
     const chao = Array.from({ length: 26 }, (_, i) => `<rect x="${336 - i * 58}" y="${[118, 142, 142, 154, 160][i] ?? 164}" width="53" height="90" rx="12" fill="${BLOCOS[i % 6]}"/>`).join('');
@@ -284,7 +285,7 @@ const RANKS = {
   'Xeque Miau': { id: 'xeque-miau-tempo', p: 'mes', f: tempoP }, Gatinete: { id: 'gatinete-fuga', p: 'mes' }, Blocos: { id: 'tetris', p: 'mes' }, 'Torre de Lanche': { id: 'torre-de-lanche', p: 'semana' }, 'Paciência': { id: 'paciencia', p: 'mes', f: tempoP }, 'Flap Burger': { id: 'flapburger', p: 'mes' },
   Miaudoku: { id: 'miaudoku', p: 'mes', n: 1, f: tempoP }, 'Campo Minado': { id: 'campo-minado', p: 'mes', n: 1, f: tempoP }, 'Campo Miado': { id: 'campo-miado', p: 'mes', n: 1, f: tempoP }, Flechinha: { id: 'flechinha', p: 'semana' }, 'Chora, Hermano!': { id: 'chora-hermano', p: 'semana' },
 };
-const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP }, Ladrilho: { id: 'ladrilho-desafio', p: 'dia', f: tempoP }, 'Linguiça': { id: 'linguica-desafio', p: 'dia', f: tempoP }, Soneca: { id: 'soneca', p: 'mes' }, Jujuba: { id: 'jujuba', p: 'mes' }, Borboleta: { id: 'borboleta', p: 'mes', f: tempoP }, Chiclete: { id: 'chiclete', p: 'mes' }, 'Cobogó': { id: 'cobogo', p: 'mes' }, 'Bololô': { id: 'bololo', p: 'mes' }, 'Fry Fly': { id: 'fry-fly-fases', p: 'mes', f: (p) => p + (p === 1 ? ' fase' : ' fases') }, 'Toc da gata': { id: 'toc-da-gata', p: 'mes' }, 'Buuuuuh!': { id: 'buuuuuh', p: 'mes', f: (p) => p > 50 ? 'escapou' : 'fase ' + p },
+const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP }, Ladrilho: { id: 'ladrilho-desafio', p: 'dia', f: tempoP }, 'Linguiça': { id: 'linguica-desafio', p: 'dia', f: tempoP }, Soneca: { id: 'soneca', p: 'mes' }, Jujuba: { id: 'jujuba', p: 'mes' }, Borboleta: { id: 'borboleta', p: 'mes', f: tempoP }, Chiclete: { id: 'chiclete', p: 'mes' }, 'Cobogó': { id: 'cobogo', p: 'mes' }, 'Bololô': { id: 'bololo', p: 'mes' }, 'Fry Fly': { id: 'fry-fly-fases', p: 'mes', f: (p) => p + (p === 1 ? ' fase' : ' fases') }, 'Toc da gata': { id: 'toc-da-gata', p: 'mes' }, 'Purr Ball': { id: 'purr-ball', p: 'mes' }, 'Buuuuuh!': { id: 'buuuuuh', p: 'mes', f: (p) => p > 50 ? 'escapou' : 'fase ' + p },
   Tuntum: { id: 'tuntum', p: 'mes' } };
 const EASY_POR_URL = { '/jogos/tetris2/': { id: 'tetris2', p: 'mes' } };
 // favoritos primeiro, depois em ordem alfabética
