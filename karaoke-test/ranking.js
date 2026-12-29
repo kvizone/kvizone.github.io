@@ -8,11 +8,11 @@ const vezes = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 export const TITULOS = [
   { id: "melhor", nome: "Melhor da noite", regra: "A maior nota em uma música" },
-  { id: "pista", nome: "Rei ou rainha da pista", regra: "Quem mais cantou" },
+  { id: "pista", nome: "Não largou o microfone", regra: "Quem mais cantou" },
   { id: "palco", nome: "Dono do palco", regra: "Quem mais recebeu reações" },
   { id: "violao", nome: "Chato do violão", regra: "Quem mais tocou Legião Urbana" },
-  { id: "evidencia", nome: "Primeira evidência", regra: "Quem cantou Evidências primeiro" },
-  { id: "molho", nome: "Chef do molho", regra: "Quem cantou pior, segundo a plateia" },
+  { id: "evidencia", nome: "Troféu Chororó", regra: "Quem cantou Evidências primeiro" },
+  { id: "molho", nome: "Pisou no tomate", regra: "Quem cantou pior, segundo a plateia" },
 ];
 
 // devolve { melhor: { quem: [{ u, n }], detalhe }, ... }. Empatou, todos os empatados aparecem.
@@ -24,14 +24,14 @@ export function calcularRanking(noite) {
   const max = Math.max(-1, ...ps.flatMap((p) => p.notas.map((x) => x.nota)));
   if (max >= 0) {
     const c = ps.map((p) => ({ p, k: p.notas.filter((x) => x.nota === max) })).filter((x) => x.k.length), k = Math.max(...c.map((x) => x.k.length)), quem = c.filter((x) => x.k.length === k);
-    r.melhor = { quem: quem.map((x) => x.p), detalhe: `Maior nota da noite: ${max}` + (k > 1 ? ` em ${k} músicas` : quem.length > 1 ? "" : ` em ${quem[0].k[0].t}`) };
+    r.melhor = { quem: quem.map((x) => x.p), detalhe: `Nota ${max}` };
   }
   const poe = (id, f, d) => { const t = topo(f); if (t) r[id] = { quem: t.quem, detalhe: d(t.m, t.quem.length > 1) }; };
-  poe("pista", (p) => p.vezes, (n, mais) => `${mais ? "Cantaram" : "Cantou"} mais: ${vezes(n, "música", "músicas")}`);
-  poe("palco", (p) => p.r, (n, mais) => `${mais ? "Receberam" : "Recebeu"} mais reações: ${n}`);
-  poe("violao", (p) => p.legiao, (n, mais) => `${mais ? "Tocaram" : "Tocou"} mais Legião Urbana: ${vezes(n, "música", "músicas")}`);
-  poe("molho", (p) => p.tom, (n, mais) => `${mais ? "Cantaram" : "Cantou"} pior: ${vezes(n, "tomate", "tomates")}`);
-  const e = l.find(EVIDENCIAS); if (e) r.evidencia = { quem: [gente.get(e.u)], detalhe: "Cantou Evidências primeiro, às " + new Date(e.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) };
+  poe("pista", (p) => p.vezes, (n) => vezes(n, "música", "músicas"));
+  poe("palco", (p) => p.r, (n) => vezes(n, "reação", "reações"));
+  poe("violao", (p) => p.legiao, (n, mais) => `${mais ? "Cantaram" : "Cantou"} Legião ${vezes(n, "vez", "vezes")}`);
+  poe("molho", (p) => p.tom, (n, mais) => `${mais ? "Levaram" : "Levou"} ${vezes(n, "tomate", "tomates")}`);
+  const e = l.find(EVIDENCIAS); if (e) r.evidencia = { quem: [gente.get(e.u)], detalhe: "Cantou Evidências primeiro" };
   return r;
 }
 

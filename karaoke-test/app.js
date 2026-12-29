@@ -4,7 +4,7 @@ import { gataViva } from "./gata-viva.js?v=1";
 import { soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./contato.js?v=1";
 
 import { desenharQR } from "./qr.js?v=1";
-import { criarRanking } from "./ranking.js?v=2";
+import { criarRanking } from "./ranking.js?v=3";
 import { temMicrofone, pedirPermissao, ouvirVoz } from "./voz.js?v=1";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
@@ -196,6 +196,18 @@ async function sairDaSala() {
     await x.s.gravar(m); } catch (e) { console.warn(e); }
 }
 
+/* ---------- tela cheia: as 3 próximas, uma de cada vez, passando para o lado ---------- */
+const SEGUNDOS_PROXIMA = 6; let feitas = "", vez = 0, quantas = 0;
+function andar() { el("proximas").firstElementChild.style.transform = `translateX(-${vez * 100}%)`; }
+function pintarProximas() {
+  const l = S.fila.slice(0, 3), chave = JSON.stringify(l.map((f) => [f.id, f.n, f.m])); if (chave === feitas) return; feitas = chave; quantas = l.length; vez = 0;
+  const ol = el("proximas").firstElementChild; ol.style.transition = "none";
+  ol.replaceChildren(...(l.length ? l.map((f, i) => { const m = musica(f.m), li = cria("li"); li.append(cria("small", "", (i ? "Depois" : "A seguir") + (l.length > 1 ? ` · ${i + 1} de ${l.length}` : "")), cria("b", "", m.nome), cria("span", "", `${f.n} · ${m.artista}`)); return li; })
+    : [Object.assign(cria("li"), { textContent: "A fila está vazia. Escolha a próxima pelo QR Code." })]));
+  andar(); ol.offsetWidth; ol.style.transition = "";
+}
+setInterval(() => { if (S && quantas > 1) { vez = (vez + 1) % quantas; andar(); } }, SEGUNDOS_PROXIMA * 1000);
+
 /* ---------- desenhar ---------- */
 function pintar() {
   if (!S) return; const p = S.palco, c = el("sala").classList, tenho = !!p || S.fila.length > 0;
@@ -218,6 +230,7 @@ function pintar() {
     return li;
   }));
   el("fila-vazia").hidden = S.fila.length > 0;
+  pintarProximas();
   el("proxima").textContent = S.fila[0] ? `Próxima: ${S.fila[0].n}, ${musica(S.fila[0].m).nome}` : "";
   if (!el("busca").hidden) marcarLista();
 }

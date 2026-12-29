@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="../karaoke/img/icone.png">
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
 </head>
 <body>
 <!-- ícones -->
@@ -97,6 +97,7 @@
       <p id="aviso-video" role="status"></p>
       <button id="assumir" class="btn claro" type="button" hidden><svg><use href="#i-tv"/></svg>Mostrar o vídeo aqui</button>
       <div id="reacoes"></div>
+      <div id="proximas" aria-label="Próximas músicas"><ol></ol></div>
       <div id="escuta" hidden><button id="escuta-b" type="button" role="switch" aria-checked="false"><svg><use href="#i-mic"/></svg><span><b>Usar minha voz na nota</b><small id="escuta-t"></small></span><i></i></button></div>
       <div id="rodape-cheia"><span id="proxima"></span><span><b class="codigo" id="cod-cheia"></b></span></div>
       <div id="lado-cheia"><div class="rk-fixo rk-cheia"><h2>Ranking da noite</h2><ul></ul></div><div class="qr-cartao qr-cheia"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p><b class="codigo cod"></b></div></div>
@@ -163,6 +164,6 @@
 </div></div>
 
 <p id="recado" role="status"></p>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>
