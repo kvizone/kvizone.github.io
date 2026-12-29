@@ -1,6 +1,8 @@
 import { CONFIG } from "./config.js?v=2";
-import { conectar, salaVale } from "./banco.js?v=3";
+import { conectar, salaVale } from "./banco.js?v=4";
 import { gataViva } from "./gata-viva.js?v=1";
+import { fecharPop, cantou, popInicio } from "./popups.js?v=1";
+import { NO_APP, soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./contato.js?v=1";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
 const TIPOS = [["amei", "Amei"], ["fogo", "Fogo"], ["chopp", "Chopp"], ["tomate", "Tomate"]];
@@ -66,19 +68,22 @@ const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const novoCodigo = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) => LETRAS[x % LETRAS.length]).join("");
 const comPrazo = (p, ms = 12000) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error("prazo")), ms))]);
 const viva = (p) => !(p.saiu && p.saiu < banco.agora() - 600000);
-function erro(t, campo) { el("erro").textContent = t || ""; el("nome").classList.toggle("ruim", campo === "nome"); el("codigo").classList.toggle("ruim", campo === "codigo"); if (campo) el(campo).focus(); }
+function erro(t, campo) { el("erro").textContent = t || ""; el("nome").classList.toggle("ruim", campo === "nome"); el("codigo").classList.toggle("ruim", campo === "codigo"); el("zap").classList.toggle("ruim", campo === "zap"); if (campo) el(campo).focus(); }
 let ocupado = false;
 async function tentar(f) {
   if (ocupado) return; ocupado = true; el("criar").disabled = el("entrar").disabled = true; erro("");
-  try { banco ||= await comPrazo(conectar()); await comPrazo(carregarMusicas); await f(); }
+  try { banco ||= await comPrazo(conectar()); enviar(banco); await comPrazo(carregarMusicas); await f(); }
   catch (e) { console.error(e); erro("Sem conexão agora. Tente de novo."); }
   ocupado = false; el("criar").disabled = el("entrar").disabled = false;
 }
 function meuNome() {
   const n = el("nome").value.replace(/\s+/g, " ").trim().slice(0, 12);
   if (!chaveNome(n)) { erro("Digite seu nome.", "nome"); gataInicio.erro(); return ""; }
+  if (!NO_APP) { const z = soNumeros(el("zap").value), ruim = conferir(z); if (ruim) { erro(ruim, "zap"); gataInicio.erro(); return ""; } anotar(n, z); }
   try { localStorage.setItem("karaoke-nome", n); } catch (e) { /* opcional */ } return n;
 }
+el("zap").oninput = (e) => { const c = e.target, fim = c.selectionStart === c.value.length; if (fim) c.value = bonito(soNumeros(c.value)); erro(""); };
+el("zap").onblur = (e) => { e.target.value = bonito(soNumeros(e.target.value)); };
 el("criar").onclick = () => { const n = meuNome(); if (!n) return; gataInicio.criar(); tentar(async () => {
   for (let i = 0; i < 8; i++) {
     const c = novoCodigo(), s = banco.sala(c); if (salaVale(await comPrazo(s.ler("info")), banco.agora())) continue;
@@ -116,16 +121,16 @@ function abrir(c, s, nome, dono) {
   el("sala").className = "vazia pode-cheia" + (souDono ? " dono" : "");
   const o = (p, f) => S.paradas.push(s.ouvir(p, (v) => { if (S && S.c === c) f(v); }));
   if (souDono) { S.toco = true; s.gravar({ "info/tela": S.tela }).catch(() => {}); carregarYT().catch(() => {}); }
-  o("info", (v) => { if (!v) { if (S.viInfo) fechar("A sala foi fechada."); return; } S.viInfo = true;
+  o("info", (v) => { if (!v) { if (S.viInfo) fechar("A sala foi fechada."); return; } S.viInfo = true; S.criada = v.criada;
     if (souDono && v.tela && v.tela !== S.tela && S.toco) { S.toco = false; pararVideo(); recado("O vídeo passou para a outra tela."); pintar(); } });
   o("pessoas", (v) => { S.pessoas = v || {}; pintarGente(); });
   o("fila", (v) => { S.fila = Object.entries(v || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.id < b.id ? -1 : 1)); S.chegou.fila = true; pintar(); conduzir(); });
-  o("palco", (v) => { S.palco = v; S.chegou.palco = true; trocouPalco(); pintar(); conduzir(); });
+  o("palco", (v) => { S.palco = v; S.chegou.palco = true; trocouPalco(); contarMusica(); pintar(); conduzir(); });
   let caiu; S.paradas.push(s.presenca("pessoas/" + banco.uid, (on) => { clearTimeout(caiu); if (!on) caiu = setTimeout(() => S && recado("Sem internet. Tentando voltar…", true), 5000); }));
   pintar(); pintarGente();
 }
 function fechar(msg) {
-  if (!S) return; const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); x.s.largarPresenca("pessoas/" + banco.uid);
+  if (!S) return; const x = S; S = null; fecharPop(); for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); x.s.largarPresenca("pessoas/" + banco.uid);
   pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
   sairCheia(); el("sala").classList.remove("escolhendo");
   ouvirVotos(); julgar(); for (const i of ["busca", "gente", "certeza", "motivo", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; el("codigo").value = ""; erro(""); if (msg) recado(msg);
@@ -186,6 +191,13 @@ async function enviarReacoes() {
     await new Promise((k) => setTimeout(k, 120));
   }
   x.enviando = false;
+}
+// pop-ups: conta a música quando ela acaba (pular logo no começo não conta)
+function contarMusica() {
+  const p = S.palco, x = S, antes = S.tocando; S.tocando = p && p.fase === "cantando" ? { id: p.id, u: p.u, em: antes && antes.id === p.id ? antes.em : p.em } : null;
+  if (S.tocando && S.toco) fecharPop();   // a letra vai aparecer nesta tela: o pop-up sai da frente
+  if (!antes || (p && p.id === antes.id) || banco.agora() - antes.em < (CONFIG.segundosMusica ?? 40) * 1000) return;
+  cantou({ sala: S.c + S.criada, eu: antes.u === banco.uid, dono: S.dono, continua: () => S === x, livre: () => !(S.toco && S.tocando) && el("busca").hidden && !document.querySelector(".veu:not([hidden])") });
 }
 function pintarReacoes() { for (const b of el("reacoes").children) b.disabled = !S.palco; }
 function pular(t) {
@@ -385,7 +397,7 @@ const abrirJanela = (id, foco) => { focoAntes = document.activeElement; el(id).h
 el("ver-gente").onclick = () => { pintarGente(); abrirJanela("gente", "gente-x"); }; el("gente-x").onclick = () => fecharJanela("gente");
 const perguntaSair = () => { el("gente").hidden = true; el("t-sair").textContent = S.dono ? "Sair e fechar a sala?" : "Sair da sala?"; abrirJanela("sair", "sair-nao"); };
 el("sair-topo").onclick = el("sair-gente").onclick = perguntaSair; el("sair-nao").onclick = () => fecharJanela("sair"); el("sair-sim").onclick = sairDaSala;
-for (const v of todos(".veu")) v.onclick = (e) => { if (e.target === v) fecharJanela(v.id); };
+for (const v of todos(".veu:not(#pop)")) v.onclick = (e) => { if (e.target === v) fecharJanela(v.id); };
 addEventListener("keydown", (e) => { if (e.key !== "Escape") return; for (const i of ["certeza", "sair", "motivo", "gente"]) if (!el(i).hidden) return fecharJanela(i); if (!el("busca").hidden) return fecharBusca(); if (el("coluna").classList.contains("cheio")) sairCheia(); });
 for (const b of todos(".convidar")) b.onclick = async () => {
   const url = location.origin + location.pathname + "?sala=" + S.c, text = `Entre no karaokê com o código ${S.c}`;
@@ -414,7 +426,9 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 /* ---------- começo ---------- */
 {
   const g = lembrada(), c = (new URLSearchParams(location.search).get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
-  try { el("nome").value = localStorage.getItem("karaoke-nome") || ""; } catch (e) { /* opcional */ } el("codigo").value = c;
+  try { el("nome").value = localStorage.getItem("karaoke-nome") || ""; } catch (e) { /* opcional */ } el("codigo").value = c; el("zap").value = bonito(zapGuardado());
+  if (NO_APP) el("inicio").classList.add("no-app");
+  popInicio(() => !S && !ocupado && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || ""));
   // recarregou a página no meio da festa: volta para a mesma sala
   if (g && (!c || c === g.c)) tentar(async () => { const i = await comPrazo(banco.sala(g.c).ler("info")); if (salaVale(i, banco.agora())) await entrar(g.c, g.nome); else lembrar(null); });
 }

@@ -22,6 +22,7 @@ async function conectarFirebase() {
   const agora = () => Date.now() + dif;
   return {
     uid, agora,
+    lead: (x) => D.set(D.ref(db, "leads/" + uid), { ...x, quando: D.serverTimestamp() }),
     // um voto por pessoa em cada vídeo: "bom" ou "ruim-" com as letras dos motivos
     votos: (v) => ({ ouvir: (fn) => D.onValue(D.ref(db, "votos/" + v), (s) => fn(s.val() || {}), () => fn({})), gravar: (t) => D.set(D.ref(db, `votos/${v}/${uid}`), t) }),
     sala(c) {

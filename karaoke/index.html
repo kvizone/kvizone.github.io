@@ -8,7 +8,7 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=18">
+<link rel="stylesheet" href="estilo.css?v=19">
 </head>
 <body>
 <!-- ícones -->
@@ -41,17 +41,19 @@
   <div class="cena" data-cena="gata"></div>
   <h1><img src="img/titulo.webp" alt="Karaokê" width="1400" height="285"></h1>
   <form id="entrada" autocomplete="off" novalidate>
-    <div class="linha"><label for="nome">Nome</label><input id="nome" class="campo" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Digite aqui" enterkeyhint="done" aria-describedby="erro"></div>
+    <div class="linha"><label for="nome">Nome</label><input id="nome" class="campo" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Digite aqui" enterkeyhint="next" aria-describedby="erro"></div>
+    <div class="linha so-site"><label for="zap">WhatsApp</label><input id="zap" class="campo" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="DDD e número" enterkeyhint="done" aria-describedby="erro aviso-zap"></div>
     <p id="erro" role="alert"></p>
     <div class="linha"><input id="codigo" class="campo" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Código da sala" aria-label="Código da sala" enterkeyhint="go"><button id="entrar" class="btn" type="submit">Entrar</button></div>
     <button id="criar" class="btn claro" type="button"><svg><use href="#i-mais"/></svg>Criar sala</button>
+    <p id="aviso-zap" class="so-site">Ao entrar, você aceita receber contato da PRISMO pelo WhatsApp. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
   </form>
 </main>
 
 <!-- SOBRE -->
 <div id="casa">
   <section class="passos"><h2>Como funciona</h2><ol>
-    <li><b>Crie a sala</b><p>Digite seu nome e toque em <i>Criar sala</i> na tela que vai mostrar a letra.</p></li>
+    <li><b>Crie a sala</b><p>Digite seu nome e WhatsApp e toque em <i>Criar sala</i> na tela que vai mostrar a letra.</p></li>
     <li><b>Chame a turma</b><p>Cada pessoa entra pelo próprio celular, com o código da sala. Cabem até 30.</p></li>
     <li><b>Escolha e cante</b><p>São mais de 68 mil músicas. Coloque a sua na fila e espere a vez.</p></li>
   </ol></section>
@@ -61,7 +63,7 @@
     <div><dt>Suporte técnico</dt><dd>Travou ou ficou com dúvida? Quem responde é gente, pelo WhatsApp.</dd></div>
     <div><dt>Sugestões</dt><dd>Faltou uma música ou uma função? Conte para nós.</dd></div>
     <div><dt>Sala pronta</dt><dd>Vai receber convidados? Nós criamos e deixamos tudo testado para você.</dd></div>
-    <div><dt>Seus dados com você</dt><dd>Sem cadastro, e-mail ou telefone. O nome usado na sala é apagado quando quem criou fecha a sala.</dd></div>
+    <div><dt>Seus dados com você</dt><dd>Sem senha e sem e-mail. Seu WhatsApp fica só com a PRISMO e ninguém da sala vê. O nome sai da sala quando ela é fechada.</dd></div>
   </dl><a class="btn" href="https://wa.me/5548988715330?text=Oi%21%20Vim%20pelo%20Karaok%C3%AA%20da%20PRISMO%20e%20quero%20falar%20com%20voc%C3%AAs." target="_blank" rel="noopener">Falar com a PRISMO</a></div></section>
   <section class="festa"><div class="texto"><h2>Quer um karaokê personalizado para a sua festa?</h2><p>Aniversário, casamento, bar ou festa da empresa: a tela fica com a cara do seu evento.</p>
     <ol><li><b>Conte a ideia</b><p>Data, tema, cores e logo, se tiver.</p></li><li><b>Veja as telas</b><p>Nós desenhamos e você pede os ajustes.</p></li><li><b>Receba o link</b><p>Com endereço próprio e as músicas que não podem faltar.</p></li></ol>
@@ -159,6 +161,6 @@
 </div></div>
 
 <p id="recado" role="status"></p>
-<script type="module" src="app.js?v=24"></script>
+<script type="module" src="app.js?v=25"></script>
 </body>
 </html>

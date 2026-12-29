@@ -2,6 +2,27 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "leads": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['nome', 'zap', 'quando'])",
+        "nome": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+        },
+        "zap": {
+          ".validate": "newData.isString() && newData.val().matches(/^[1-9][0-9]9[0-9]{8}$/)"
+        },
+        "origem": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "quando": {
+          ".validate": "newData.val() === now"
+        },
+        "$x": {
+          ".validate": false
+        }
+      }
+    },
     "votos": {
       "$video": {
         ".read": "auth != null",
