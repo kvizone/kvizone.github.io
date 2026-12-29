@@ -105,17 +105,42 @@
         "reac": {
           "$vez": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/palco/id').val() === $vez",
-              ".validate": "newData.isString() && newData.val().matches(/^(amei|fogo|chopp|tomate)$/)"
+              ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/palco/id').val() === $vez && newData.exists()",
+              "$tipo": {
+                ".validate": "$tipo.matches(/^(amei|fogo|chopp)$/) && newData.isNumber() && newData.val() % 1 === 0 && newData.val() > 0 && newData.val() < 5000 && (!data.exists() || newData.val() >= data.val())"
+              }
             }
           }
         },
         "aval": {
           "$vez": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/palco/id').val() === $vez && root.child('salas/' + $sala + '/palco/fase').val() === 'votar' && root.child('salas/' + $sala + '/palco/u').val() !== auth.uid && root.child('salas/' + $sala + '/pessoas/' + auth.uid).exists()",
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('salas/' + $sala + '/palco/id').val() === $vez && root.child('salas/' + $sala + '/palco/fase').val() === 'votar' && root.child('salas/' + $sala + '/palco/u').val() !== auth.uid && root.child('salas/' + $sala + '/pessoas/' + auth.uid).exists()",
               ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
             }
+          }
+        },
+        "tomate": {
+          "$vez": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/pessoas/' + auth.uid).exists() && root.child('salas/' + $sala + '/palco/id').val() === $vez && root.child('salas/' + $sala + '/palco/fase').val() === 'cantando' && newData.exists()",
+              ".validate": "newData.hasChildren(['n', 'em']) && newData.child('em').val() === now && ((!data.exists() && newData.child('n').val() === 1) || (newData.child('n').val() === data.child('n').val() + 1 && now - data.child('em').val() >= 2500))",
+              "n": {
+                ".validate": "newData.isNumber()"
+              },
+              "em": {
+                ".validate": "newData.isNumber()"
+              },
+              "$x": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "voz": {
+          "$vez": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('salas/' + $sala + '/palco/id').val() === $vez && root.child('salas/' + $sala + '/palco/u').val() === auth.uid && root.child('salas/' + $sala + '/palco/fase').val() === 'votar'",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
           }
         }
       }

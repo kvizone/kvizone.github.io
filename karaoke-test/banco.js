@@ -1,7 +1,7 @@
 // Conversa com o banco. Mesma interface nos dois casos:
 //   Firebase Realtime Database (de verdade) ou o próprio navegador (teste, sem configuração).
 // sala.ler(caminho) · sala.ouvir(caminho, fn) · sala.gravar({caminho: valor ou null}) · sala.pegarNome(chave) · sala.presenca(caminho)
-import { CONFIG } from "./config.js?v=1";
+import { CONFIG } from "./config.js?v=2";
 
 const DIA = 86400000, ESPERA_NOME = 600000;   // sala vale 1 dia; o nome de quem sumiu fica guardado por 10 min
 export const salaVale = (info, agora) => !!info && agora - info.criada < DIA;
@@ -22,7 +22,7 @@ async function conectarFirebase() {
   D.onValue(D.ref(db, ".info/serverTimeOffset"), (s) => { dif = s.val() || 0; });
   const agora = () => Date.now() + dif;
   return {
-    uid, agora, admin, conta: !auth.currentUser.isAnonymous,
+    hora: () => D.serverTimestamp(), uid, agora, admin, conta: !auth.currentUser.isAnonymous,
     entrarConta: (email, senha) => U.signInWithEmailAndPassword(auth, email, senha), sairConta: () => U.signOut(auth),
     // código da sala aberta agora: é por aqui que o segundo aparelho do administrador acha a sala
     aberta: { ler: async () => (await D.get(D.ref(db, "aberta"))).val(), ouvir: (fn) => D.onValue(D.ref(db, "aberta"), (s) => fn(s.val()), () => {}), gravar: (c) => D.set(D.ref(db, "aberta"), c) },
@@ -76,7 +76,7 @@ function conectarLocal() {
   };
   canal.addEventListener("message", (e) => { const { c, m } = e.data; if (c in mem) { aplicar(c, m); avisar(c); } });
   const este = {
-    uid, agora, admin, conta: admin,
+    hora: agora, uid, agora, admin, conta: admin,
     entrarConta: async () => sessionStorage.setItem("kbar-conta", "1"), sairConta: async () => sessionStorage.removeItem("kbar-conta"),
     aberta: { ler: async () => pega(le("ABERTA"), "c"), ouvir(fn) { return este.sala("ABERTA").ouvir("c", fn); }, gravar: async (c) => este.sala("ABERTA").gravar({ "": c ? { c } : null }) },
     votos(v) { const s = this.sala("votos-" + v); return { ouvir: (fn) => s.ouvir("", (x) => fn(x || {})), gravar: (t) => s.gravar({ [uid]: t }) }; },
