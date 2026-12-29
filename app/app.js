@@ -33,7 +33,7 @@ const IC = {
 const I = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const VOLTA = I('volta');
 const LOGO = '<img class="logo" src="/prismo-logo.svg" alt="PRISMO">';
-const nav = (qual) => `<nav class="nav" aria-label="Principal">${[['inicio', 'casa', 'Início'], ['favoritos', 'cora', 'Favoritos'], ['ranking', 'taca', 'Ranking'], ['perfil', 'eu', 'Perfil']].map(([t, i, n]) => `<button data-ir="${t}" class="${t === qual ? 'on' : ''}" ${t === qual ? 'aria-current="page"' : ''}>${I(i)}<em>${n}</em></button>`).join('')}</nav>`;
+const nav = (qual) => `<nav class="nav" aria-label="Principal">${[['inicio', 'casa', 'Início'], ['favoritos', 'cora', 'Favoritos'], ['ranking', 'taca', 'Ranking'], ['colecao', 'bicho', 'Coleção']].map(([t, i, n]) => `<button data-ir="${t}" class="${t === qual ? 'on' : ''}" ${t === qual ? 'aria-current="page"' : ''}>${I(i)}<em>${n}</em></button>`).join('')}</nav>`;
 const ficha = () => `<span class="ficha" role="img" aria-label="${estrelas()} estrelas">${I('estrela')}${estrelas()}</span>`;
 const topoDir = () => `<span class="dir">${ficha()}<button class="av" data-ir="perfil" aria-label="Perfil" style="background:${corAvatar(avatarDe(eu))}"><img src="${imgBichinho(avatarDe(eu))}" alt=""></button></span>`;
 const cab = (t, volta = true) => `<header class="cbp">${volta ? `<button type="button" class="vt" data-voltar aria-label="Voltar">${VOLTA}</button>` : ''}<h1>${t}</h1></header>`;
@@ -187,7 +187,7 @@ jan.addEventListener('click', (e) => { if (e.target === jan) fecharJanela(); });
 let tela = '', filtro = 'todos', abaCol = 'bichinhos', jogoRank = '', editando = false, nivel = 'facil', signo = null;
 const CLARO = '#fff6e6', FUNDO = { entrar: '#ffb11f', horoscopo: '#1d1147' };
 const FORA = ['entrar', 'esqueci', 'cadastro']; // telas de quem ainda não entrou
-const RAIZES = ['inicio', 'favoritos', 'ranking', 'perfil', 'entrar'];
+const RAIZES = ['inicio', 'favoritos', 'ranking', 'colecao', 'entrar']; // o perfil abre pela foto, no alto da tela inicial
 function ir(t, novo = true) {
   if (novo && t !== tela) RAIZES.includes(t) && t !== 'inicio' && tela !== 'entrar' && t !== 'entrar' || !RAIZES.includes(t) ? history.pushState({ t }, '') : history.replaceState({ t }, '');
   tela = t; editando = false; pintar(true);
@@ -221,6 +221,8 @@ const jogosDoFiltro = () => todos().filter((j) => filtro === 'todos' || (filtro 
 const botaoFav = (j) => { const f = ehFav(j); return `<button class="fv ${f ? 'on' : ''}" data-fav="${esc(chaveJogo(j))}" aria-pressed="${f}" aria-label="${f ? 'Tirar' : 'Guardar'} ${esc(j.nome)} ${f ? 'dos' : 'nos'} favoritos">${I('cora')}</button>`; };
 const cardJogo = (j) => `<div class="m"><button class="ir" data-jogar="${esc(j.url)}">${capa(j)}<b>${esc(j.nome)}</b><small>${esc(sub(j))}</small></button>${j.teste ? '<span class="nv">Teste</span>' : j.novo ? '<span class="nv">Novo</span>' : ''}<span class="lf">${botaoFav(j)}</span></div>`;
 const bolha = (t, img, k, x) => `<button class="s" ${x}><i><img class="${k}" src="${img}" alt=""></i><em>${t}</em></button>`;
+const AJUDA = WHATS + encodeURIComponent('Oi! Estou no aplicativo da PRISMO e preciso de ajuda.');
+const SAC = () => `<a class="s" href="${AJUDA}" target="_blank" rel="noopener" aria-label="SAC no WhatsApp"><i class="sac"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 14c-10.500 0-18 6.500-18 15 0 4.700 2.300 8.700 6 11.400L16.500 48l8.200-4.500c1.700.4 3.500.5 5.300.5 10.500 0 18-6.500 18-15s-7.500-15-18-15z" fill="#fff6e6"/><g fill="#171614"><ellipse cx="24" cy="29" rx="2.700" ry="4.700"/><ellipse cx="36" cy="29" rx="2.700" ry="4.700"/></g></svg></i><em>SAC</em></a>`;
 const fil = (l, atual, dado, r) => `<div class="fil" role="group" aria-label="${r}">${l.map(([k, n]) => `<button data-${dado}="${k}" class="${atual === k ? 'on' : ''}" aria-pressed="${atual === k}">${n}</button>`).join('')}</div>`;
 const EMAIL = campo('email', 'E-mail', 'autocomplete="email" inputmode="email" autocapitalize="none"', 'email');
 const ZAP = campo('whatsapp', 'WhatsApp (opcional)', 'autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(41) 90000-0000"', 'tel');
@@ -233,7 +235,7 @@ const TELAS = {
 
   inicio: () => {
     const feitos = EASY.dia.filter((j) => feito(j.id)).length, n = EASY.dia.length;
-    return `<section id="inicio" class="tela casca">${nav('inicio')}<div class="pagina"><header class="top">${LOGO}<div class="sto">${bolha('Karaokê', '/karaoke/img/gata.webp', 'g', 'data-jogar="/karaoke/"')}${bolha('Máquina', '/img/maquina.webp', 'q', 'data-jogar="/jogos/maquina/?embed"')}${bolha('Horóscopo', imgBichinho('madame'), '', 'data-ir="horoscopo"')}${bolha('Coleção', imgBichinho('pitu'), '', 'data-ir="colecao"')}</div>${topoDir()}</header>${faixaInstalar()}
+    return `<section id="inicio" class="tela casca">${nav('inicio')}<div class="pagina"><header class="top">${LOGO}<div class="sto">${bolha('Karaokê', '/karaoke/img/gata.webp', 'g', 'data-jogar="/karaoke/"')}${bolha('Máquina', '/img/maquina.webp', 'q', 'data-jogar="/jogos/maquina/?embed"')}${bolha('Horóscopo', imgBichinho('madame'), '', 'data-ir="horoscopo"')}${SAC()}</div>${topoDir()}</header>${faixaInstalar()}
     ${destaque()}${n ? `<button class="dd" data-ir="desafio"><span><h2>Desafio do dia</h2><small>${feitos === n ? 'Completo. Amanhã tem mais' : feitos ? `${feitos} de ${n} completos` : 'Três jogos novos hoje'}</small></span><span class="tres">${EASY.dia.map((j) => j.arte).join('')}</span></button>` : ''}
     ${fil([['todos', 'Todos'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<div class="grade">${jogosDoFiltro().map(cardJogo).join('')}</div></div></section>`;
   },
@@ -254,7 +256,7 @@ const TELAS = {
     const corpo = abaCol === 'bichinhos' ? grupo('Bichinhos', TIPOS_VALIDOS.filter((t) => !BICHARADA.includes(t))) + grupo('The Animals Game', BICHARADA)
       : abaCol === 'roupas' ? `<div class="ves" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></div>${tit('Roupas', 0, 5)}<div class="g3">${'<div class="ro nao"><i>?</i><b>?</b></div>'.repeat(5)}</div>`
       : tit('Medalhas', minhasMedalhas(), MEDALHAS.length) + `<div class="cm">${CATEGORIAS_MEDALHAS.map((l) => `<div class="g3 gm">${l.map(medalha).join('')}</div>`).join('')}</div>`;
-    return `<section class="tela casca">${nav('inicio')}<div class="pagina">${cab('Coleção')}<div class="abas" role="group" aria-label="Coleção">${abas.map(([k, n]) => `<button data-col="${k}" class="${k === abaCol ? 'on' : ''}" aria-pressed="${k === abaCol}">${n}</button>`).join('')}</div>${corpo}</div></section>`;
+    return `<section class="tela casca">${nav('colecao')}<div class="pagina">${cab('Coleção', false)}<div class="abas" role="group" aria-label="Coleção">${abas.map(([k, n]) => `<button data-col="${k}" class="${k === abaCol ? 'on' : ''}" aria-pressed="${k === abaCol}">${n}</button>`).join('')}</div>${corpo}</div></section>`;
   },
   horoscopo: () => {
     if (!HORO) return `<section id="horoscopo" class="tela casca"><div class="pagina">${cab('Horóscopo')}<p>Não deu para carregar. Confira a internet e volte aqui.</p></div></section>`;
@@ -272,10 +274,10 @@ const TELAS = {
     const linha = (t, v) => `<div><dt>${t}</dt><dd>${esc(v || 'Não informado')}</dd></div>`, uf = UFS.find((u) => u[0] === cad.estado)?.[1] || cad.estado;
     const dados = editando ? `<form class="form" id="f-dados" novalidate>${campo('apelido', 'Apelido', `maxlength="12" ${trava ? 'disabled' : ''}`).replace('</label>', `<small>${trava ? `Você pode trocar de novo em ${dataCurta(trava)}.` : 'Aparece no ranking. Dá para trocar uma vez por mês.'}</small></label>`)}<div class="dois">${campo('nome', 'Nome', 'maxlength="40" autocapitalize="words"')}${campo('sobrenome', 'Sobrenome', 'maxlength="60" autocapitalize="words"')}</div>${ZAP}${lugar}<p class="erro" role="alert"></p><div class="dois"><button type="button" class="bt cl" data-f="cancelar">Cancelar</button><button class="bt az">Salvar</button></div></form>`
       : `<dl>${linha('Apelido', eu?.apelido)}${linha('Nome', cad.nome)}${linha('Sobrenome', cad.sobrenome)}${linha('E-mail', conta?.email)}${linha('WhatsApp', cad.whatsapp)}${linha('País', cad.pais)}${linha('Estado', uf)}${linha('Cidade', cad.cidade)}</dl>`;
-    return `<section id="perfil" class="tela casca">${nav('perfil')}<div class="pagina">${cab('Perfil', false)}<div class="pf"><button class="foto" data-f="avatar" aria-label="Trocar avatar"><span class="av" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></span>${I('lapis')}</button><div><h2>${esc(eu?.apelido || 'Sem apelido')}</h2><p>${esc(conta?.email || '')}</p></div></div>
+    return `<section id="perfil" class="tela casca">${nav('perfil')}<div class="pagina">${cab('Perfil')}<div class="pf"><button class="foto" data-f="avatar" aria-label="Trocar avatar"><span class="av" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></span>${I('lapis')}</button><div><h2>${esc(eu?.apelido || 'Sem apelido')}</h2><p>${esc(conta?.email || '')}</p></div></div>
     <div class="nu" role="group" aria-label="Conquistas">${n.map(([q, um, mais, ic]) => `<span>${I(ic)}<b>${q}</b>${q === 1 ? um : mais}</span>`).join('')}</div>${faixaInstalar()}
     <div class="dl"><div class="tt"><h2>Meus dados</h2>${editando ? '' : `<button class="lap" data-f="editar" aria-label="Editar meus dados">${I('lapis')}</button>`}</div>${dados}</div>
-    <div class="li"><a href="termos.html" data-doc>Termos de uso</a><a href="privacidade.html" data-doc>Privacidade</a><a href="${WHATS + encodeURIComponent('Oi! Estou no aplicativo da PRISMO e preciso de ajuda.')}" target="_blank" rel="noopener">Falar com a PRISMO</a><button data-f="sair">Sair da conta</button><button class="fr" data-f="apagar">Apagar minha conta</button></div></div></section>`;
+    <div class="li"><a href="termos.html" data-doc>Termos de uso</a><a href="privacidade.html" data-doc>Privacidade</a><a href="${AJUDA}" target="_blank" rel="noopener">Falar com a PRISMO</a><button data-f="sair">Sair da conta</button><button class="fr" data-f="apagar">Apagar minha conta</button></div></div></section>`;
   },
 };
 const feito = (id) => { const p = EASY_PRISMY.partida(id); return !!p && p.dia === diaAgora() && p.fim && !p.desistiu; };
