@@ -4,7 +4,9 @@ export const CONFIG = {
   segundosChamada: 10,          // tempo para a pessoa chegar ao microfone antes do vídeo
   endereco: "prismo.space/karaoke-test",
   nota: {
-    segundosVotar: 30,          // a votação fecha antes se todos votarem
+    segundosAntes: 30,          // a votação abre no celular quando falta isto para a música acabar
+    segundosDepois: 20,         // e continua aberta por mais isto depois do fim (fecha antes se todos votarem)
+    segundosVotar: 30,          // quando a música é pulada antes da votação abrir
     segundosMostrar: 13,        // resultado na tela
     segundosParaValer: 90,      // se o administrador pular antes disso, a música não conta
     minimoVotos: 3,             // com menos votos a nota aparece, mas não entra no ranking

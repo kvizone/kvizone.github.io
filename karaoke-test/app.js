@@ -1,5 +1,5 @@
-import { CONFIG } from "./config.js?v=3";
-import { conectar, salaVale } from "./banco.js?v=3";
+import { CONFIG } from "./config.js?v=4";
+import { conectar, salaVale } from "./banco.js?v=4";
 import { gataViva } from "./gata-viva.js?v=1";
 import { soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./contato.js?v=1";
 
@@ -229,7 +229,7 @@ function pintar() {
   c.toggle("com-video", !!p && p.fase === "cantando" && S.toco);
   if (p) {
     const m = musica(p.m), eu = p.u === banco.uid;
-    el("quem").textContent = p.fase === "chamada" ? (eu ? "É a sua vez!" : `Agora é ${p.n}`) + (S.toco && S.falta ? ` · ${S.falta}` : "") : p.fase === "votar" ? "Votação" : p.fase === "nota" ? "Resultado" : eu ? "Você está cantando" : `${p.n} está cantando`;
+    el("quem").textContent = p.fase === "chamada" ? (eu ? "É a sua vez!" : `Agora é ${p.n}`) + (S.toco && S.falta ? ` · ${S.falta}` : "") : p.fase === "votar" ? "Votação" : p.fase === "nota" ? "Resultado" : (eu ? "Você está cantando" : `${p.n} está cantando`) + (S.toco && p.fim ? " · votação aberta no celular" : "");
     el("musica").textContent = m.nome; el("artista").textContent = m.artista;
   } else if (tenho) {
     // tem fila, mas o palco ainda não abriu (a tela de quem criou a sala está fechada ou carregando)
@@ -259,27 +259,32 @@ function pintarControle() {
 const nPalco = () => S?.palco, cantaAqui = () => !!S?.palco && S.palco.u === banco.uid && !S.dono, daCasa = (p) => p.u === S.info?.dono;
 for (const e of todos(".r-e")) for (let i = 0; i < 5; i++) e.insertAdjacentHTML("beforeend", ic("estrela"));
 for (let i = 1; i < 6; i++) { const b = cria("button"); b.type = "button"; b.setAttribute("role", "radio"); b.innerHTML = ic("estrela"); b.setAttribute("aria-label", i + (i > 1 ? " estrelas" : " estrela")); b.onclick = () => { if (S && !S.votei) { S.escolha = i; pintarNota(); } }; el("vt-e").append(b); }
-const restam = (p) => Math.max(0, Math.ceil(CONFIG.nota.segundosVotar - (banco.agora() - p.em) / 1000));
-el("vt-ok").onclick = async () => {   // um voto só, sem troca
-  const p = nPalco(), x = S; if (!p || p.fase !== "votar" || x.votei || !x.escolha) return; x.votei = x.escolha; pintarNota();
-  try { await comPrazo(x.s.gravar({ [`aval/${p.id}/${banco.uid}`]: x.escolha })); } catch (e) { if (S === x && x.palco?.id === p.id && x.palco.fase === "votar") { x.votei = 0; pintarNota(); el("vt-s").textContent = "Não deu certo. Toque de novo."; } }
+// "fim" é a hora prevista para a música acabar: só é gravado quando faltam os últimos segundos, e é o que abre a votação
+const restam = (p) => Math.max(0, Math.ceil(p.fase === "cantando" ? (p.fim - banco.agora()) / 1000 + CONFIG.nota.segundosDepois : (p.fim ? CONFIG.nota.segundosDepois : CONFIG.nota.segundosVotar) - (banco.agora() - p.em) / 1000));
+// o banco só aceita o voto depois que a música acaba: até lá ele fica guardado no celular e sai sozinho
+async function enviarVoto() {
+  const x = S, p = x?.palco; if (!p || p.fase !== "votar" || !x.votei || x.enviado === p.id) return; x.enviado = p.id;
+  try { await comPrazo(x.s.gravar({ [`aval/${p.id}/${banco.uid}`]: x.votei })); } catch (e) { if (S === x && x.palco?.id === p.id && x.palco.fase === "votar") { x.votei = 0; x.enviado = ""; pintarNota(); el("vt-s").textContent = "Não deu certo. Toque de novo."; } }
+}
+el("vt-ok").onclick = () => {   // um voto só, sem troca
+  const p = nPalco(), x = S; if (!p || !(p.fase === "votar" || (p.fase === "cantando" && p.fim)) || x.votei || !x.escolha) return; x.votei = x.escolha; pintarNota();
 };
-const fecharVotacao = () => { el("votacao").hidden = true; if (S) S.fechouVoto = S.palco ? S.palco.id + S.palco.fase : ""; };
+const fecharVotacao = () => { el("votacao").hidden = true; if (S) S.fechouVoto = S.palco ? S.palco.id + S.palco.fase : ""; if (S.votei && S.palco) S.fechouVoto = S.palco.id + "votei"; };
 el("votacao-x").onclick = fecharVotacao; el("votar-aqui").onclick = () => { S.fechouVoto = ""; pintarNota(); };
 let relogioVoto = 0;
 function pintarNota() {
-  const p = S.palco, votar = p?.fase === "votar", res = p?.fase === "nota", on = votar || res, eu = cantaAqui(), plateia = on && !S.dono, modal = el("votacao");
+  const p = S.palco, eu = cantaAqui(), antes = p?.fase === "cantando" && !!p.fim && !S.dono && !eu, votar = p?.fase === "votar" || antes, res = p?.fase === "nota", on = votar || res, plateia = on && !S.dono, modal = el("votacao");
   if (S.vezVoto !== (p?.id || "")) { S.vezVoto = p?.id || ""; S.escolha = S.votei = 0; }
   el("nota").hidden = !on; clearInterval(relogioVoto);
   if (!on) { pararRevelar(); modal.hidden = true; return; }
-  const abre = plateia && !(votar && eu) && S.fechouVoto !== p.id + p.fase;
+  const abre = plateia && !(votar && eu) && S.fechouVoto !== p.id + p.fase && !(votar && S.fechouVoto === p.id + "votei");
   if (abre && modal.hidden) { if (document.activeElement) document.activeElement.blur(); modal.hidden = false; } else if (!abre) modal.hidden = true;
   el("vt-voto").hidden = !votar; el("vt-res").hidden = !votar ? false : true; el("votar-aqui").hidden = !(votar && plateia && !eu && !S.votei);
   if (votar) {
-    pararRevelar(); el("vt-t").textContent = `Que nota ${p.n} merece?`; el("vt-m").textContent = musica(p.m).nome; const n = S.votei || S.escolha || 0;
+    enviarVoto(); pararRevelar(); el("vt-t").textContent = `Que nota ${p.n} merece?`; el("vt-m").textContent = musica(p.m).nome; const n = S.votei || S.escolha || 0;
     [...el("vt-e").children].forEach((b, i) => { b.classList.toggle("on", i < n); b.setAttribute("aria-checked", i + 1 === n); b.disabled = !!S.votei; }); el("vt-ok").hidden = !!S.votei; el("vt-ok").disabled = !n;
     const t = el("nota"); t.dataset.passo = "votar"; t.querySelector(".r-t").textContent = eu ? "A plateia está votando" : `Que nota ${p.n} merece?`;
-    const seg = () => { if (!S || S.palco !== p) return clearInterval(relogioVoto); const r = restam(p); el("vt-s").textContent = S.votei ? "Voto enviado! Aguarde a nota." : `Vote em até ${r} s`; t.querySelector(".r-s").textContent = eu ? `Sua nota sai em até ${r} s` : S.dono ? `Vote pelo celular · ${r}` : S.votei ? "Voto enviado! Aguarde a nota." : ""; t.querySelector(".r-d").textContent = S.toco && S.aptos ? `${S.votaram || 0} de ${S.aptos} votaram` : ""; };
+    const seg = () => { if (!S || S.palco !== p) return clearInterval(relogioVoto); const r = restam(p), ja = antes ? "Voto guardado! A nota sai no fim da música." : "Voto enviado! Aguarde a nota."; el("vt-s").textContent = S.votei ? ja : `Vote em até ${r} s`; t.querySelector(".r-s").textContent = eu ? `Sua nota sai em até ${r} s` : S.dono ? `Vote pelo celular · ${r}` : S.votei ? ja : ""; t.querySelector(".r-d").textContent = S.toco && S.aptos ? `${S.votaram || 0} de ${S.aptos} votaram` : ""; };
     seg(); relogioVoto = setInterval(seg, 500); return;
   }
   revelar(p);
@@ -489,6 +494,14 @@ async function proxima() {
 }
 el("comecar").onclick = comecar; // pulou só o finzinho: ainda tem nota. Pulou no começo: vai direto para a próxima
 el("pular").onclick = () => { const p = S?.palco; if (!S?.dono) return; if (p && p.fase === "cantando" && banco.agora() - p.em >= CONFIG.nota.segundosParaValer * 1000) acabou(); else if (p?.fase === "votar") darResultado(); else proxima(); };
+
+// quando faltam os últimos segundos, avisa a sala a que horas a música acaba: os celulares abrem a votação
+setInterval(() => {
+  const p = S?.palco; if (!S?.dono || !S.toco || p?.fase !== "cantando" || p.pausa || !videoAtual) return;
+  let total = 0, falta = 0; try { total = player.getDuration(); falta = total - player.getCurrentTime(); } catch (e) { return; }
+  if (!(total >= 60 && falta > 0 && falta <= CONFIG.nota.segundosAntes)) return;
+  const fim = Math.round(banco.agora() + falta * 1000); if (!p.fim || Math.abs(p.fim - fim) > 4000) S.s.gravar({ "palco/fim": fim }).catch(() => {});
+}, 1000);
 
 /* ---------- vídeo do YouTube ---------- */
 let YTok = null, player = null, videoAtual = null;
