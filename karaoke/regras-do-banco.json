@@ -38,10 +38,18 @@
         ".write": "auth != null && $sala.matches(/^[A-Z2-9]{4}$/) && (data.child('info/dono').val() === auth.uid || ((!data.exists() || data.child('info/criada').val() < now - 86400000) && newData.child('info/dono').val() === auth.uid))",
         "info": {
           ".validate": "newData.hasChildren(['dono', 'criada'])",
-          "dono": { ".validate": "newData.isString() && newData.val().length < 60" },
-          "criada": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
-          "tela": { ".validate": "newData.isString() && newData.val().length < 40" },
-          "$x": { ".validate": false }
+          "dono": {
+            ".validate": "newData.isString() && newData.val().length < 60"
+          },
+          "criada": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+          },
+          "tela": {
+            ".validate": "newData.isString() && newData.val().length < 40"
+          },
+          "$x": {
+            ".validate": false
+          }
         },
         "nomes": {
           "$nome": {
@@ -53,20 +61,36 @@
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/info').exists()",
             ".validate": "newData.hasChildren(['nome', 'entrou'])",
-            "nome": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12" },
-            "entrou": { ".validate": "newData.isNumber()" },
-            "saiu": { ".validate": "newData.isNumber()" },
-            "$x": { ".validate": false }
+            "nome": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+            },
+            "entrou": {
+              ".validate": "newData.isNumber()"
+            },
+            "saiu": {
+              ".validate": "newData.isNumber()"
+            },
+            "$x": {
+              ".validate": false
+            }
           }
         },
         "fila": {
           "$item": {
             ".write": "auth != null && root.child('salas/' + $sala + '/pessoas/' + auth.uid).exists() && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && !newData.exists()))",
             ".validate": "$item.length < 24 && newData.hasChildren(['m', 'n', 'u'])",
-            "m": { ".validate": "newData.isString() && newData.val().length < 60" },
-            "n": { ".validate": "newData.isString() && newData.val().length <= 12" },
-            "u": { ".validate": "newData.isString() && newData.val().length < 60" },
-            "$x": { ".validate": false }
+            "m": {
+              ".validate": "newData.isString() && newData.val().length < 60"
+            },
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "u": {
+              ".validate": "newData.isString() && newData.val().length < 60"
+            },
+            "$x": {
+              ".validate": false
+            }
           }
         },
         "palco": {
@@ -77,6 +101,152 @@
             "$uid": {
               ".write": "auth != null && auth.uid === $uid && root.child('salas/' + $sala + '/palco/id').val() === $vez",
               ".validate": "newData.isString() && newData.val().matches(/^(amei|fogo|chopp|tomate)$/)"
+            }
+          }
+        }
+      }
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "bar": {
+      "aberta": {
+        ".read": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins/' + auth.uid).val() === true",
+        ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{4}$/)"
+      },
+      "leads": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['nome', 'zap', 'quando'])",
+          "nome": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+          },
+          "zap": {
+            ".validate": "newData.isString() && newData.val().matches(/^[1-9][0-9]9[0-9]{8}$/)"
+          },
+          "origem": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "quando": {
+            ".validate": "newData.val() === now"
+          },
+          "$x": {
+            ".validate": false
+          }
+        }
+      },
+      "salas": {
+        "$sala": {
+          ".read": "auth != null",
+          ".write": "auth != null && $sala.matches(/^[A-Z2-9]{4}$/) && root.child('admins/' + auth.uid).val() === true",
+          "info": {
+            ".validate": "newData.hasChildren(['dono', 'criada'])",
+            "dono": {
+              ".validate": "newData.isString() && newData.val().length < 60"
+            },
+            "criada": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "tela": {
+              ".validate": "newData.isString() && newData.val().length < 40"
+            },
+            "telaOn": {
+              ".validate": "newData.isString() && newData.val().length < 40"
+            },
+            "$x": {
+              ".validate": false
+            }
+          },
+          "nomes": {
+            "$nome": {
+              ".write": "auth != null && root.child('bar/salas/' + $sala + '/info').exists() && (!data.exists() || data.val() === auth.uid || !root.child('bar/salas/' + $sala + '/pessoas/' + data.val()).exists() || root.child('bar/salas/' + $sala + '/pessoas/' + data.val() + '/saiu').val() < now - 600000)",
+              ".validate": "newData.isString() && newData.val() === auth.uid && $nome.length <= 12"
+            }
+          },
+          "pessoas": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('bar/salas/' + $sala + '/info').exists()",
+              ".validate": "newData.hasChildren(['nome', 'entrou'])",
+              "nome": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12"
+              },
+              "entrou": {
+                ".validate": "newData.isNumber()"
+              },
+              "saiu": {
+                ".validate": "newData.isNumber()"
+              },
+              "$x": {
+                ".validate": false
+              }
+            }
+          },
+          "fila": {
+            "$item": {
+              ".write": "auth != null && root.child('bar/salas/' + $sala + '/pessoas/' + auth.uid).exists() && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.child('u').val() === auth.uid && !newData.exists()))",
+              ".validate": "$item.length < 24 && newData.hasChildren(['m', 'n', 'u'])",
+              "m": {
+                ".validate": "newData.isString() && newData.val().length < 60"
+              },
+              "n": {
+                ".validate": "newData.isString() && newData.val().length <= 12"
+              },
+              "u": {
+                ".validate": "newData.isString() && newData.val().length < 60"
+              },
+              "casa": {
+                ".validate": "newData.val() === true && root.child('admins/' + auth.uid).val() === true"
+              },
+              "$x": {
+                ".validate": false
+              }
+            }
+          },
+          "palco": {
+            ".validate": "newData.hasChildren(['id', 'm', 'n', 'u', 'fase', 'em'])"
+          },
+          "reac": {
+            "$vez": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && root.child('bar/salas/' + $sala + '/palco/id').val() === $vez && newData.exists()",
+                "$tipo": {
+                  ".validate": "$tipo.matches(/^(amei|fogo|chopp)$/) && newData.isNumber() && newData.val() % 1 === 0 && newData.val() > 0 && newData.val() < 5000 && (!data.exists() || newData.val() >= data.val())"
+                }
+              }
+            }
+          },
+          "aval": {
+            "$vez": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('bar/salas/' + $sala + '/palco/id').val() === $vez && root.child('bar/salas/' + $sala + '/palco/fase').val() === 'votar' && root.child('bar/salas/' + $sala + '/palco/u').val() !== auth.uid && root.child('bar/salas/' + $sala + '/pessoas/' + auth.uid).exists()",
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+              }
+            }
+          },
+          "tomate": {
+            "$vez": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && root.child('bar/salas/' + $sala + '/pessoas/' + auth.uid).exists() && root.child('bar/salas/' + $sala + '/palco/id').val() === $vez && root.child('bar/salas/' + $sala + '/palco/fase').val() === 'cantando' && newData.exists()",
+                ".validate": "newData.hasChildren(['n', 'em']) && newData.child('em').val() === now && ((!data.exists() && newData.child('n').val() === 1) || (newData.child('n').val() === data.child('n').val() + 1 && now - data.child('em').val() >= 2500))",
+                "n": {
+                  ".validate": "newData.isNumber()"
+                },
+                "em": {
+                  ".validate": "newData.isNumber()"
+                },
+                "$x": {
+                  ".validate": false
+                }
+              }
+            }
+          },
+          "voz": {
+            "$vez": {
+              ".write": "auth != null && !data.exists() && newData.exists() && root.child('bar/salas/' + $sala + '/palco/id').val() === $vez && root.child('bar/salas/' + $sala + '/palco/u').val() === auth.uid && root.child('bar/salas/' + $sala + '/palco/fase').val() === 'votar'",
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
             }
           }
         }

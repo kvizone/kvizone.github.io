@@ -1,5 +1,5 @@
-import { CONFIG } from "./config.js?v=2";
-import { conectar, salaVale } from "./banco.js?v=2";
+import { CONFIG } from "./config.js?v=3";
+import { conectar, salaVale } from "./banco.js?v=3";
 import { gataViva } from "./gata-viva.js?v=1";
 import { soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./contato.js?v=1";
 

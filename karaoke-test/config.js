@@ -12,7 +12,14 @@ export const CONFIG = {
   },
   segundosTomate: 3,            // intervalo entre um tomate e outro (também está nas regras do banco)
   maxReacoes: 20,               // no ranking, cada pessoa conta até 20 reações por música
-  // Banco deste bar (Firebase > Realtime Database), separado do karaokê da PRISMO.
+  // Banco deste bar (Firebase > Realtime Database).
   // Sem apiKey, tudo funciona só entre abas do mesmo navegador (serve para testar).
-  firebase: { apiKey: "", authDomain: "", databaseURL: "", projectId: "", appId: "" },
+  // Por enquanto usa o mesmo projeto do karaokê da PRISMO, em uma gaveta só dele (bar/). Para mudar de projeto, troque só estas linhas.
+  firebase: {
+    apiKey: "AIzaSyC8DdxbFktz7Vb_3R06ZVil8xNP_VIpslk",
+    authDomain: "prismo-karaoke.firebaseapp.com",
+    databaseURL: "https://prismo-karaoke-default-rtdb.firebaseio.com",
+    projectId: "prismo-karaoke",
+    appId: "1:136544228360:web:c6403b417ae2d92cad2dbd",
+  },
 };

@@ -1,7 +1,7 @@
 // Conversa com o banco. Mesma interface nos dois casos:
 //   Firebase Realtime Database (de verdade) ou o próprio navegador (teste, sem configuração).
 // sala.ler(caminho) · sala.ouvir(caminho, fn) · sala.gravar({caminho: valor ou null}) · sala.pegarNome(chave) · sala.presenca(caminho)
-import { CONFIG } from "./config.js?v=2";
+import { CONFIG } from "./config.js?v=3";
 
 const DIA = 86400000, ESPERA_NOME = 600000;   // sala vale 1 dia; o nome de quem sumiu fica guardado por 10 min
 export const salaVale = (info, agora) => !!info && agora - info.criada < DIA;
@@ -25,12 +25,12 @@ async function conectarFirebase() {
     hora: () => D.serverTimestamp(), uid, agora, admin, conta: !auth.currentUser.isAnonymous,
     entrarConta: (email, senha) => U.signInWithEmailAndPassword(auth, email, senha), sairConta: () => U.signOut(auth),
     // código da sala aberta agora: é por aqui que o segundo aparelho do administrador acha a sala
-    aberta: { ler: async () => (await D.get(D.ref(db, "aberta"))).val(), ouvir: (fn) => D.onValue(D.ref(db, "aberta"), (s) => fn(s.val()), () => {}), gravar: (c) => D.set(D.ref(db, "aberta"), c) },
-    lead: (x) => D.set(D.ref(db, "leads/" + uid), { ...x, quando: D.serverTimestamp() }),
+    aberta: { ler: async () => (await D.get(D.ref(db, "bar/aberta"))).val(), ouvir: (fn) => D.onValue(D.ref(db, "bar/aberta"), (s) => fn(s.val()), () => {}), gravar: (c) => D.set(D.ref(db, "bar/aberta"), c) },
+    lead: (x) => D.set(D.ref(db, "bar/leads/" + uid), { ...x, quando: D.serverTimestamp() }),
     // um voto por pessoa em cada vídeo: "bom" ou "ruim-" com as letras dos motivos
     votos: (v) => ({ ouvir: (fn) => D.onValue(D.ref(db, "votos/" + v), (s) => fn(s.val() || {}), () => fn({})), gravar: (t) => D.set(D.ref(db, `votos/${v}/${uid}`), t) }),
     sala(c) {
-      const r = (p) => D.ref(db, "salas/" + c + (p ? "/" + p : ""));
+      const r = (p) => D.ref(db, "bar/salas/" + c + (p ? "/" + p : ""));
       return {
         ler: async (p) => (await D.get(r(p))).val(),
         ouvir: (p, fn) => D.onValue(r(p), (s) => fn(s.val()), () => fn(null)),
