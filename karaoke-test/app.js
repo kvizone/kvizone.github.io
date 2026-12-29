@@ -3,7 +3,7 @@ import { conectar, salaVale } from "./banco.js?v=2";
 import { gataViva } from "./gata-viva.js?v=1";
 import { soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./contato.js?v=1";
 
-import { criarRanking } from "./ranking.js?v=1";
+import { criarRanking } from "./ranking.js?v=2";
 import { temMicrofone, pedirPermissao, ouvirVoz } from "./voz.js?v=1";
 
 const el = (id) => document.getElementById(id), todos = (s) => document.querySelectorAll(s);
