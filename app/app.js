@@ -450,7 +450,8 @@ function fecharJogo(voltar = true) {
 }
 addEventListener('message', (e) => {
   if (e.origin !== location.origin) return; if (e.data === 'maquina:fechar') return fecharJogo();
-  if (e.data === 'maquina:colecao' && $('#jogo')) { fecharJogo(); abaCol = 'bichinhos'; setTimeout(() => ir('colecao'), 160); return; }
+  // abre a coleção só depois que o histórico do celular voltou, senão a tela pisca e volta para o início
+  if (e.data === 'maquina:colecao' && $('#jogo')) { let foi = false; const f = () => { if (foi) return; foi = true; abaCol = 'bichinhos'; ir('colecao'); }; addEventListener('popstate', () => setTimeout(f), { once: true }); setTimeout(f, 700); fecharJogo(); return; }
   if (e.source !== $('#jogo iframe')?.contentWindow || !e.data?.prismo) return;
   if (e.data.prismo === 'venceu-gata') ganhar('gata');
   if (e.data.prismo === 'evidencias' && ler('app-prismo-evidencias') !== e.data.vez) { guardar('app-prismo-evidencias', e.data.vez); ganhar('evidencias'); }
