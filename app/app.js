@@ -286,7 +286,7 @@ const RANKS = {
   Miaudoku: { id: 'miaudoku', p: 'mes', n: 1, f: tempoP }, 'Campo Minado': { id: 'campo-minado', p: 'mes', n: 1, f: tempoP }, 'Campo Miado': { id: 'campo-miado', p: 'mes', n: 1, f: tempoP }, Flechinha: { id: 'flechinha', p: 'semana' }, 'Chora, Hermano!': { id: 'chora-hermano', p: 'semana' },
 };
 const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP }, Ladrilho: { id: 'ladrilho-desafio', p: 'dia', f: tempoP }, 'Linguiça': { id: 'linguica-desafio', p: 'dia', f: tempoP }, Soneca: { id: 'soneca', p: 'mes' }, Jujuba: { id: 'jujuba', p: 'mes' }, Borboleta: { id: 'borboleta', p: 'mes', f: tempoP }, Chiclete: { id: 'chiclete', p: 'mes' }, 'Cobogó': { id: 'cobogo', p: 'mes' }, 'Bololô': { id: 'bololo', p: 'mes' }, 'Fry Fly': { id: 'fry-fly-fases', p: 'mes', f: (p) => p + (p === 1 ? ' fase' : ' fases') }, 'Toc da gata': { id: 'toc-da-gata', p: 'mes' }, 'Purr Ball': { id: 'purr-ball', p: 'mes' }, 'Buuuuuh!': { id: 'buuuuuh', p: 'mes', f: (p) => p > 50 ? 'escapou' : 'fase ' + p },
-  Tuntum: { id: 'tuntum', p: 'mes' } };
+};
 const EASY_POR_URL = { '/jogos/tetris2/': { id: 'tetris2', p: 'mes' } };
 // favoritos primeiro, depois em ordem alfabética
 const listaRank = () => todos().map((j) => { const r = j.easy ? EASY_POR_URL[chaveJogo(j)] || RANKS_EASY[j.nome] : RANKS[j.nome]; return r && { j, ...r }; }).filter(Boolean).sort((a, b) => ehFav(b.j) - ehFav(a.j));
