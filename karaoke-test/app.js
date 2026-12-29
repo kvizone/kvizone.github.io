@@ -536,12 +536,18 @@ function maisLista() {
   ul.append(...achadas.slice(i, i + 60).map((m) => { const li = cria("li", "item"), d = cria("div"), b = cria("button", "quadrado"); li.dataset.m = m.id; d.append(cria("b", "", m.nome), cria("small", "", m.artista)); b.type = "button"; b.onclick = () => pedir(m); li.append(d, b); return li; })); marcarLista();
 }
 el("lista").addEventListener("scroll", () => { const u = el("lista"); if (u.scrollHeight - u.scrollTop - u.clientHeight < 900) maisLista(); }, { passive: true });
+// uma música não repete enquanto está tocando ou esperando na fila
+const tocandoAgora = (id) => !!S?.palco && S.palco.m === id && (S.palco.fase === "chamada" || S.palco.fase === "cantando");
 function marcarLista() {
   const na = new Set(S ? S.fila.map((f) => f.m) : []);
-  for (const li of el("lista").children) { const b = li.lastChild, foi = na.has(li.dataset.m); if (!li.dataset.m || (b.dataset.f === String(foi))) continue; b.dataset.f = foi; b.classList.toggle("foi", foi); b.innerHTML = ic(foi ? "i-ok" : "i-mais"); b.setAttribute("aria-label", (foi ? "Já está na fila: " : "Colocar na fila: ") + musica(li.dataset.m).nome); }
+  for (const li of el("lista").children) {
+    const id = li.dataset.m; if (!id) continue; const estado = tocandoAgora(id) ? "Tocando agora" : na.has(id) ? "Já está na fila" : "", b = li.lastChild; if (b.dataset.f === estado) continue;
+    const m = musica(id); b.dataset.f = estado; b.classList.toggle("foi", !!estado); b.innerHTML = ic(estado ? "i-ok" : "i-mais"); b.setAttribute("aria-label", (estado ? estado + ": " : "Colocar na fila: ") + m.nome);
+    li.classList.toggle("presa", !!estado); li.querySelector("small").textContent = estado ? `${estado} · ${m.artista}` : m.artista;
+  }
 }
 async function pedir(m, certeza) {
-  if (!S || S.pedindo) return; if (S.fila.some((f) => f.m === m.id)) return recado("Essa já está na fila.");
+  if (!S || S.pedindo) return; if (tocandoAgora(m.id)) return recado("Essa está tocando agora. Escolha outra.", true); if (S.fila.some((f) => f.m === m.id)) return recado("Essa já está na fila. Escolha outra.", true);
   // nada de duas seguidas: a última da fila (ou quem está cantando, se a fila estiver vazia) não pode ser você
   const ult = S.fila.at(-1) || S.palco; if (!S.dono && ult && ult.u === banco.uid) return recado("Você não pode colocar duas seguidas. Espere outra pessoa escolher.", true);
   if (ehEvidencias(m) && !certeza) return perguntar(m); S.pedindo = true;
