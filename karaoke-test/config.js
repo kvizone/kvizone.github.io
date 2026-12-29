@@ -5,9 +5,9 @@ export const CONFIG = {
   endereco: "prismo.space/karaoke-test",
   nota: {
     segundosAntes: 30,          // a votação abre no celular quando falta isto para a música acabar
-    segundosDepois: 20,         // e continua aberta por mais isto depois do fim (fecha antes se todos votarem)
-    segundosVotar: 30,          // quando a música é pulada antes da votação abrir
-    segundosMostrar: 13,        // resultado na tela
+    segundosDepois: 10,         // e continua aberta por mais isto depois do fim (fecha antes se todos votarem)
+    segundosVotar: 15,          // quando a música é pulada antes da votação abrir
+    segundosMostrar: 10,        // resultado na tela, já chamando quem canta a seguir
     segundosParaValer: 90,      // se o administrador pular antes disso, a música não conta
     minimoVotos: 3,             // com menos votos a nota aparece, mas não entra no ranking
     pesoVoz: .2,                // só quando o celular de quem canta estiver ouvindo; o resto é da plateia

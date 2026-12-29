@@ -221,7 +221,7 @@
           "aval": {
             "$vez": {
               "$uid": {
-                ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('bar/salas/' + $sala + '/palco/id').val() === $vez && root.child('bar/salas/' + $sala + '/palco/fase').val() === 'votar' && root.child('bar/salas/' + $sala + '/palco/u').val() !== auth.uid && root.child('bar/salas/' + $sala + '/pessoas/' + auth.uid).exists()",
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('bar/salas/' + $sala + '/palco/id').val() === $vez && (root.child('bar/salas/' + $sala + '/palco/fase').val() === 'votar' || (root.child('bar/salas/' + $sala + '/palco/fase').val() === 'cantando' && root.child('bar/salas/' + $sala + '/palco/fim').exists())) && root.child('bar/salas/' + $sala + '/palco/u').val() !== auth.uid && root.child('bar/salas/' + $sala + '/pessoas/' + auth.uid).exists()",
                 ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
               }
             }

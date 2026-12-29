@@ -325,3 +325,7 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 /* setas do administrador para mudar a ordem da fila */
 .setas { display: flex; flex: none; gap: 4px; } .setas button { width: 34px; height: 38px; display: grid; place-items: center; border-radius: 9px; background: var(--papel2); color: var(--preto); } .setas button:disabled { opacity: .3; }
 .setas svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* quem canta a seguir, junto com a nota */
+.r-p { font-size: calc(var(--s) * .9); font-weight: 800; padding: .45em .9em; border-radius: 10px; background: var(--creme); color: var(--preto); max-width: 100%; overflow-wrap: anywhere; } .r-p:empty { display: none; }
+@container (max-height: 260px) { #nota .r-p { display: none; } }   /* no celular não cabe: a fila já aparece logo abaixo */

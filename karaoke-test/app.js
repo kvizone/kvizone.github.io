@@ -1,5 +1,5 @@
-import { CONFIG } from "./config.js?v=4";
-import { conectar, salaVale } from "./banco.js?v=4";
+import { CONFIG } from "./config.js?v=5";
+import { conectar, salaVale } from "./banco.js?v=5";
 import { gataViva } from "./gata-viva.js?v=1";
 import { soNumeros, bonito, conferir, zapGuardado, anotar, enviar } from "./contato.js?v=1";
 
@@ -261,10 +261,13 @@ for (const e of todos(".r-e")) for (let i = 0; i < 5; i++) e.insertAdjacentHTML(
 for (let i = 1; i < 6; i++) { const b = cria("button"); b.type = "button"; b.setAttribute("role", "radio"); b.innerHTML = ic("estrela"); b.setAttribute("aria-label", i + (i > 1 ? " estrelas" : " estrela")); b.onclick = () => { if (S && !S.votei) { S.escolha = i; pintarNota(); } }; el("vt-e").append(b); }
 // "fim" é a hora prevista para a música acabar: só é gravado quando faltam os últimos segundos, e é o que abre a votação
 const restam = (p) => Math.max(0, Math.ceil(p.fase === "cantando" ? (p.fim - banco.agora()) / 1000 + CONFIG.nota.segundosDepois : (p.fim ? CONFIG.nota.segundosDepois : CONFIG.nota.segundosVotar) - (banco.agora() - p.em) / 1000));
-// o banco só aceita o voto depois que a música acaba: até lá ele fica guardado no celular e sai sozinho
+// o voto sai na hora. Se não der (internet, por exemplo), fica guardado no celular e tenta de novo quando a música acabar
 async function enviarVoto() {
-  const x = S, p = x?.palco; if (!p || p.fase !== "votar" || !x.votei || x.enviado === p.id) return; x.enviado = p.id;
-  try { await comPrazo(x.s.gravar({ [`aval/${p.id}/${banco.uid}`]: x.votei })); } catch (e) { if (S === x && x.palco?.id === p.id && x.palco.fase === "votar") { x.votei = 0; x.enviado = ""; pintarNota(); el("vt-s").textContent = "Não deu certo. Toque de novo."; } }
+  const x = S, p = x?.palco, chave = p && p.id + p.fase; if (!p || !x.votei || x.recebido === p.id || x.enviado === chave || x.enviando2) return; x.enviado = chave; x.enviando2 = true;
+  const c = `aval/${p.id}/${banco.uid}`, n = x.votei; let ok = false;
+  try { await comPrazo(x.s.gravar({ [c]: n })); ok = true; } catch (e) { ok = (await comPrazo(x.s.ler(c)).catch(() => null)) === n; }
+  x.enviando2 = false; if (S !== x || x.palco?.id !== p.id) return; if (ok) { x.recebido = p.id; return pintarNota(); }
+  if (x.palco.fase !== p.fase) return enviarVoto(); if (p.fase === "votar") { x.votei = 0; x.enviado = ""; pintarNota(); el("vt-s").textContent = "Não deu certo. Toque de novo."; }
 }
 el("vt-ok").onclick = () => {   // um voto só, sem troca
   const p = nPalco(), x = S; if (!p || !(p.fase === "votar" || (p.fase === "cantando" && p.fim)) || x.votei || !x.escolha) return; x.votei = x.escolha; pintarNota();
@@ -272,7 +275,15 @@ el("vt-ok").onclick = () => {   // um voto só, sem troca
 const fecharVotacao = () => { el("votacao").hidden = true; if (S) S.fechouVoto = S.palco ? S.palco.id + S.palco.fase : ""; if (S.votei && S.palco) S.fechouVoto = S.palco.id + "votei"; };
 el("votacao-x").onclick = fecharVotacao; el("votar-aqui").onclick = () => { S.fechouVoto = ""; pintarNota(); };
 let relogioVoto = 0;
+// enquanto a nota aparece, a próxima pessoa já é chamada: assim a música seguinte entra direto
+function chamarSeguinte() {
+  const x = S, p = x.palco, f = (p?.fase === "votar" || p?.fase === "nota") && x.fila[0], e = el("nota").querySelector(".r-p");
+  e.textContent = f && p.fase === "nota" ? `A seguir: ${f.n}, com ${musica(f.m).nome}` + (x.toco && x.falta ? ` · ${x.falta}` : "") : "";
+  if (!f || p.fase !== "nota") x.anuncio = null; else if (x.anuncio?.id !== f.id) x.anuncio = { id: f.id, em: Date.now() };
+  if (f && f.u === banco.uid && !x.dono && x.avisei !== f.id) { x.avisei = f.id; recado("Você canta a seguir! Vá para o microfone."); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+}
 function pintarNota() {
+  chamarSeguinte();
   const p = S.palco, eu = cantaAqui(), antes = p?.fase === "cantando" && !!p.fim && !S.dono && !eu, votar = p?.fase === "votar" || antes, res = p?.fase === "nota", on = votar || res, plateia = on && !S.dono, modal = el("votacao");
   if (S.vezVoto !== (p?.id || "")) { S.vezVoto = p?.id || ""; S.escolha = S.votei = 0; }
   el("nota").hidden = !on; clearInterval(relogioVoto);
@@ -284,7 +295,7 @@ function pintarNota() {
     enviarVoto(); pararRevelar(); el("vt-t").textContent = `Que nota ${p.n} merece?`; el("vt-m").textContent = musica(p.m).nome; const n = S.votei || S.escolha || 0;
     [...el("vt-e").children].forEach((b, i) => { b.classList.toggle("on", i < n); b.setAttribute("aria-checked", i + 1 === n); b.disabled = !!S.votei; }); el("vt-ok").hidden = !!S.votei; el("vt-ok").disabled = !n;
     const t = el("nota"); t.dataset.passo = "votar"; t.querySelector(".r-t").textContent = eu ? "A plateia está votando" : `Que nota ${p.n} merece?`;
-    const seg = () => { if (!S || S.palco !== p) return clearInterval(relogioVoto); const r = restam(p), ja = antes ? "Voto guardado! A nota sai no fim da música." : "Voto enviado! Aguarde a nota."; el("vt-s").textContent = S.votei ? ja : `Vote em até ${r} s`; t.querySelector(".r-s").textContent = eu ? `Sua nota sai em até ${r} s` : S.dono ? `Vote pelo celular · ${r}` : S.votei ? ja : ""; t.querySelector(".r-d").textContent = S.toco && S.aptos ? `${S.votaram || 0} de ${S.aptos} votaram` : ""; };
+    const seg = () => { if (!S || S.palco !== p) return clearInterval(relogioVoto); const r = restam(p), ja = antes ? "Voto registrado! A nota sai no fim da música." : "Voto registrado! Aguarde a nota."; el("vt-s").textContent = S.votei ? ja : antes ? "A nota sai no fim da música." : `Vote em até ${r} s`; t.querySelector(".r-s").textContent = eu ? `Sua nota sai em até ${r} s` : S.dono ? `Vote pelo celular · ${r}` : S.votei ? ja : ""; t.querySelector(".r-d").textContent = S.toco && S.aptos ? `${S.votaram || 0} de ${S.aptos} votaram` : ""; };
     seg(); relogioVoto = setInterval(seg, 500); return;
   }
   revelar(p);
@@ -459,7 +470,7 @@ function conduzir() {
     pararVideo(); S.falta = CONFIG.segundosChamada; pintar();
     S.relogio = setInterval(() => { if (!S) return; S.falta--; if (S.falta <= 0) comecar(); else pintar(); }, 1000);
   } else if (p.fase === "votar") { pararVideo(); ouvirVotacao(p); contar(Math.max(1, restam(p)), darResultado); }
-  else if (p.fase === "nota") { pararVideo(); contar(p.votos ? CONFIG.nota.segundosMostrar : 6, proxima); }
+  else if (p.fase === "nota") { pararVideo(); contar(p.votos || S.fila.length ? CONFIG.nota.segundosMostrar : 6, proxima); }
   else tocar(p);
 }
 function contar(seg, fim) { S.falta = seg; pintar(); S.relogio = setInterval(() => { if (!S) return; S.falta--; if (S.falta <= 0) { clearInterval(S.relogio); fim(); } else pintar(); }, 1000); }
@@ -468,7 +479,7 @@ async function acabou() { const p = S?.palco; if (!p || p.fase !== "cantando") r
 function ouvirVotacao(p) {
   const x = S; x.pararVotos?.(); x.votos = {}; const ve = () => { if (S !== x || x.palco?.id !== p.id || x.palco.fase !== "votar") { x.pararVotos?.(); x.pararVotos = null; return; }
     const aptos = Object.entries(x.pessoas).filter(([u, g]) => u !== p.u && !g.saiu).map(([u]) => u), tem = Object.keys(x.votos); x.aptos = new Set([...aptos, ...tem]).size; x.votaram = tem.length;
-    if (aptos.every((u) => u in x.votos) && !x.fechando) { x.fechando = true; setTimeout(() => { x.fechando = false; if (S === x && x.palco?.id === p.id) darResultado(); }, 1200); } };
+    if (aptos.every((u) => u in x.votos) && !x.fechando) { x.fechando = true; setTimeout(() => { x.fechando = false; if (S === x && x.palco?.id === p.id) darResultado(); }, 2000); } };
   const a = x.s.ouvir("aval/" + p.id, (v) => { x.votos = v || {}; ve(); }), t = setInterval(ve, 1000); x.pararVotos = () => { a(); clearInterval(t); };
 }
 async function darResultado() {
@@ -482,18 +493,20 @@ async function darResultado() {
     await x.s.gravar({ palco: { ...p, fase: "nota", em: banco.agora(), ...r }, ["noite/" + p.id]: { u: p.u, n: p.n, m: p.m, t: m.nome, a: m.artista, em: p.id ? parseInt(p.id.slice(0, 9), 36) : banco.agora(), ...r, vale: votos >= CONFIG.nota.minimoVotos, r: dos(reac, (y) => Math.min(CONFIG.maxReacoes, Object.values(y).reduce((a, b) => a + b, 0))), tom: dos(tom, (y) => y.n || 0), ...(daCasa(p) ? { casa: true } : {}) } });
   } catch (e) { falhou(); } finally { x.apurando = false; }
 }
-async function chamar() {
+async function chamar(ja) {
   const x = S, f = x.fila[0], velho = x.palco; if (!f) return; x.chamando = true;
-  try { await x.s.gravar({ palco: { id: novoId(), m: f.m, n: f.n, u: f.u, fase: "chamada", em: banco.agora() }, ["fila/" + f.id]: null, ...(velho ? { ["reac/" + velho.id]: null, ["aval/" + velho.id]: null, ["voz/" + velho.id]: null, ["tomate/" + velho.id]: null } : {}) }); } catch (e) { falhou(); }
+  // já foi chamada durante a nota: começa direto. Se entrou na fila no último instante, tem o tempo normal para chegar ao microfone
+  const direto = ja || (velho?.fase === "nota" && x.anuncio?.id === f.id && Date.now() - x.anuncio.em > 7000);
+  try { await x.s.gravar({ palco: { id: novoId(), m: f.m, n: f.n, u: f.u, fase: direto ? "cantando" : "chamada", em: banco.agora() }, ["fila/" + f.id]: null, ...(velho ? { ["reac/" + velho.id]: null, ["aval/" + velho.id]: null, ["voz/" + velho.id]: null, ["tomate/" + velho.id]: null } : {}) }); } catch (e) { falhou(); }
   x.chamando = false;
 }
 function comecar() { if (!S || !S.palco) return; clearInterval(S.relogio); S.falta = 0; if (S.palco.fase === "chamada") S.s.gravar({ "palco/fase": "cantando", "palco/em": banco.agora(), "palco/pausa": null }).catch(falhou); }
-async function proxima() {
+async function proxima(ja) {
   if (!S || !S.dono || S.passando) return; const x = S; x.passando = true; pararVideo(); clearInterval(x.relogio);
-  try { if (x.fila.length) await chamar(); else if (x.palco) await x.s.gravar({ palco: null, ["reac/" + x.palco.id]: null, ["aval/" + x.palco.id]: null, ["voz/" + x.palco.id]: null, ["tomate/" + x.palco.id]: null }); } catch (e) { falhou(); } x.passando = false;
+  try { if (x.fila.length) await chamar(ja === true); else if (x.palco) await x.s.gravar({ palco: null, ["reac/" + x.palco.id]: null, ["aval/" + x.palco.id]: null, ["voz/" + x.palco.id]: null, ["tomate/" + x.palco.id]: null }); } catch (e) { falhou(); } x.passando = false;
 }
 el("comecar").onclick = comecar; // pulou só o finzinho: ainda tem nota. Pulou no começo: vai direto para a próxima
-el("pular").onclick = () => { const p = S?.palco; if (!S?.dono) return; if (p && p.fase === "cantando" && banco.agora() - p.em >= CONFIG.nota.segundosParaValer * 1000) acabou(); else if (p?.fase === "votar") darResultado(); else proxima(); };
+el("pular").onclick = () => { const p = S?.palco; if (!S?.dono) return; if (p && p.fase === "cantando" && banco.agora() - p.em >= CONFIG.nota.segundosParaValer * 1000) acabou(); else if (p?.fase === "votar") darResultado(); else proxima(p?.fase === "nota"); };
 
 // quando faltam os últimos segundos, avisa a sala a que horas a música acaba: os celulares abrem a votação
 setInterval(() => {
