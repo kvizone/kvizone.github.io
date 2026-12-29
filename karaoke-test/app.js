@@ -202,7 +202,7 @@ function andar() { el("proximas").firstElementChild.style.transform = `translate
 function pintarProximas() {
   const l = S.fila.slice(0, 3), chave = JSON.stringify(l.map((f) => [f.id, f.n, f.m])); if (chave === feitas) return; feitas = chave; quantas = l.length; vez = 0;
   const ol = el("proximas").firstElementChild; ol.style.transition = "none";
-  ol.replaceChildren(...(l.length ? l.map((f, i) => { const m = musica(f.m), li = cria("li"); li.append(cria("small", "", (i ? "Depois" : "A seguir") + (l.length > 1 ? ` · ${i + 1} de ${l.length}` : "")), cria("b", "", m.nome), cria("span", "", `${f.n} · ${m.artista}`)); return li; })
+  ol.replaceChildren(...(l.length ? l.map((f, i) => { const m = musica(f.m), li = cria("li"); li.append(cria("small", "", i ? "Na sequência" : "Próxima"), cria("b", "", m.nome), cria("span", "", `${f.n} · ${m.artista}`)); return li; })
     : [Object.assign(cria("li"), { textContent: "A fila está vazia. Escolha a próxima pelo QR Code." })]));
   andar(); ol.offsetWidth; ol.style.transition = "";
 }
