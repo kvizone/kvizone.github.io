@@ -5,7 +5,7 @@
 import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=30';
 import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=30';
 import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=3';
-import { capaEasy } from './capas-easy.js?v=5';
+import { capaEasy } from './capas-easy.js?v=6';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
 import { nomeNoJogo } from './nome-no-jogo.js?v=3';
@@ -46,7 +46,7 @@ const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" 
 const SUB = {
   'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
   'campo-minado': 'Ache as minas com a Pitú', 'campo-miado': 'Limpe a caixa de areia', 'cat-robot': 'Pegue pombas, fuja das IAs', 'picking-panic': 'Pedidos contra o relógio', 'life-snake': 'A cobrinha clássica', flechinha: 'Arco, flecha e balões', 'perdidos-no-espaco': 'Mímica em grupo', 'chora-hermano': 'Defenda o gol',
-  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'purr-ball': 'Junte três gatos iguais',
+  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-escala': 'Toque as cores no ritmo', 'e-pianinho': 'Toque piano no ritmo', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'purr-ball': 'Junte três gatos iguais',
 };
 const sub = (j) => SUB[(j.easy ? 'e-' : '') + apelidoDe(j.nome)] || (j.desc || '').split('. ')[0];
 
@@ -69,13 +69,24 @@ async function buscarConteudo() {
 }
 
 // Jogos em teste: aparecem só no aplicativo, com a etiqueta "Teste". Quando o jogo ganhar card na Easy Prismy, sai daqui sozinho.
-const EM_TESTE = [{ nome: 'Purr Ball', url: '/jogos/purr-ball/', teste: true }, { nome: 'Toc da gata', url: '/jogos/toc-da-gata/', teste: true }, { nome: 'Tuntum', url: '/jogos/tuntum/', teste: true }].map((j) => j.nome === 'Purr Ball' ? { ...j, tag: '1 player' } : comCapa(j)); // o Purr Ball não é Easy Prismy
+const EM_TESTE = [{ nome: 'Purr Ball', url: '/jogos/purr-ball/', teste: true }, { nome: 'Toc da gata', url: '/jogos/toc-da-gata/', teste: true }, { nome: 'Tuntum', url: '/jogos/tuntum/', teste: true }, { nome: 'Escala', url: '/jogos/escala/', teste: true }, { nome: 'Pianinho', url: '/jogos/pianinho/', teste: true }].map((j) => j.nome === 'Purr Ball' ? { ...j, tag: '1 player' } : comCapa(j)); // o Purr Ball não é Easy Prismy
 const emTeste = () => EM_TESTE.filter((t) => ![...JOGOS, ...EASY.livre].some((j) => j.url.split('?')[0] === t.url));
 // Capas grandes no alto da tela inicial, chamando para testar os jogos, na ordem de DESTAQUES. Com mais de uma, desliza para o lado.
 // Cada uma some quando o jogo sai do teste ou da lista.
-const DESTAQUES = ['/jogos/purr-ball/', '/jogos/toc-da-gata/', '/jogos/tuntum/'];
+const DESTAQUES = ['/jogos/purr-ball/', '/jogos/toc-da-gata/', '/jogos/tuntum/', '/jogos/escala/', '/jogos/pianinho/'];
 const BLOCOS = ['#5ce1ff', '#ff622b', '#be78ff', '#3dff8f', '#2f6bff', '#ffc629'];
 const ARTE_DESTAQUE = {
+  '/jogos/escala/': () => {
+    const peca = (i, y, h, c) => `<rect x="${216 + i * 34.5}" y="${y}" width="30" height="${h}" rx="11" fill="${c}"/><g fill="#0f0b1e"><ellipse cx="${225 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/><ellipse cx="${237 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/></g>`;
+    return `<svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<rect x="${214.5 + i * 34.5}" y="-10" width="33" height="210" fill="#1d1635"/>`).join('')}<rect x="214.5" y="148" width="171" height="5" rx="2.5" fill="#fff6e6"/>${peca(0, -20, 48, '#ff2e7e')}${peca(1, 36, 48, '#ffc629')}${peca(2, 98, 50, '#5ce1ff')}${peca(3, 98, 50, '#3dff8f')}${peca(4, -20, 96, '#be78ff')}</svg>`;
+  },
+  '/jogos/pianinho/': () => {
+    // o teclado continua para a esquerda, para caber em qualquer largura
+    const brancas = Array.from({ length: 24 }, (_, i) => `<rect x="${338 - i * 46}" y="128" width="43" height="80" rx="9" fill="${i === 0 ? '#5ce1ff' : '#fff6e6'}"/>`).join('');
+    const pretas = Array.from({ length: 23 }, (_, i) => i % 7 === 3 || i % 7 === 6 ? '' : `<rect x="${322 - i * 46}" y="120" width="29" height="42" rx="7" fill="${i === 1 ? '#ff2e7e' : '#0f0b1e'}"/>`).join('');
+    const peca = (x, y, w, c) => `<rect x="${x}" y="${y}" width="${w}" height="48" rx="12" fill="${c}"/><g fill="#0f0b1e"><ellipse cx="${x + w / 2 - 8}" cy="${y + 24}" rx="4" ry="7"/><ellipse cx="${x + w / 2 + 8}" cy="${y + 24}" rx="4" ry="7"/></g>`;
+    return `<svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${brancas}${pretas}${peca(272, 60, 37, '#ff2e7e')}${peca(338, 14, 43, '#5ce1ff')}</svg>`;
+  },
   '/jogos/purr-ball/': () => '<img src="capas/purr-ball-destaque.webp?v=1" alt="">',
   '/jogos/tuntum/': () => {
     // o chão continua para a esquerda, para caber em qualquer largura
@@ -285,7 +296,7 @@ const RANKS = {
   'Xeque Miau': { id: 'xeque-miau-tempo', p: 'mes', f: tempoP }, Gatinete: { id: 'gatinete-fuga', p: 'mes' }, Blocos: { id: 'tetris', p: 'mes' }, 'Torre de Lanche': { id: 'torre-de-lanche', p: 'semana' }, 'Paciência': { id: 'paciencia', p: 'mes', f: tempoP }, 'Flap Burger': { id: 'flapburger', p: 'mes' },
   Miaudoku: { id: 'miaudoku', p: 'mes', n: 1, f: tempoP }, 'Campo Minado': { id: 'campo-minado', p: 'mes', n: 1, f: tempoP }, 'Campo Miado': { id: 'campo-miado', p: 'mes', n: 1, f: tempoP }, Flechinha: { id: 'flechinha', p: 'semana' }, 'Chora, Hermano!': { id: 'chora-hermano', p: 'semana' }, 'Purr Ball': { id: 'purr-ball', p: 'mes' },
 };
-const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP }, Ladrilho: { id: 'ladrilho-desafio', p: 'dia', f: tempoP }, 'Linguiça': { id: 'linguica-desafio', p: 'dia', f: tempoP }, Soneca: { id: 'soneca', p: 'mes' }, Jujuba: { id: 'jujuba', p: 'mes' }, Borboleta: { id: 'borboleta', p: 'mes', f: tempoP }, Chiclete: { id: 'chiclete', p: 'mes' }, 'Cobogó': { id: 'cobogo', p: 'mes' }, 'Bololô': { id: 'bololo', p: 'mes' }, 'Fry Fly': { id: 'fry-fly-fases', p: 'mes', f: (p) => p + (p === 1 ? ' fase' : ' fases') }, 'Toc da gata': { id: 'toc-da-gata', p: 'mes' }, 'Buuuuuh!': { id: 'buuuuuh', p: 'mes', f: (p) => p > 50 ? 'escapou' : 'fase ' + p },
+const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP }, Ladrilho: { id: 'ladrilho-desafio', p: 'dia', f: tempoP }, 'Linguiça': { id: 'linguica-desafio', p: 'dia', f: tempoP }, Soneca: { id: 'soneca', p: 'mes' }, Jujuba: { id: 'jujuba', p: 'mes' }, Borboleta: { id: 'borboleta', p: 'mes', f: tempoP }, Chiclete: { id: 'chiclete', p: 'mes' }, 'Cobogó': { id: 'cobogo', p: 'mes' }, 'Bololô': { id: 'bololo', p: 'mes' }, 'Fry Fly': { id: 'fry-fly-fases', p: 'mes', f: (p) => p + (p === 1 ? ' fase' : ' fases') }, 'Toc da gata': { id: 'toc-da-gata', p: 'mes' }, Escala: { id: 'escala', p: 'mes' }, Pianinho: { id: 'pianinho', p: 'mes' }, 'Buuuuuh!': { id: 'buuuuuh', p: 'mes', f: (p) => p > 50 ? 'escapou' : 'fase ' + p },
 };
 const EASY_POR_URL = { '/jogos/tetris2/': { id: 'tetris2', p: 'mes' } };
 // favoritos primeiro, depois em ordem alfabética
