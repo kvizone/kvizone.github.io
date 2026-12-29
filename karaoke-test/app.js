@@ -125,7 +125,7 @@ async function salaAberta() { const c = await comPrazo(banco.aberta.ler()); retu
 async function entrarAdmin(c) { const s = banco.sala(c), info = await comPrazo(s.ler("info")); if (S || !salaVale(info, banco.agora())) return; saiuDe = ""; abrir(c, s, "Casa", info); }
 function pintarInicio() {
   const adm = !!banco?.admin; el("inicio").classList.toggle("adm", adm); el("login").querySelector("span").textContent = adm ? "Sair da conta" : "Login";
-  el("criar").querySelector("span").textContent = adm && codAberta ? `Abrir a sala ${codAberta}` : "Criar sala"; el("entre-em").textContent = `Entre em ${CONFIG.endereco}`;
+  el("criar").querySelector("span").textContent = adm && codAberta ? `Abrir a sala ${codAberta}` : "Criar sala";
 }
 function vigiarAberta() {   // criou no computador, o celular já logado entra sozinho
   if (paraAberta) paraAberta(); paraAberta = null; codAberta = ""; if (!banco?.admin) return pintarInicio();
@@ -149,7 +149,7 @@ el("f-conta").onsubmit = async (e) => {
   ocupado = false; el("conta-ok").disabled = false;
 };
 // liga ou desliga o vídeo neste aparelho
-function tocarAqui(sim) { S.toco = sim; if (S.paraTela) S.paraTela(); S.paraTela = null; if (sim) { S.conduzindo = ""; S.paraTela = S.s.telaLigada(APARELHO); carregarYT().catch(() => {}); ouvirReac(); } else { clearInterval(S.relogio); S.falta = 0; pararVideo(); } }
+function tocarAqui(sim) { S.toco = sim; if (S.paraTela) S.paraTela(); S.paraTela = null; S.paraRk?.(); S.paraRk = null; if (sim) { if (S.dono) S.paraRk = S.s.ouvir("noite", (v) => { for (const r of rankingFixo) r.mostrar(v, banco.uid); }); S.conduzindo = ""; S.paraTela = S.s.telaLigada(APARELHO); carregarYT().catch(() => {}); ouvirReac(); } else { clearInterval(S.relogio); S.falta = 0; pararVideo(); } }
 function assumir() { if (!S?.dono || S.toco) return; S.s.gravar({ "info/tela": APARELHO }).then(() => { if (S && !S.toco) { tocarAqui(true); pintar(); conduzir(); } }).catch(falhou); }
 el("assumir").onclick = assumir; el("adm-tela").onclick = () => { fecharJanela("sair"); assumir(); }; el("adm-nao").onclick = () => fecharJanela("sair");
 el("adm-sair").onclick = () => { const x = S; if (!x) return; saiuDe = x.c; if (x.toco) x.s.gravar({ "info/telaOn": null }).catch(() => {}); fechar(); };
@@ -178,7 +178,7 @@ function abrir(c, s, nome, info) {
 // ninguém canta duas seguidas: se alguém tirar uma música e juntar duas da mesma pessoa, a segunda espera a vez de outra
 function ordenar() { const resto = [...S.crua], l = []; let ult = S.palco?.u; while (resto.length) { const i = resto.findIndex((f) => f.u !== ult || f.casa), [f] = resto.splice(Math.max(0, i), 1); l.push(f); ult = f.u; } S.fila = l; }
 function fechar(msg) {
-  if (!S) return; fecharPlacar(); S.palco = null; cuidarDaVoz(); pararRevelar(); clearInterval(relogioVoto); S.pararVotos?.(); const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); if (x.paraTela) x.paraTela(); if (!x.dono) x.s.largarPresenca("pessoas/" + banco.uid);
+  if (!S) return; fecharPlacar(); S.palco = null; cuidarDaVoz(); pararRevelar(); clearInterval(relogioVoto); S.pararVotos?.(); const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); if (x.paraTela) x.paraTela(); x.paraRk?.(); if (!x.dono) x.s.largarPresenca("pessoas/" + banco.uid);
   pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
   sairCheia(); el("sala").classList.remove("escolhendo");
   ouvirVotos(); julgar(); for (const i of ["votacao", "busca", "gente", "certeza", "motivo", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; pintarInicio(); el("codigo").value = ""; erro(""); if (msg) recado(msg);
@@ -215,7 +215,7 @@ function pintar() {
     return li;
   }));
   el("fila-vazia").hidden = S.fila.length > 0;
-  el("proxima").textContent = S.fila[0] ? `Próxima: ${S.fila[0].n}, ${musica(S.fila[0].m).nome}` : ""; el("endereco").textContent = CONFIG.endereco;
+  el("proxima").textContent = S.fila[0] ? `Próxima: ${S.fila[0].n}, ${musica(S.fila[0].m).nome}` : "";
   if (!el("busca").hidden) marcarLista();
 }
 // controles do administrador: valem no aparelho do vídeo e no outro
@@ -285,6 +285,7 @@ function cuidarDaVoz() {   // liga quando a música começa e entrega o número 
 
 /* ---------- ranking da noite: o componente está em ranking.js; aqui só abre e fecha ---------- */
 const ranking = criarRanking(el("ranking")); let paraRanking = null;
+const rankingFixo = [...todos(".rk-fixo ul")].map(criarRanking);   // o que fica sempre à vista na tela do vídeo
 function abrirPlacar() { if (!S) return; if (!el("busca").hidden) fecharBusca(); if (S.toco) scrollTo(0, 0); el("sala").classList.add("escolhendo"); paraRanking?.(); paraRanking = S.s.ouvir("noite", (v) => ranking.mostrar(v, banco.uid)); abrirJanela("placar", "placar-x"); }
 function fecharPlacar() { if (el("placar").hidden) return; paraRanking?.(); paraRanking = null; el("sala").classList.remove("escolhendo"); fecharJanela("placar"); }
 el("ver-placar").onclick = () => (el("placar").hidden ? abrirPlacar() : fecharPlacar()); el("placar-x").onclick = fecharPlacar;

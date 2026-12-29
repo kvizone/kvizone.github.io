@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="../karaoke/img/icone.png">
 <link rel="preload" href="../fonte/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=4">
+<link rel="stylesheet" href="estilo.css?v=5">
 </head>
 <body>
 <!-- ícones -->
@@ -77,8 +77,8 @@
     <div class="texto">
       <div class="qr-cartao qr-livre"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p></div><p>Código da sala</p><b id="cod-grande" class="codigo"></b>
       <div class="acoes"><button class="btn claro convidar" type="button"><svg><use href="#i-manda"/></svg>Convidar</button><button class="btn escolher" type="button"><svg><use href="#i-mais"/></svg>Escolher música</button></div>
-      <p id="entre-em"></p>
     </div>
+    <div class="rk-fixo rk-livre"><h2>Ranking da noite</h2><ul></ul></div>
   </section>
 
   <section id="show">
@@ -97,11 +97,11 @@
       <button id="assumir" class="btn claro" type="button" hidden><svg><use href="#i-tv"/></svg>Mostrar o vídeo aqui</button>
       <div id="reacoes"></div>
       <div id="escuta" hidden><button id="escuta-b" type="button" role="switch" aria-checked="false"><svg><use href="#i-mic"/></svg><span><b>Usar minha voz na nota</b><small id="escuta-t"></small></span><i></i></button></div>
-      <div id="rodape-cheia"><span id="proxima"></span><span><span id="endereco"></span><b class="codigo" id="cod-cheia"></b></span></div>
-      <div class="qr-cartao qr-cheia"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p><b class="codigo cod"></b></div>
+      <div id="rodape-cheia"><span id="proxima"></span><span><b class="codigo" id="cod-cheia"></b></span></div>
+      <div id="lado-cheia"><div class="rk-fixo rk-cheia"><h2>Ranking da noite</h2><ul></ul></div><div class="qr-cartao qr-cheia"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p><b class="codigo cod"></b></div></div>
     </div>
     <div id="fila-caixa"><h2>Fila</h2><ol id="fila"></ol><p id="fila-vazia">A fila está vazia.</p></div>
-    <div id="pe"><div class="qr-cartao qr-pe"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p><b class="codigo cod"></b></div><button class="btn claro escolher" type="button"><svg><use href="#i-mais"/></svg>Escolher música</button></div>
+    <div id="pe"><div class="rk-fixo rk-pe"><h2>Ranking da noite</h2><ul></ul></div><div class="qr-cartao qr-pe"><div class="qr" role="img" aria-label="QR Code para entrar na sala"></div><p>Escaneie para entrar</p><b class="codigo cod"></b></div><button class="btn claro escolher" type="button"><svg><use href="#i-mais"/></svg>Escolher música</button></div>
   </section>
 </div>
 
@@ -162,6 +162,6 @@
 </div></div>
 
 <p id="recado" role="status"></p>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
