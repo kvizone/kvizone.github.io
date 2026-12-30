@@ -149,7 +149,7 @@ el("f-conta").onsubmit = async (e) => {
   ocupado = false; el("conta-ok").disabled = false;
 };
 // liga ou desliga o vídeo neste aparelho
-function tocarAqui(sim) { S.toco = sim; if (S.paraTela) S.paraTela(); S.paraTela = null; S.paraRk?.(); S.paraRk = null; if (sim) { if (S.dono) S.paraRk = S.s.ouvir("noite", (v) => { for (const r of rankingFixo) r.mostrar(v, banco.uid); }); S.conduzindo = ""; S.paraTela = S.s.telaLigada(APARELHO); carregarYT().catch(() => {}); ouvirReac(); } else { clearInterval(S.relogio); S.falta = 0; pararVideo(); } }
+function tocarAqui(sim) { S.toco = sim; if (S.paraTela) S.paraTela(); S.paraTela = null; S.paraRk?.(); S.paraRk = null; if (sim) { if (S.dono) S.paraRk = S.s.ouvir("noite", (v) => { for (const r of rankingFixo) r.mostrar(v, banco.uid); }); S.conduzindo = ""; S.paraTela = S.s.telaLigada(APARELHO); carregarYT().catch(() => {}); ouvirReac(); } else { clearInterval(S.relogio); S.falta = 0; fecharPlayer(); } }
 function assumir() { if (!S?.dono || S.toco) return; S.s.gravar({ "info/tela": APARELHO }).then(() => { if (S && !S.toco) { tocarAqui(true); pintar(); conduzir(); } }).catch(falhou); }
 el("assumir").onclick = assumir; el("adm-tela").onclick = () => { fecharJanela("sair"); assumir(); }; el("adm-nao").onclick = () => fecharJanela("sair");
 el("adm-sair").onclick = () => { const x = S; if (!x) return; saiuDe = x.c; if (x.toco) x.s.gravar({ "info/telaOn": null }).catch(() => {}); fechar(); };
@@ -195,7 +195,7 @@ async function mover(id, passo) {
 }
 function fechar(msg) {
   if (!S) return; fecharPlacar(); S.palco = null; cuidarDaVoz(); pararRevelar(); clearInterval(relogioVoto); S.pararVotos?.(); const x = S; S = null; for (const p of x.paradas) p(); if (x.pararReac) x.pararReac(); clearInterval(x.relogio); if (x.paraTela) x.paraTela(); x.paraRk?.(); if (!x.dono) x.s.largarPresenca("pessoas/" + banco.uid);
-  pararVideo(); lembrar(null); history.replaceState(null, "", location.pathname);
+  fecharPlayer(); lembrar(null); history.replaceState(null, "", location.pathname);
   sairCheia(); el("sala").classList.remove("escolhendo");
   ouvirVotos(); julgar(); for (const i of ["votacao", "busca", "gente", "certeza", "motivo", "sair", "sala"]) el(i).hidden = true; el("inicio").hidden = false; pintarInicio(); el("codigo").value = ""; erro(""); if (msg) recado(msg);
 }
@@ -467,7 +467,7 @@ function conduzir() {
   if (videoAtual && p.fase === "cantando") aplicarPausa();
   if (S.conduzindo === p.id + p.fase) return; S.conduzindo = p.id + p.fase; clearInterval(S.relogio);
   if (p.fase === "chamada") {
-    pararVideo(); S.falta = CONFIG.segundosChamada; pintar();
+    pararVideo(); S.falta = CONFIG.segundosChamada; pintar(); if (navigator.userActivation && !navigator.userActivation.hasBeenActive) recado("Clique em qualquer lugar da tela para liberar o som.");
     S.relogio = setInterval(() => { if (!S) return; S.falta--; if (S.falta <= 0) comecar(); else pintar(); }, 1000);
   } else if (p.fase === "votar") { pararVideo(); ouvirVotacao(p); contar(Math.max(1, restam(p)), darResultado); }
   else if (p.fase === "nota") { pararVideo(); contar(p.votos || S.fila.length ? CONFIG.nota.segundosMostrar : 6, proxima); }
@@ -510,7 +510,7 @@ el("pular").onclick = () => { const p = S?.palco; if (!S?.dono) return; if (p &&
 
 // quando faltam os últimos segundos, avisa a sala a que horas a música acaba: os celulares abrem a votação
 setInterval(() => {
-  const p = S?.palco; if (!S?.dono || !S.toco || p?.fase !== "cantando" || p.pausa || !videoAtual) return;
+  const p = S?.palco; if (!S?.dono || !S.toco || p?.fase !== "cantando" || p.pausa || !videoAtual?.desde || Date.now() - videoAtual.desde < 5000) return;
   let total = 0, falta = 0; try { total = player.getDuration(); falta = total - player.getCurrentTime(); } catch (e) { return; }
   if (!(total >= 60 && falta > 0 && falta <= CONFIG.nota.segundosAntes)) return;
   const fim = Math.round(banco.agora() + falta * 1000); if (!p.fim || Math.abs(p.fim - fim) > 4000) S.s.gravar({ "palco/fim": fim }).catch(() => {});
@@ -529,21 +529,40 @@ function pintarPausa(mostra, p) { pausado = p; el("pausa").hidden = !mostra; el(
 el("pausa").onclick = () => { const p = S?.palco; if (S?.dono && p && p.fase === "cantando") S.s.gravar({ "palco/pausa": pausado ? null : true }).catch(falhou); };
 function aplicarPausa() { const q = !!S.palco.pausa; if (q === pausado) return; try { if (q) player.pauseVideo(); else player.playVideo(); } catch (e) { /* vídeo ainda abrindo */ } }
 const anotarPausa = (q) => { const p = S?.palco; if (S?.toco && p?.fase === "cantando" && !!p.pausa !== q) S.s.gravar({ "palco/pausa": q || null }).catch(() => {}); };
-function pararVideo() { videoAtual = null; pintarPausa(false, false); el("aviso-video").textContent = ""; if (player) { try { player.destroy(); } catch (e) { /* já foi */ } player = null; } el("video").replaceChildren(); }
+// O player é um só a noite toda: o Safari e o iPad só deixam o som tocar sozinho no player em que alguém já tocou uma vez
+let pronto = false, nasceuCom = "";
+const travou = (sim) => { el("toque").hidden = !sim; };
+function pararVideo() { const v = videoAtual; videoAtual = null; if (v) clearTimeout(v.t); travou(false); pintarPausa(false, false); el("aviso-video").textContent = ""; if (player && pronto) try { player.stopVideo(); } catch (e) { /* já parado */ } }
+function fecharPlayer() { pararVideo(); if (player) try { player.destroy(); } catch (e) { /* já foi */ } player = null; pronto = false; el("video").replaceChildren(); }
+const estadoVideo = () => { try { return player.getPlayerState(); } catch (e) { return -1; } };
+const naoToca = () => { const p = S?.palco; if (!videoAtual || !p || p.fase !== "cantando" || p.pausa) return false; const e = estadoVideo(); return e !== 1 && e !== 3; };
+function insistir() { if (!pronto || !naoToca()) return; try { player.playVideo(); } catch (e) { /* ainda abrindo */ } }
+function vigia(v) { clearTimeout(v.t); v.t = setTimeout(() => { if (videoAtual !== v) return; if (naoToca()) { insistir(); travou(true); } vigia(v); }, 2500); }
+// qualquer toque na página já libera o som e começa a música
+for (const t of ["pointerup", "keydown"]) document.addEventListener(t, (e) => { if (!e.target.closest?.("#pausa, #pular")) insistir(); }, true);
+function porVideo(v, id) {
+  v.video = id; v.desde = 0; vigia(v);
+  if (player) { if (pronto) player.loadVideoById(id); return; }   // se ainda está abrindo, o onReady cuida
+  const alvo = cria("div"); el("video").replaceChildren(alvo); nasceuCom = id;
+  player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: id, playerVars: { autoplay: 1, playsinline: 1, controls: 0, disablekb: 1, iv_load_policy: 3, rel: 0, fs: 0, origin: location.origin }, events: {   // fs: 0 tira o botão de tela cheia do YouTube (o nosso faz isso)
+    onReady: (e) => { pronto = true; const v = videoAtual; if (!v) return e.target.stopVideo(); if (v.video !== nasceuCom) e.target.loadVideoById(v.video); else e.target.playVideo(); },
+    onAutoplayBlocked: () => { if (videoAtual) travou(true); },
+    onStateChange: (e) => {
+      const v = videoAtual; if (!v) { if (e.data === 1) player.stopVideo(); return; }
+      if (e.data === 1) { v.desde ||= Date.now(); travou(false); el("aviso-video").textContent = ""; pintarPausa(true, false); anotarPausa(false); }
+      if (!v.desde) return;   // antes de tocar de verdade, "pausado" é só o navegador segurando o som
+      if (e.data === 2) { pintarPausa(true, true); anotarPausa(true); } if (e.data === 0) acabou();
+    },
+    onError: (e) => { const v = videoAtual; if (!v) return; if ([100, 101, 150].includes(e?.data)) banco.votos(v.video).gravar("ruim-f").catch(() => {});   // vídeo fora do ar: já fica anotado para a revisão
+      v.i++; if (v.i < v.m.videos.length) { S.s.gravar({ "palco/v": v.m.videos[v.i] }).catch(() => {}); porVideo(v, v.m.videos[v.i]); } else { recado(`O vídeo de ${v.m.nome} não abriu. Vamos para a próxima.`, true); proxima(); } },
+  } });
+}
 async function tocar(p) {
   const v = videoAtual = { id: p.id, i: 0 }; el("aviso-video").textContent = "";
   if (!POR_ID[p.m] && !completa) { try { await comPrazo(carregarResto, 20000); } catch (e) { /* segue sem ela */ } if (videoAtual !== v || !S) return; }
-  const m = musica(p.m);
+  v.m = musica(p.m);
   try { await comPrazo(carregarYT(), 15000); } catch (e) { if (videoAtual === v) el("aviso-video").textContent = "O YouTube não abriu. Confira a internet e toque em Pular."; return; }
-  if (videoAtual !== v || !S) return;
-  const alvo = cria("div"); el("video").replaceChildren(alvo); const ativo = () => videoAtual === v;
-  const vigia = () => { clearTimeout(v.t); v.t = setTimeout(() => { if (!ativo()) return; let e = -1; try { e = player.getPlayerState(); } catch (x) { /* ainda abrindo */ } if (e !== 1 && e !== 3) el("aviso-video").textContent = "Toque no vídeo para começar."; }, 5000); };
-  player = new YT.Player(alvo, { width: "100%", height: "100%", videoId: m.videos[0], playerVars: { autoplay: 1, playsinline: 1, controls: 0, disablekb: 1, iv_load_policy: 3, rel: 0, fs: 0, origin: location.origin }, events: {   // fs: 0 tira o botão de tela cheia do YouTube (o nosso faz isso)
-    onReady: (e) => { if (ativo()) { e.target.playVideo(); vigia(); } },
-    onStateChange: (e) => { if (!ativo()) return; if (e.data === 1) { el("aviso-video").textContent = ""; pintarPausa(true, false); anotarPausa(false); } if (e.data === 2) { pintarPausa(true, true); anotarPausa(true); } if (e.data === 0) acabou(); },
-    onError: (e) => { if (!ativo()) return; if ([100, 101, 150].includes(e?.data)) banco.votos(m.videos[v.i]).gravar("ruim-f").catch(() => {});   // vídeo fora do ar: já fica anotado para a revisão
-      v.i++; if (v.i < m.videos.length) { S.s.gravar({ "palco/v": m.videos[v.i] }).catch(() => {}); player.loadVideoById(m.videos[v.i]); vigia(); } else { recado(`O vídeo de ${m.nome} não abriu. Vamos para a próxima.`, true); proxima(); } },
-  } });
+  if (videoAtual === v && S) porVideo(v, v.m.videos[0]);
 }
 
 /* ---------- escolher música ---------- */

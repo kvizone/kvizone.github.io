@@ -329,3 +329,7 @@ header .marca { margin-right: auto; } header .codigo { font-size: 15px; } header
 /* quem canta a seguir, junto com a nota */
 .r-p { font-size: calc(var(--s) * .9); font-weight: 800; padding: .45em .9em; border-radius: 10px; background: var(--creme); color: var(--preto); max-width: 100%; overflow-wrap: anywhere; } .r-p:empty { display: none; }
 @container (max-height: 260px) { #nota .r-p { display: none; } }   /* no celular não cabe: a fila já aparece logo abaixo */
+
+/* o navegador segurou o som: o toque passa por este aviso e chega no próprio vídeo */
+#toque { position: absolute; z-index: 2; left: 50%; top: 12%; translate: -50% 0; pointer-events: none; white-space: nowrap; padding: .7em 1.2em; border-radius: 12px; background: var(--amarelo); color: var(--preto); font-weight: 800; font-size: clamp(15px, 2.2vw, 34px); } #toque[hidden] { display: none; }
+#video { display: block; visibility: hidden; } .com-video #video { visibility: visible; }   /* escondido sem desmontar o player */
