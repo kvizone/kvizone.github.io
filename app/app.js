@@ -77,7 +77,7 @@ const emTeste = () => EM_TESTE.filter((t) => ![...JOGOS, ...EASY.livre].some((j)
 const DESTAQUES = ['/jogos/stop/', '/jogos/purr-ball/', '/jogos/toc-da-gata/', '/jogos/tuntum/', '/jogos/escala/', '/jogos/pianinho/'];
 const BLOCOS = ['#5ce1ff', '#ff622b', '#be78ff', '#3dff8f', '#2f6bff', '#ffc629'];
 const ARTE_DESTAQUE = {
-  '/jogos/stop/': () => '<img src="capas/stop-destaque.webp" alt="">',
+  '/jogos/stop/': () => '<img src="capas/stop-destaque.webp?v=2" alt="">',
   '/jogos/escala/': () => {
     const peca = (i, y, h, c) => `<rect x="${216 + i * 34.5}" y="${y}" width="30" height="${h}" rx="11" fill="${c}"/><g fill="#0f0b1e"><ellipse cx="${225 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/><ellipse cx="${237 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/></g>`;
     return `<svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<rect x="${214.5 + i * 34.5}" y="-10" width="33" height="210" fill="#1d1635"/>`).join('')}<rect x="214.5" y="148" width="171" height="5" rx="2.5" fill="#fff6e6"/>${peca(0, -20, 48, '#ff2e7e')}${peca(1, 36, 48, '#ffc629')}${peca(2, 98, 50, '#5ce1ff')}${peca(3, 98, 50, '#3dff8f')}${peca(4, -20, 96, '#be78ff')}</svg>`;
