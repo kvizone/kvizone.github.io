@@ -39,12 +39,12 @@ const topoDir = () => `<span class="dir">${ficha()}<button class="av" data-ir="p
 const cab = (t, volta = true) => `<header class="cbp">${volta ? `<button type="button" class="vt" data-voltar aria-label="Voltar">${VOLTA}</button>` : ''}<h1>${t}</h1></header>`;
 
 // Capas do aplicativo: sem o nome do jogo, que já vem escrito embaixo. Jogo sem capa em app/capas usa a do site.
-const CAPAS = 'campo-miado campo-minado cat-robot chora-hermano flap-burger flechinha gatinete life-snake miaudoku paciencia perdidos-no-espaco picking-panic purr-ball se-vira tacada blocos torre-de-lanche wobble-pad xeque-miau'.split(' ');
+const CAPAS = 'campo-miado campo-minado cat-robot chora-hermano flap-burger flechinha gatinete life-snake miaudoku paciencia perdidos-no-espaco picking-panic purr-ball se-vira stop tacada blocos torre-de-lanche wobble-pad xeque-miau'.split(' ');
 const apelidoDe = (nome) => nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" src="${CAPAS.includes(apelidoDe(j.nome)) ? 'capas/' + apelidoDe(j.nome) + '.webp?v=3' : esc(j.img)}" alt="" loading="lazy">`;
 // Subtítulo curto de cada jogo. Jogo novo sem linha aqui usa a frase do site.
 const SUB = {
-  'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
+  'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', stop: 'Uma letra, dez categorias', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
   'campo-minado': 'Ache as minas com a Pitú', 'campo-miado': 'Limpe a caixa de areia', 'cat-robot': 'Pegue pombas, fuja das IAs', 'picking-panic': 'Pedidos contra o relógio', 'life-snake': 'A cobrinha clássica', flechinha: 'Arco, flecha e balões', 'perdidos-no-espaco': 'Mímica em grupo', 'chora-hermano': 'Defenda o gol',
   'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-escala': 'Toque as cores no ritmo', 'e-pianinho': 'Toque piano no ritmo', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'purr-ball': 'Junte três gatos iguais',
 };
@@ -73,9 +73,11 @@ const EM_TESTE = [{ nome: 'Purr Ball', url: '/jogos/purr-ball/', teste: true }, 
 const emTeste = () => EM_TESTE.filter((t) => ![...JOGOS, ...EASY.livre].some((j) => j.url.split('?')[0] === t.url));
 // Capas grandes no alto da tela inicial, chamando para testar os jogos, na ordem de DESTAQUES. Com mais de uma, desliza para o lado.
 // Cada uma some quando o jogo sai do teste ou da lista.
-const DESTAQUES = ['/jogos/purr-ball/', '/jogos/toc-da-gata/', '/jogos/tuntum/', '/jogos/escala/', '/jogos/pianinho/'];
+// Jogo novo do site (com o selo NOVO!) também pode entrar aqui, com a etiqueta "Novo jogo".
+const DESTAQUES = ['/jogos/stop/', '/jogos/purr-ball/', '/jogos/toc-da-gata/', '/jogos/tuntum/', '/jogos/escala/', '/jogos/pianinho/'];
 const BLOCOS = ['#5ce1ff', '#ff622b', '#be78ff', '#3dff8f', '#2f6bff', '#ffc629'];
 const ARTE_DESTAQUE = {
+  '/jogos/stop/': () => '<img src="capas/stop-destaque.webp" alt="">',
   '/jogos/escala/': () => {
     const peca = (i, y, h, c) => `<rect x="${216 + i * 34.5}" y="${y}" width="30" height="${h}" rx="11" fill="${c}"/><g fill="#0f0b1e"><ellipse cx="${225 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/><ellipse cx="${237 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/></g>`;
     return `<svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<rect x="${214.5 + i * 34.5}" y="-10" width="33" height="210" fill="#1d1635"/>`).join('')}<rect x="214.5" y="148" width="171" height="5" rx="2.5" fill="#fff6e6"/>${peca(0, -20, 48, '#ff2e7e')}${peca(1, 36, 48, '#ffc629')}${peca(2, 98, 50, '#5ce1ff')}${peca(3, 98, 50, '#3dff8f')}${peca(4, -20, 96, '#be78ff')}</svg>`;
@@ -100,8 +102,8 @@ const ARTE_DESTAQUE = {
   },
 };
 function destaque() {
-  const l = DESTAQUES.map((u) => emTeste().find((x) => x.url === u)).filter(Boolean); if (!l.length) return '';
-  return `<div class="dqs">${l.map((j) => `<button class="dq dq-${apelidoDe(j.nome)}" data-jogar="${esc(j.url)}">${ARTE_DESTAQUE[j.url]?.() || ''}<span><em>Teste</em><h2>${esc(j.nome)}</h2><small>Estamos testando.<br>Venha jogar!</small></span></button>`).join('')}</div>`;
+  const l = DESTAQUES.map((u) => emTeste().find((x) => x.url === u) || JOGOS.find((x) => x.novo && x.url.split('?')[0] === u)).filter(Boolean); if (!l.length) return '';
+  return `<div class="dqs">${l.map((j) => `<button class="dq dq-${apelidoDe(j.nome)}" data-jogar="${esc(j.url)}">${ARTE_DESTAQUE[j.url]?.() || ''}<span><em>${j.teste ? 'Teste' : 'Novo jogo'}</em><h2>${esc(j.nome)}</h2><small>${j.teste ? 'Estamos testando.<br>Venha jogar!' : 'Acabou de chegar.<br>Venha jogar!'}</small></span></button>`).join('')}</div>`;
 }
 // todos os jogos juntos, em ordem alfabética
 const todos = () => [...JOGOS, ...EASY.livre, ...emTeste()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));

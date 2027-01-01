@@ -113,6 +113,21 @@
 
     /* BANNERS: jogo personalizado + horóscopo */
     .banners { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+    .lanca { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; min-height: 290px; margin-top: 22px; padding: 24px 46% 26px 30px; color: var(--preto); text-decoration: none; background: repeating-conic-gradient(from 3deg at 76% 70%, #53d37e 0 9deg, #77e099 9deg 18deg); border: 5px solid var(--preto); border-radius: 4px 7px 3px 6px; }
+    .lanca .chip { font-weight: 800; font-size: 13px; letter-spacing: .04em; padding: 6px 14px; color: var(--creme); background: var(--rosa); border: 3px solid var(--preto); border-radius: 99px; box-shadow: 0 3px 0 var(--preto); rotate: -2deg; }
+    .lanca strong { font-size: 60px; font-weight: 800; line-height: 1; }
+    .lanca .txt { font-size: 16px; line-height: 1.45; max-width: 30ch; }
+    .lanca .bt { display: grid; place-items: center; margin-top: 6px; min-height: 50px; padding: 0 26px; font-weight: 800; font-size: 15px; background: var(--amarelo); border: 4px solid var(--preto); border-radius: 12px; box-shadow: 0 5px 0 var(--preto); transition: transform .12s, box-shadow .12s; }
+    .lanca:hover .bt { transform: translateY(-2px); box-shadow: 0 7px 0 var(--preto); }
+    .lanca img { position: absolute; right: 9%; bottom: 0; height: 96%; width: auto; transform-origin: 70% 100%; transition: transform .3s; }
+    .lanca:hover img { transform: rotate(-2deg); }
+    @media (max-width: 760px) {
+      .lanca { min-height: 0; margin-top: 18px; padding: 20px 18px 22px; justify-content: flex-start; background: repeating-conic-gradient(from 3deg at 76% 60%, #53d37e 0 9deg, #77e099 9deg 18deg); }
+      .lanca strong { font-size: 44px; }
+      .lanca .txt { font-size: 14px; max-width: 46%; }
+      .lanca img { right: 6px; bottom: 44px; height: calc(100% - 62px); max-width: 52%; object-fit: contain; object-position: right bottom; }
+      .lanca .bt { align-self: stretch; z-index: 1; }
+    }
     @keyframes listra { to { background-position: 28px 0; } }
     @keyframes serve { from { transform: translateY(40px) scale(.7) rotate(-8deg); opacity: 0; } }
     @keyframes fumaca { 0% { opacity: 0; transform: translate(0, 10px) scaleY(.6); } 30% { opacity: 1; } 60% { transform: translate(4px, -6px) scaleY(1); } 100% { opacity: 0; transform: translate(-4px, -22px) scaleY(1.15); } }
@@ -414,6 +429,15 @@
       <a class="pular" href="https://www.prismo.space/karaoke/" aria-label="Abrir o Karaokê"></a>
     </div>
 
+    <!-- NOVO JOGO: a faixa inteira abre o jogo -->
+    <a class="lanca" href="https://www.prismo.space/jogos/stop/">
+      <span class="chip">NOVO JOGO</span>
+      <strong>Stop</strong>
+      <span class="txt">Você tem uma letra, dez categorias e uma gata de mau humor.</span>
+      <span class="bt">Jogar Stop</span>
+      <img src="img/stop.webp" width="724" height="800" alt="">
+    </a>
+
     <div class="banners">
     <!-- MÁQUINA DE BICHINHO: o card abre a máquina de bichinhos (jogos/maquina) num popup de tela cheia -->
     <section class="maq-card" id="card-maquina" aria-labelledby="maq-titulo">
@@ -451,6 +475,15 @@
       <button type="button" data-f="grupo" aria-pressed="false" style="--c: var(--amarelo); --t: var(--preto)">Em grupo <span></span></button>
     </div>
     <div class="grade">
+
+      <!-- Stop -->
+      <a class="jogo" href="https://www.prismo.space/jogos/stop/">
+        <div class="capa" style="background: #53d37e">
+          <img src="card-stop.webp" alt="" loading="lazy" style="image-rendering: auto;">
+        </div>
+        <span class="novo">NOVO!</span>
+        <div class="legenda"><h3>Stop <span class="tag grupo">em grupo</span></h3><p>Uma letra, várias categorias e alguém gritando stop na melhor parte.</p></div>
+      </a>
 
       <!-- Xeque Miau -->
       <a class="jogo" href="https://www.prismo.space/jogos/xeque-miau/">
