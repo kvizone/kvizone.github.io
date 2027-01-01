@@ -324,10 +324,10 @@ async function meuLugar(r, nv, nome) {
   const n = await perguntar(pasta, 'runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: DE, where: juntos([...daSemana(r), onde('pontos', 'GREATER_THAN', { integerValue: String(minha.pontos) })]), orderBy: ORDEM }, aggregations: [{ alias: 'n', count: {} }] } });
   return { ...minha, pos: Math.max(10, Number(n[0]?.result?.aggregateFields?.n?.integerValue) || 0) };
 }
-// guarda por 1 minuto o que já leu. Sair de um jogo limpa, para o ponto novo aparecer na hora
+// guarda por 5 minutos o que já leu. Sair de um jogo limpa, para o ponto novo aparecer na hora
 const rankLido = new Map();
 function rankDaTela(r, nv, nome) {
-  const k = pastaRank(r, nv) + '|' + nome, g = rankLido.get(k); if (g && Date.now() - g.em < 60000) return g.p;
+  const k = pastaRank(r, nv) + '|' + nome, g = rankLido.get(k); if (g && Date.now() - g.em < 300000) return g.p;
   const p = (async () => { const l = await lerRank(r, nv), fora = nome && !DEMO && l.length > 9 && !l.some((x) => chaveNome(x.nome) === nome); return { l, eu1: fora ? await meuLugar(r, nv, nome).catch((e) => { console.warn('posição', e); return null; }) : null }; })();
   rankLido.set(k, { em: Date.now(), p }); p.catch(() => rankLido.delete(k)); return p;
 }
