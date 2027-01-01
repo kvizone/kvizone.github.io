@@ -2,8 +2,8 @@
 // Conta, bichinhos e ranking são os mesmos do site (banco prismo-jogos, em /jogos/maquina/banco.js).
 // A lista de jogos sai da página principal do site e a dos minijogos sai da Easy Prismy: jogo novo lá aparece aqui sozinho.
 // Para testar sem mexer no banco de verdade: /app/?demo
-import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=31';
-import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=31';
+import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=32';
+import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=32';
 import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=3';
 import { capaEasy } from './capas-easy.js?v=6';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
