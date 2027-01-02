@@ -4,7 +4,7 @@
 // Para testar sem mexer no banco de verdade: /app/?demo
 import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=32';
 import { imgBichinho, corAvatar, avatarDe } from '/jogos/maquina/conta.js?v=32';
-import { CATEGORIAS_MEDALHAS, MEDALHAS, ROUPINHAS, NOME_PECA, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=5';
+import { CATEGORIAS_MEDALHAS, MEDALHAS, ROUPINHAS, NOME_PECA, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=6';
 import { festaAvatar } from './festa.js?v=1';
 import { capaEasy } from './capas-easy.js?v=6';
 import { arteGata, acordarGata } from './gata-login.js?v=1';

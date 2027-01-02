@@ -14,8 +14,8 @@ export const CATEGORIAS_MEDALHAS = [
 export const MEDALHAS = CATEGORIAS_MEDALHAS.flat();
 // Roupinhas que cada medalha libera no avatar. Para trocar o prêmio, é só trocar aqui (nomes em avatar/acesso.js)
 // A tela de indicar amigos mostra a miniatura (avatar/pecas/<lugar>-<peça>.webp) e o nome de cada uma
-export const ROUPINHAS = { amigos3: ['bolsa.gatinha', 'blusa.tiedye'], amigos10: ['sapato.meia', 'blusa.xadrez', 'calca.rasgada'], amigos20: ['chapeu.cartola', 'blusa.jeans', 'calca.cargo', 'sapato.coturno'] };
-export const NOME_PECA = { 'bolsa.gatinha': 'Mochila da gata', 'blusa.tiedye': 'Tie-dye', 'sapato.meia': 'Chinelo com meia', 'blusa.xadrez': 'Flanela', 'calca.rasgada': 'Calça rasgada', 'chapeu.cartola': 'Cartola', 'blusa.jeans': 'Jaqueta jeans', 'calca.cargo': 'Calça cargo', 'sapato.coturno': 'Coturno' };
+export const ROUPINHAS = { amigos3: ['bolsa.gatinha', 'blusa.tiedye'], amigos10: ['blusa.colegial', 'sapato.meia', 'mao.controle'], amigos20: ['blusa.couro', 'sapato.coturno', 'chapeu.cartola', 'calca.cargo'] };
+export const NOME_PECA = { 'bolsa.gatinha': 'Mochila da gata', 'blusa.tiedye': 'Tie-dye', 'blusa.colegial': 'Colegial', 'sapato.meia': 'Chinelo com meia', 'mao.controle': 'Controle', 'blusa.couro': 'Jaqueta de couro', 'sapato.coturno': 'Coturno', 'chapeu.cartola': 'Cartola', 'calca.cargo': 'Calça cargo' };
 
 const FORMAS = { estrela: 'M0-46 13-17 45-13 21 8 28 40 0 24-28 40-21 8-45-13-13-17z', coroa: 'M-42 30-46-24-20-4 0-40 20-4 46-24 42 30z', quad: 'M-36-36h72v72h-72z' };
 const OLHO_Y = { estrela: 2, coroa: 12, bicho: 10, gata: 6, urso: 1, diamante: 8, chapeu: -9 }, APAGADA = '#e2d6c6', TRACO = '#a89d90';
