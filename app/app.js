@@ -4,13 +4,13 @@
 // Para testar sem mexer no banco de verdade: /app/?demo
 import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=32';
 import { imgBichinho, corAvatar, avatarDe } from '/jogos/maquina/conta.js?v=32';
-import { CATEGORIAS_MEDALHAS, MEDALHAS, ROUPINHAS, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=4';
+import { CATEGORIAS_MEDALHAS, MEDALHAS, ROUPINHAS, NOME_PECA, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=5';
 import { festaAvatar } from './festa.js?v=1';
 import { capaEasy } from './capas-easy.js?v=6';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
 import { nomeNoJogo } from './nome-no-jogo.js?v=4';
-import { amigos, telaAmigos } from './amigos.js?v=3';
+import { amigos, telaAmigos } from './amigos.js?v=4';
 import { somLigado, ligarSom } from './som-no-jogo.js?v=2';
 import { DE_GRACA, PRECO, soGraca, livre, marcarAssinante, CADEADO, convite, fechado, telaAssinar } from './plano.js?v=3';
 import { voltarNoJogo } from './voltar-no-jogo.js?v=2';
@@ -253,7 +253,7 @@ const INDIQUE = () => `<button class="cv" data-ir="amigos"><img src="/entrada/ga
 const inicioGraca = () => `<div class="tt"><h2>Jogue de graça</h2></div><div class="grade gra">${DE_GRACA.map((u) => todos().find((j) => chaveJogo(j) === u)).filter(Boolean).map(cardJogo).join('')}</div>${convite()}${INDIQUE()}<div class="tt"><h2>Para assinantes</h2></div>`;
 
 const ACEITE = `<label class="tm"><input type="checkbox" id="aceito"><i>${I('ok')}</i><span>Li e aceito os <a href="termos.html" data-doc>termos de uso</a> e a <a href="privacidade.html" data-doc>política de privacidade</a></span></label>`;
-const ETAPAS = [3, 10, 20].map((q) => { const m = MEDALHAS.find((x) => x[0] === 'amigos' + q); return { q, r: ROUPINHAS[m[0]].length, arte: (tem) => desenhoMedalha(m, tem) }; });
+const ETAPAS = [3, 10, 20].map((q) => { const m = MEDALHAS.find((x) => x[0] === 'amigos' + q); return { q, pecas: ROUPINHAS[m[0]].map((p) => [p.replace('.', '-'), NOME_PECA[p]]), arte: (tem) => desenhoMedalha(m, tem) }; });
 // menor de 18: aparece mais uma caixa, e o aceite fica guardado com "+resp" no fim
 const RESP = `<label class="tm" id="cx-resp" hidden><input type="checkbox" id="resp"><i>${I('ok')}</i><span>Meu responsável leu os termos e a política de privacidade e autorizou esta conta</span></label>`;
 const idade = (d) => { const h = isoDia(diaAgora()); return +h.slice(0, 4) - +d.slice(0, 4) - (h.slice(5) < d.slice(5) ? 1 : 0); };

@@ -35,6 +35,10 @@ O `prismo-oficial` está ligado como rota (`www.prismo.space/*`), não como dom�
 3. Ranking sempre com limite de leitura (10 a 20 por vez), sem escuta ligada à toa. Cada leitura gasta a cota do Firebase.
 4. Imagem em webp, e o jogo inteiro com menos de 2 MB, se der.
 
+## Orçamento e teste para cliente
+Ficam só no GitHub, em um repositório próprio, com o link `kvizone.github.io/<nome>/`. Não entram no Cloudflare, no app nem na lista. Depois de usar, é só apagar o repositório.
+O repositório é público: não coloque preço nem dado do cliente que não possa ser visto por outras pessoas.
+
 ## Limites do plano grátis (conferidos em 02/01/2027)
 - Arquivo que mora no Cloudflare: sem limite de acessos e sem custo. Até 20.000 arquivos, 25 MB cada.
 - Servidor (`/api` e a ponte): 100 mil pedidos por dia. Cada arquivo de jogo que ainda vem do GitHub gasta 1. Passou disso, o plano pago custa US$ 5 por mês.

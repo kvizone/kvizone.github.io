@@ -8,12 +8,14 @@ export const CATEGORIAS_MEDALHAS = [
    ['bicharada', 'The Animals Game completo', 'bicho', '#f8135b', 'Junte todos os bichinhos do The Animals Game na máquina. Junte tudo de novo e ela conta mais uma vez.']],
   [['jogos', 'Jogou todos os jogos', 'controle', '#53d37e', 'Jogue todos os jogos do aplicativo.'], ['gata', 'Ganhou da gata', 'gata', '#2c2733', 'Vença a gata no Xeque Miau.']],
   // amigos que entraram pelo link da pessoa. Cada uma vale roupinhas do avatar (ROUPINHAS, abaixo)
-  [['amigos3', '3 amigos no jogo', 'turma3', '#8fb4ff', 'Chame 3 amigos pelo seu link. Vale 1 roupinha para o seu avatar.'], ['amigos10', '10 amigos no jogo', 'turma10', '#ffb11f', 'Chame 10 amigos pelo seu link. Vale 2 roupinhas para o seu avatar.'], ['amigos20', '20 amigos no jogo', 'turma20', '#f8135b', 'Chame 20 amigos pelo seu link. Vale 3 roupinhas para o seu avatar.']],
+  [['amigos3', '3 amigos no jogo', 'turma3', '#8fb4ff', 'Chame 3 amigos pelo seu link. Vale 2 itens para o seu avatar.'], ['amigos10', '10 amigos no jogo', 'turma10', '#ffb11f', 'Chame 10 amigos pelo seu link. Vale 3 itens para o seu avatar.'], ['amigos20', '20 amigos no jogo', 'turma20', '#f8135b', 'Chame 20 amigos pelo seu link. Vale 4 itens para o seu avatar.']],
   [['karaoke', 'Cantou no karaokê', 'mic', '#8fb4ff', 'Entre em uma sala do karaokê. Cada sala conta uma vez.'], ['evidencias', 'Cantou Evidências', 'chapeu', '#ffb11f', 'Escolha Evidências no karaokê e cante. A gata que lute.']],
 ];
 export const MEDALHAS = CATEGORIAS_MEDALHAS.flat();
 // Roupinhas que cada medalha libera no avatar. Para trocar o prêmio, é só trocar aqui (nomes em avatar/acesso.js)
-export const ROUPINHAS = { amigos3: ['blusa.tiedye'], amigos10: ['blusa.xadrez', 'calca.rasgada'], amigos20: ['blusa.jeans', 'calca.cargo', 'sapato.coturno'] };
+// A tela de indicar amigos mostra a miniatura (avatar/pecas/<lugar>-<peça>.webp) e o nome de cada uma
+export const ROUPINHAS = { amigos3: ['bolsa.gatinha', 'blusa.tiedye'], amigos10: ['sapato.meia', 'blusa.xadrez', 'calca.rasgada'], amigos20: ['chapeu.cartola', 'blusa.jeans', 'calca.cargo', 'sapato.coturno'] };
+export const NOME_PECA = { 'bolsa.gatinha': 'Mochila da gata', 'blusa.tiedye': 'Tie-dye', 'sapato.meia': 'Chinelo com meia', 'blusa.xadrez': 'Flanela', 'calca.rasgada': 'Calça rasgada', 'chapeu.cartola': 'Cartola', 'blusa.jeans': 'Jaqueta jeans', 'calca.cargo': 'Calça cargo', 'sapato.coturno': 'Coturno' };
 
 const FORMAS = { estrela: 'M0-46 13-17 45-13 21 8 28 40 0 24-28 40-21 8-45-13-13-17z', coroa: 'M-42 30-46-24-20-4 0-40 20-4 46-24 42 30z', quad: 'M-36-36h72v72h-72z' };
 const OLHO_Y = { estrela: 2, coroa: 12, bicho: 10, gata: 6, urso: 1, diamante: 8, chapeu: -9 }, APAGADA = '#e2d6c6', TRACO = '#a89d90';

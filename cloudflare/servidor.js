@@ -84,11 +84,19 @@ let presoAte = 0; // enquanto o GitHub Pages usa o domínio prismo.space, ele de
 const pagina404 = () => new Response('<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRISMO</title><style>@font-face{font-family:U;font-weight:800;src:url(/fonte/unbounded-latin-800-normal.woff2)}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;box-sizing:border-box;background:#fff6e6;color:#171614;font:18px/1.4 system-ui,sans-serif}img{height:170px}h1{font:800 26px/1.2 U,sans-serif;margin:20px 0 22px}a{background:#0134a7;color:#fff;font-weight:600;text-decoration:none;padding:14px 32px;border-radius:12px}</style><img src="/entrada/p-gata.webp" alt=""><h1>Essa página não existe</h1><a href="/">Ir para o início</a></html>', { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 async function ponte(pedido, u) {
   const teste = u.hostname.endsWith('.workers.dev'), partes = u.pathname.split('/'), repo = partes[1];
-  if (!NO_GITHUB.includes(repo) || partes.some((x) => x.startsWith('.') || /%2f|%5c/i.test(x))) return pagina404();
+  const avulso = !NO_GITHUB.includes(repo); // orçamento e teste para cliente: link de uso único, que fica só no GitHub
+  if ((avulso && teste) || partes.some((x) => x.startsWith('.') || /%2f|%5c/i.test(x))) return pagina404();
   if (pedido.method !== 'GET' && pedido.method !== 'HEAD') return new Response('', { status: 405 });
-  if (partes.length === 2) return Response.redirect(u.origin + u.pathname + '/' + u.search, 301);
+  if (partes.length === 2 && !avulso) return Response.redirect(u.origin + u.pathname + '/' + u.search, 301);
   const pede = new Headers(); for (const h of ['range', 'if-none-match', 'if-modified-since']) if (pedido.headers.has(h)) pede.set(h, pedido.headers.get(h));
   const buscar = (url) => fetch(url, { method: pedido.method, headers: pede, redirect: 'manual', cf: GUARDA });
+  if (avulso) {
+    // enquanto o GitHub Pages usa o domínio, o link kvizone.github.io/<pasta>/ é mandado para cá; aqui ele só passa direto para o GitHub
+    const a = await buscar('https://www.prismo.space' + u.pathname).catch(() => null);
+    if (a && a.status >= 300 && a.status < 400 && a.status !== 304) return Response.redirect(u.origin + new URL(a.headers.get('location') || '/', u.origin).pathname + u.search, 301);
+    if (!a || (!a.ok && a.status !== 304 && a.status !== 416)) return pagina404();
+    const h = new Headers(a.headers); h.set('x-robots-tag', 'noindex'); return new Response(a.body, { status: a.status, headers: h });
+  }
   let r = null, caminho = u.pathname;
   if (Date.now() > presoAte) {
     r = await buscar('https://kvizone.github.io' + u.pathname).catch(() => null);
