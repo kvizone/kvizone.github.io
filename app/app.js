@@ -10,6 +10,7 @@ import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
 import { nomeNoJogo } from './nome-no-jogo.js?v=3';
 import { amigos, telaAmigos, pecas, pecaDe, TOTAL_PECAS } from './amigos.js?v=1';
+import { DE_GRACA, soGraca, livre, CADEADO, convite, fechado, telaAssinar } from './plano.js?v=1';
 import { voltarNoJogo } from './voltar-no-jogo.js?v=2';
 
 const NO_APP = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
@@ -49,7 +50,7 @@ const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" 
 const SUB = {
   'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', stop: 'Uma letra, dez categorias', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
   'campo-minado': 'Ache as minas com a Pitú', 'campo-miado': 'Limpe a caixa de areia', 'cat-robot': 'Pegue pombas, fuja das IAs', 'picking-panic': 'Pedidos contra o relógio', 'life-snake': 'A cobrinha clássica', flechinha: 'Arco, flecha e balões', 'perdidos-no-espaco': 'Mímica em grupo', 'chora-hermano': 'Defenda o gol',
-  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-escala': 'Toque as cores no ritmo', 'e-pianinho': 'Toque piano no ritmo', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'purr-ball': 'Junte três gatos iguais',
+  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-escala': 'Toque as cores no ritmo', 'e-pianinho': 'Toque piano no ritmo', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'e-bololo': 'Junte as formas iguais', 'purr-ball': 'Junte três gatos iguais',
 };
 const sub = (j) => SUB[(j.easy ? 'e-' : '') + apelidoDe(j.nome)] || (j.desc || '').split('. ')[0];
 
@@ -225,14 +226,18 @@ const novo = {}; let completando = false; // dados do cadastro em andamento
 const TERMOS = '2026-12-28';
 const jogosDoFiltro = () => todos().filter((j) => filtro === 'todos' || (filtro === 'easy' ? j.easy : filtro === '1' ? j.easy || /^1/.test(j.tag) : filtro === '2' ? /2/.test(j.tag) : /grupo/i.test(j.tag)));
 const botaoFav = (j) => { const f = ehFav(j); return `<button class="fv ${f ? 'on' : ''}" data-fav="${esc(chaveJogo(j))}" aria-pressed="${f}" aria-label="${f ? 'Tirar' : 'Guardar'} ${esc(j.nome)} ${f ? 'dos' : 'nos'} favoritos">${I('cora')}</button>`; };
-const cardJogo = (j) => `<div class="m"><button class="ir" data-jogar="${esc(j.url)}">${capa(j)}<b>${esc(j.nome)}</b><small>${esc(sub(j))}</small></button>${j.teste ? '<span class="nv">Teste</span>' : j.novo ? '<span class="nv">Novo</span>' : ''}<span class="lf">${botaoFav(j)}</span></div>`;
-const bolha = (t, img, k, x) => `<button class="s" ${x}><i><img class="${k}" src="${img}" alt=""></i><em>${t}</em></button>`;
+const cardJogo = (j) => `<div class="m"><button class="ir" data-jogar="${esc(j.url)}">${capa(j)}<b>${esc(j.nome)}</b><small>${esc(sub(j))}</small></button>${!livre(j.url) ? `<span class="nv cad" role="img" aria-label="Para assinantes">${CADEADO}</span>` : j.teste ? '<span class="nv">Teste</span>' : j.novo ? '<span class="nv">Novo</span>' : ''}<span class="lf">${botaoFav(j)}</span></div>`;
+const bolha = (t, img, k, x) => `<button class="s" ${x}><i><img class="${k}" src="${img}" alt=""></i>${/data-jogar/.test(x) && soGraca() ? `<u>${CADEADO}</u>` : ''}<em>${t}</em></button>`;
 const AJUDA = WHATS + encodeURIComponent('Oi! Estou no aplicativo da PRISMO e preciso de ajuda.');
 const SAC = () => `<a class="s" href="${AJUDA}" target="_blank" rel="noopener" aria-label="SAC no WhatsApp"><i class="sac"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 14c-10.500 0-18 6.500-18 15 0 4.700 2.300 8.700 6 11.400L16.500 48l8.200-4.500c1.700.4 3.500.5 5.300.5 10.500 0 18-6.500 18-15s-7.500-15-18-15z" fill="#fff6e6"/><g fill="#171614"><ellipse cx="24" cy="29" rx="2.700" ry="4.700"/><ellipse cx="36" cy="29" rx="2.700" ry="4.700"/></g></svg></i><em>SAC</em></a>`;
 const fil = (l, atual, dado, r) => `<div class="fil" role="group" aria-label="${r}">${l.map(([k, n]) => `<button data-${dado}="${k}" class="${atual === k ? 'on' : ''}" aria-pressed="${atual === k}">${n}</button>`).join('')}</div>`;
 const EMAIL = campo('email', 'E-mail', 'autocomplete="email" inputmode="email" autocapitalize="none"', 'email');
 const ZAP = campo('whatsapp', 'WhatsApp (opcional)', 'autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(41) 90000-0000"', 'tel');
 const dataCurta = (d) => d.toLocaleDateString('pt-BR');
+
+const INDIQUE = () => `<button class="cv" data-ir="amigos"><img src="/entrada/p-capuz.webp" alt=""><span><h2>Indique amigos</h2><small>Ganhe roupinhas para o seu avatar</small></span>${I('presente')}</button>`;
+// quem não assina: os jogos de graça primeiro, depois a assinatura e os jogos fechados
+const inicioGraca = () => `<div class="tt"><h2>Jogue de graça</h2></div><div class="grade gra">${DE_GRACA.map((u) => todos().find((j) => chaveJogo(j) === u)).filter(Boolean).map(cardJogo).join('')}</div>${convite()}${INDIQUE()}<div class="tt"><h2>Para assinantes</h2></div>`;
 
 const TELAS = {
   entrar: () => form('entrar', `<h1>Bora jogar?</h1>${EMAIL}${campo('senha', 'Senha', 'autocomplete="current-password"', 'password')}<button type="button" class="esq" data-ir="esqueci">Esqueci a senha</button><p class="erro" role="alert"></p><button class="bt az">Entrar</button><button type="button" class="bt cl" data-ir="cadastro">Criar conta</button>`),
@@ -242,8 +247,8 @@ const TELAS = {
   inicio: () => {
     const feitos = EASY.dia.filter((j) => feito(j.id)).length, n = EASY.dia.length;
     return `<section id="inicio" class="tela casca">${nav('inicio')}<div class="pagina"><header class="top">${LOGO}<div class="sto">${bolha('Karaokê', '/karaoke/img/gata.webp', 'g', 'data-jogar="/karaoke/"')}${bolha('Máquina', '/img/maquina.webp', 'q', 'data-jogar="/jogos/maquina/?embed"')}${bolha('Horóscopo', imgBichinho('madame'), '', 'data-ir="horoscopo"')}${SAC()}</div>${topoDir()}</header>${cartaoInstalar()}
-    ${destaque()}${n ? `<button class="dd" data-ir="desafio"><span><h2>Desafio do dia</h2><small>${feitos === n ? 'Completo. Amanhã tem mais' : feitos ? `${feitos} de ${n} completos` : 'Três jogos novos hoje'}</small></span><span class="tres">${EASY.dia.map((j) => j.arte).join('')}</span></button>` : ''}<button class="cv" data-ir="amigos"><img src="/entrada/p-capuz.webp" alt=""><span><h2>Indique amigos</h2><small>Ganhe roupinhas para o seu avatar</small></span>${I('presente')}</button>
-    ${fil([['todos', 'Todos'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<div class="grade">${jogosDoFiltro().map(cardJogo).join('')}</div></div></section>`;
+    ${soGraca() ? inicioGraca() : `${destaque()}${n ? `<button class="dd" data-ir="desafio"><span><h2>Desafio do dia</h2><small>${feitos === n ? 'Completo. Amanhã tem mais' : feitos ? `${feitos} de ${n} completos` : 'Três jogos novos hoje'}</small></span><span class="tres">${EASY.dia.map((j) => j.arte).join('')}</span></button>` : ''}${INDIQUE()}`}
+    ${fil([['todos', 'Todos'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<div class="grade">${jogosDoFiltro().filter((j) => !soGraca() || !livre(j.url)).map(cardJogo).join('')}</div></div></section>`;
   },
   favoritos: () => {
     const l = todos().filter(ehFav);
@@ -264,6 +269,7 @@ const TELAS = {
       : tit('Medalhas', minhasMedalhas(), MEDALHAS.length) + `<div class="cm">${CATEGORIAS_MEDALHAS.map((l) => `<div class="g3 gm">${l.map(medalha).join('')}</div>`).join('')}</div>`;
     return `<section class="tela casca">${nav('colecao')}<div class="pagina">${cab('Coleção', false)}<div class="abas" role="group" aria-label="Coleção">${abas.map(([k, n]) => `<button data-col="${k}" class="${k === abaCol ? 'on' : ''}" aria-pressed="${k === abaCol}">${n}</button>`).join('')}</div>${corpo}</div></section>`;
   },
+  assinar: () => `<section id="assinar" class="tela casca"><div class="pagina">${cab('Assinatura')}${telaAssinar(I, todos().filter((j) => !livre(j.url)).length)}</div></section>`,
   amigos: () => `<section id="amigos" class="tela casca"><div class="pagina">${cab('Indique amigos')}${telaAmigos(I)}</div></section>`,
   horoscopo: () => {
     if (!HORO) return `<section id="horoscopo" class="tela casca"><div class="pagina">${cab('Horóscopo')}<p>Não deu para carregar. Confira a internet e volte aqui.</p></div></section>`;
@@ -423,6 +429,8 @@ document.addEventListener('change', (e) => {
 });
 
 const FAZER = {
+  assinar() { if (!jan.open) return ir('assinar'); addEventListener('popstate', () => setTimeout(() => ir('assinar')), { once: true }); fecharJanela(); },
+  pagar() { avisar('Prévia: o pagamento ainda não está ligado'); },
   async android() { if (instalar) return FAZER.instalar(); location.href = '/app/instalar/?em=android'; },
   semInstalar() { guardar('prismo-sem-instalar', 1); pintar(); avisar('Para instalar depois, toque no ícone ao lado do perfil'); },
   async convidar() { const l = amigos.link(); if (!l) return buscarAmigos(true); const d = { title: 'PRISMO', text: 'Vem jogar comigo na PRISMO!', url: l }; if (navigator.share) { try { await navigator.share(d); return; } catch (e) { if (e.name === 'AbortError') return; } } FAZER.copiar(); },
@@ -465,7 +473,9 @@ const SAIDAS = /^\/(index\.html|app\/|app\/index\.html|jogos\/easy-prismy\/)?$/;
 const ehSaida = (u) => { try { const x = new URL(u); return (x.origin === location.origin || /(^|\.)prismo\.space$/.test(x.hostname)) && SAIDAS.test(x.pathname); } catch { return false; } };
 let aberto = null;
 function abrirJogo(url) {
-  if ($('#jogo')) return; const u = new URL(url, location.origin); if (DEMO && /jogos/.test(u.pathname)) u.searchParams.set('demo', '');
+  if ($('#jogo')) return;
+  if (!livre(url)) { const j = todos().find((x) => chaveJogo(x) === url.split('?')[0]), k = /karaoke/.test(url); return janela(j ? fechado(esc(j.nome), capa(j)) : fechado(k ? 'O karaokê' : 'A máquina de bichinhos', `<img class="capa" src="/entrada/${k ? 'karaoke' : 'maquina'}.webp" alt="">`)); }
+  const u = new URL(url, location.origin); if (DEMO && /jogos/.test(u.pathname)) u.searchParams.set('demo', '');
   // jogo antigo lê "prismo-nome"; jogo com login lê "prismo-meu-nome" (PRISMO_NOMES.meuNome)
   if (eu?.apelido) try { localStorage.setItem('prismo-nome', chaveNome(eu.apelido)); localStorage.setItem('prismo-meu-nome', chaveNome(eu.apelido)); } catch { /* ignora */ }
   // endereço sempre diferente, para o aparelho não abrir uma versão antiga guardada

@@ -120,3 +120,12 @@ body:has(#jogo:not(.abrindo)) #app{visibility:hidden}#jogo{position:fixed;inset:
 @media (min-width:600px){.cv{padding:16px 24px 16px 20px;margin-bottom:24px}.cv img{width:60px}.cv h2{font-size:20px}.cv small{font-size:15.5px}}
 @media (max-height:640px){.sai{top:4px}}
 @media (orientation:landscape){.sai{top:24px}}
+
+/* quem não assina: jogos de graça, assinatura e cadeados */
+.nv.cad{background:var(--tx);color:var(--fundo);width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center}.nv.cad .ic{width:17px;height:17px;stroke-width:2.1}
+.s{position:relative}.s u{position:absolute;left:50%;top:0;margin-left:14px;width:24px;height:24px;border-radius:50%;background:var(--tx);color:var(--fundo);display:grid;place-items:center}.s u .ic{width:13px;height:13px;stroke-width:2.4}
+.gra{padding-top:0}.asn{position:relative;display:flex;align-items:center;width:100%;min-height:104px;margin:26px 0 14px;padding:16px 8px 16px 18px;border-radius:16px;background:var(--az);color:#fff;overflow:hidden}.asn span{flex:1}.asn h2{font-size:18px}.asn small{display:block;font-size:14px;line-height:1.35;margin-top:5px;max-width:15em}.asn img{height:92px;align-self:flex-end;margin:0 -2px -24px}.asn:active{opacity:.86}.asn~.cv{margin:0 0 4px}
+.fec{text-align:center;margin-bottom:20px}.fec .capa,.fec .arte{width:min(190px,60%);margin:0 auto 18px}.fec h2{margin-bottom:6px;font-size:19px}.fec p{color:var(--tx2);font-size:16px}
+#assinar .pagina{max-width:560px}#assinar h2{font-size:24px;margin-top:24px}.cena-a.am{background:#ffb11f}.prc{font-size:17px;margin-top:6px}.prc b{font:600 30px/1.2 U,sans-serif;margin-right:4px}.lan{color:var(--tx2);font-size:15px}.inc{list-style:none;margin:20px 0 24px;display:grid;gap:14px;font-size:16px}.inc li{display:flex;gap:12px;align-items:flex-start;line-height:1.4}.inc .ic{width:22px;height:22px;color:var(--az);stroke-width:2.4}#assinar .bt{width:100%}.sem{text-align:center;color:var(--tx2);font-size:14.5px;margin-top:14px}
+@media (min-width:600px){.asn{padding:22px 24px 22px 26px;min-height:130px}.asn h2{font-size:24px}.asn small{font-size:16px;max-width:none}.asn img{height:124px;margin-bottom:-34px}.gra{--n:4}.s u{margin-left:20px;width:28px;height:28px}}
+.fec img.capa[src^="/entrada/"]{object-fit:contain;padding-top:8px}
