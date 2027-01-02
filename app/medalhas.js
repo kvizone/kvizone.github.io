@@ -7,13 +7,27 @@ export const CATEGORIAS_MEDALHAS = [
   [['pegou', 'Primeiro bichinho', 'urso', '#8fb4ff', 'Pegue um bichinho na máquina.'], ['pegou30', 'Pegou 30 bichinhos', 'trio', '#ffb11f', 'Pegue 30 bichinhos na máquina. A cada 30, conta mais uma vez.'], ['raro', 'Bichinho raro', 'diamante', '#b9a3ff', 'Pegue um bichinho de edição limitada, como os de Natal.'],
    ['bicharada', 'The Animals Game completo', 'bicho', '#f8135b', 'Junte todos os bichinhos do The Animals Game na máquina. Junte tudo de novo e ela conta mais uma vez.']],
   [['jogos', 'Jogou todos os jogos', 'controle', '#53d37e', 'Jogue todos os jogos do aplicativo.'], ['gata', 'Ganhou da gata', 'gata', '#2c2733', 'Vença a gata no Xeque Miau.']],
+  // amigos que entraram pelo link da pessoa. Cada uma vale roupinhas do avatar (ROUPINHAS, abaixo)
+  [['amigos3', '3 amigos no jogo', 'turma3', '#8fb4ff', 'Chame 3 amigos pelo seu link. Vale 1 roupinha para o seu avatar.'], ['amigos10', '10 amigos no jogo', 'turma10', '#ffb11f', 'Chame 10 amigos pelo seu link. Vale 2 roupinhas para o seu avatar.'], ['amigos20', '20 amigos no jogo', 'turma20', '#f8135b', 'Chame 20 amigos pelo seu link. Vale 3 roupinhas para o seu avatar.']],
   [['karaoke', 'Cantou no karaokê', 'mic', '#8fb4ff', 'Entre em uma sala do karaokê. Cada sala conta uma vez.'], ['evidencias', 'Cantou Evidências', 'chapeu', '#ffb11f', 'Escolha Evidências no karaokê e cante. A gata que lute.']],
 ];
 export const MEDALHAS = CATEGORIAS_MEDALHAS.flat();
+// Roupinhas que cada medalha libera no avatar. Para trocar o prêmio, é só trocar aqui (nomes em avatar/acesso.js)
+export const ROUPINHAS = { amigos3: ['blusa.tiedye'], amigos10: ['blusa.xadrez', 'calca.rasgada'], amigos20: ['blusa.jeans', 'calca.cargo', 'sapato.coturno'] };
 
 const FORMAS = { estrela: 'M0-46 13-17 45-13 21 8 28 40 0 24-28 40-21 8-45-13-13-17z', coroa: 'M-42 30-46-24-20-4 0-40 20-4 46-24 42 30z', quad: 'M-36-36h72v72h-72z' };
 const OLHO_Y = { estrela: 2, coroa: 12, bicho: 10, gata: 6, urso: 1, diamante: 8, chapeu: -9 }, APAGADA = '#e2d6c6', TRACO = '#a89d90';
+const GATINHOS = { preto: ['#2c2733', '#f8135b', '#ffd13b'], laranja: ['#f39a43', '#ffd9a8', '#fff6e6'], cinza: ['#a59c91', '#d9d2c8', '#fff6e6'] };
+// cabecinha de gato, para as medalhas de amigos. s: tamanho
+const gatinho = (q, x, y, s, tem) => { const [c, o, e] = tem ? GATINHOS[q] : [APAGADA, '#d3c5b2', TRACO], k = tem ? '#171614' : TRACO;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-36 2-33-42-9-26zM36 2 33-42 9-26z" fill="${c}" stroke="${tem ? '#fff6e6' : '#efe3d1'}" stroke-width="12" stroke-linejoin="round" paint-order="stroke"/><ellipse cy="8" rx="44" ry="37" fill="${c}" stroke="${tem ? '#fff6e6' : '#efe3d1'}" stroke-width="6" paint-order="stroke"/><path d="M-34-2-32-36-12-24zM34-2 32-36 12-24z" fill="${c}"/><path d="M-29-16-27-31-18-24zM29-16 27-31 18-24z" fill="${o}"/>${!tem ? `<path d="M-26 4q7 7 14 0M12 4q7 7 14 0" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/>` : q === 'preto' ? `<path d="M-29-2h22a11 11 0 0 1-22 0zM7-2h22a11 11 0 0 1-22 0z" fill="${e}"/><path d="M-18-1v8M18-1v8" stroke="${k}" stroke-width="5" stroke-linecap="round"/><path d="M-31-3h26M5-3h26" stroke="#fff6e6" stroke-width="4" stroke-linecap="round"/>` : `<path d="M-27 6q8-12 16 0M11 6q8-12 16 0" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round"/>`}<path d="M-4 13h8l-4 4z" fill="${tem ? '#f8135b' : TRACO}"/><path d="M-8 20q4 5 8 0 4 5 8 0" fill="none" stroke="${tem && q === 'preto' ? '#fff6e6' : k}" stroke-width="3" stroke-linecap="round"/></g>`; };
 export function desenhoMedalha([, , forma, cor], tem) {
+  if (forma.startsWith('turma')) {
+    const fita = tem ? cor : '#e9dcc7', g = forma === 'turma3' ? gatinho('laranja', -20, -4, .68, tem) + gatinho('preto', 17, 12, .82, tem)
+      : forma === 'turma10' ? gatinho('laranja', -27, -10, .62, tem) + gatinho('cinza', 27, -10, .62, tem) + gatinho('preto', 0, 16, .82, tem)
+      : gatinho('laranja', -30, 4, .6, tem) + gatinho('cinza', 30, 4, .6, tem) + gatinho('preto', 0, 18, .82, tem) + `<path d="M-23-14-27-43-11-31 0-50 11-31 27-43 23-14z" fill="${tem ? '#ffb11f' : '#d3c5b2'}" stroke="${tem ? '#ffb11f' : '#d3c5b2'}" stroke-width="5" stroke-linejoin="round"/>`;
+    return `<svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r="55" fill="${fita}"/>${g}</svg>`;
+  }
   const c = tem ? cor : APAGADA, osso = tem ? '#fff6e6' : '#d3c5b2';
   const liso = (d, f = c) => `<path d="${d}" fill="${f}" stroke="${f}" stroke-width="14" stroke-linejoin="round"/>`;
   const corpo = {

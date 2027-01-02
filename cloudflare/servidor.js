@@ -6,7 +6,7 @@
 //   POST /api/apagar               apaga a ficha quando a pessoa apaga a conta
 // Quem chama precisa mandar a prova de login do Firebase (Authorization: Bearer ...). O banco é o D1 "prismo".
 const PROJETO = 'prismo-jogos', CHAVE_WEB = 'AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0'; // chave pública do site, não é senha
-export const PREMIOS = [1, 3, 5];          // quantos amigos para cada prêmio
+export const PREMIOS = [3, 10, 20];          // quantos amigos para cada prêmio
 const CONTA_NOVA = 24 * 3600e3;            // só vale convite de conta criada há menos de 1 dia
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 

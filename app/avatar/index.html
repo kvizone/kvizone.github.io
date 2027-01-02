@@ -12,7 +12,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus
 #palco{position:relative;overflow:hidden;background:linear-gradient(var(--ceu) 78%,var(--chao) 78%)}#palco canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#palco canvas:active{cursor:grabbing}
 header{position:absolute;inset:0 0 auto;padding:calc(var(--st) + 12px) 16px 0;display:flex;align-items:center;justify-content:space-between;z-index:2}
 .rd{width:48px;height:48px;border-radius:14px;background:var(--fundo);display:grid;place-items:center}.rd svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bt{min-height:48px;padding:0 22px;border-radius:14px;background:var(--az);color:#fff;font-weight:600}.bt:active,.rd:active{opacity:.85}
+.bt{min-height:48px;padding:0 22px;border-radius:14px;background:var(--az);color:#fff;font-weight:600}.bt:active,.rd:active{opacity:.85}#salvar{min-width:112px}#salvar:disabled{background:var(--areia);color:var(--tx2);opacity:1}
 #sorte{position:absolute;right:16px;bottom:16px;z-index:2}
 #painel{display:flex;flex-direction:column;padding:16px 16px calc(16px + var(--sb));min-height:0}
 .duo{display:grid;grid-template-columns:1fr 1fr;background:var(--areia);border-radius:16px;padding:4px}.duo button{min-height:46px;border-radius:12px;font-weight:600;color:var(--tx2)}.duo .on{background:var(--tx);color:var(--fundo)}
@@ -28,7 +28,7 @@ header{position:absolute;inset:0 0 auto;padding:calc(var(--st) + 12px) 16px 0;di
 </style></head>
 <body><main id="app">
 <div id="palco"><canvas id="tela" aria-label="Seu avatar. Arraste para girar."></canvas>
-<header><button class="rd" id="volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Seu avatar</h1><button class="bt" id="salvar">Salvar</button></header>
+<header><button class="rd" id="volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="bt" id="salvar">Salvar</button></header>
 <button class="rd" id="sorte" aria-label="Sortear um avatar"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 6 10 11 10h4M3 17h3c2 0 3.200-1.600 4.300-3.500M13.500 10.300C14.500 8.400 15.500 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button></div>
 <div id="painel"><div class="duo" id="duo"><button data-t="pessoa">Pessoa</button><button data-t="bicho">Bichinho</button></div><div class="abas" id="abas"></div><div id="ops"></div></div>
 </main>
@@ -75,15 +75,17 @@ function opcoes(inteiro) {
   for (const x of $('ops').querySelectorAll('[data-k]')) { const on = valor(x.dataset.k) === x.dataset.v; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on); }
 }
 function minis() { fila.length = 0; for (const x of $('ops').querySelectorAll('.cb button')) if (x.dataset.v) fila.push([x.firstChild, { ...look, [x.dataset.k]: x.dataset.v }, x.dataset.k in INICIAL ? [x.dataset.k, x.dataset.v] : null]); }
-function muda(k, v) { if (valor(k) === String(v)) return; look = k in INICIAL ? { ...look, veste: { ...look.veste, [k]: v } } : { ...look, [k]: v }; monta(); opcoes(k === 'tipo'); if (k === 'tipo' || k === 'cor') minis(); $('salvar').textContent = 'Salvar'; }
+// depois de salvar, o botão fica apagado até a pessoa mudar alguma coisa
+function guarda(feito, t) { const b = $('salvar'); b.disabled = feito; b.textContent = t || (feito ? 'Salvo' : 'Salvar'); }
+function muda(k, v) { if (valor(k) === String(v)) return; look = k in INICIAL ? { ...look, veste: { ...look.veste, [k]: v } } : { ...look, [k]: v }; monta(); opcoes(k === 'tipo'); if (k === 'tipo' || k === 'cor') minis(); guarda(false); }
 $('ops').onclick = (e) => { const x = e.target.closest('[data-k]'); if (!x) return; const k = x.dataset.k; muda(k, k === 'pele' || k === 'cor' ? +x.dataset.v : x.dataset.v); };
 $('duo').onclick = (e) => { const t = e.target.dataset.t; if (t && t !== look.tipo) { aba = t === 'bicho' ? 'bicho' : 'cabelo'; muda('tipo', t); } };
 $('abas').onclick = (e) => { if (e.target.dataset.a) { aba = e.target.dataset.a; opcoes(true); minis(); } };
-$('sorte').onclick = () => { const q = (n) => Math.floor(Math.random() * n), bichos = BICHOS.map(([id]) => id).filter((id) => minha('bicho', id)); look = { ...look, pele: q(PELES.length), cor: q(CORES.length), cabelo: Object.keys(CABELOS)[q(12)], bicho: bichos[q(bichos.length)], veste: Object.fromEntries(Object.keys(INICIAL).map((k) => { const o = Object.keys(ENCAIXES[k]).filter((id) => minha(k, id)); return [k, o.length && (INICIAL[k] || q(2)) ? o[q(o.length)] : INICIAL[k]]; })) }; monta(); opcoes(); minis(); $('salvar').textContent = 'Salvar'; };
+$('sorte').onclick = () => { const q = (n) => Math.floor(Math.random() * n), bichos = BICHOS.map(([id]) => id).filter((id) => minha('bicho', id)); look = { ...look, pele: q(PELES.length), cor: q(CORES.length), cabelo: Object.keys(CABELOS)[q(12)], bicho: bichos[q(bichos.length)], veste: Object.fromEntries(Object.keys(INICIAL).map((k) => { const o = Object.keys(ENCAIXES[k]).filter((id) => minha(k, id)); return [k, o.length && (INICIAL[k] || q(2)) ? o[q(o.length)] : INICIAL[k]]; })) }; monta(); opcoes(); minis(); guarda(false); };
 // foto do rosto, para o perfil e o topo do aplicativo
 function foto() { const v = criarAvatar(look, { soCabeca: true }), c = document.createElement('canvas'); mini.cena.add(v.raiz); mini.rend.setSize(200, 200, false); mini.cam.aspect = 1; mini.cam.position.set(0, 1.18, 5.2); mini.cam.lookAt(0, 1.12, 0); mini.cam.updateProjectionMatrix(); mini.rend.render(mini.cena, mini.cam); c.width = c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#8fd9f2'; x.fillRect(0, 0, 200, 200); x.drawImage(mini.rend.domElement, 0, 0); v.solta(); mini.rend.setSize(220, 200, false); return c.toDataURL('image/webp', 0.9); }
-$('salvar').onclick = async () => { const b = $('salvar'); const txt = JSON.stringify(look); b.disabled = true;
-  try { if (casa) await casa.salvar(txt, foto()); else localStorage.setItem('prismo-avatar', txt); b.textContent = 'Salvo'; alvo = Math.round(b3().rotation.y / Math.PI / 2) * Math.PI * 2; alma.festa(); } catch { b.textContent = 'Não salvou'; } b.disabled = false; };
+$('salvar').onclick = async () => { const txt = JSON.stringify(look); guarda(true, 'Salvando');
+  try { if (casa) await casa.salvar(txt, foto()); else localStorage.setItem('prismo-avatar', txt); if (txt === JSON.stringify(look)) guarda(true); else guarda(false); alvo = Math.round(b3().rotation.y / Math.PI / 2) * Math.PI * 2; alma.festa(); } catch { guarda(false, 'Tentar de novo'); } };
 $('volta').onclick = () => casa?.fechar();
 monta(); mede(); opcoes(true); minis();
 rend.setAnimationLoop((n) => { if (!manual) quadro(n); const f = fila.shift(); if (f) miniatura(...f); });

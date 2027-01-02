@@ -12,27 +12,27 @@ export const ACESSO = {
   'blusa.coracao': 'livre',             // 5 Coração
   'blusa.raio': 'livre',                // 6 Raio
   'blusa.arcoiris': 'livre',            // 7 Arco-íris
-  'blusa.tiedye': 'futuro',             // 8 Tie-dye
+  'blusa.tiedye': 'conquista',             // 8 Tie-dye
   'blusa.time': 'conquista',            // 9 Camisa da Marta
   'blusa.havaiana': 'futuro',           // 10 Havaiana
-  'blusa.xadrez': 'futuro',             // 11 Flanela
+  'blusa.xadrez': 'conquista',             // 11 Flanela
   'blusa.social': 'futuro',             // 12 Com gravata
   'blusa.pamonha': 'futuro',            // 13 Moletom Pamonha
   'blusa.moletom': 'conquista',         // 14 Moletom miau
   'blusa.sueter': 'conquista',          // 15 Suéter
   'blusa.colegial': 'conquista',        // 16 Colegial
-  'blusa.jeans': 'futuro',              // 17 Jaqueta jeans
+  'blusa.jeans': 'conquista',              // 17 Jaqueta jeans
   'blusa.couro': 'conquista',           // 18 Jaqueta de couro
   'blusa.puffer': 'futuro',             // 19 Puffer
   'blusa.dourado': 'futuro',            // 20 Blazer de show
   'calca.marrom': 'livre',              // 21 Marrom
   'calca.jeans': 'livre',               // 22 Jeans
   'calca.preta': 'futuro',              // 23 Jeans preto
-  'calca.rasgada': 'futuro',            // 24 Rasgada
+  'calca.rasgada': 'conquista',            // 24 Rasgada
   'calca.larga': 'livre',               // 25 Pantalona
   'calca.sino': 'futuro',               // 26 Boca de sino
   'calca.moletom': 'futuro',            // 27 Moletom
-  'calca.cargo': 'futuro',              // 28 Cargo
+  'calca.cargo': 'conquista',              // 28 Cargo
   'calca.esporte': 'futuro',            // 29 Esportiva
   'calca.xadrez': 'futuro',             // 30 Xadrez
   'calca.pijama': 'futuro',             // 31 Pijama
@@ -49,7 +49,7 @@ export const ACESSO = {
   'sapato.cano': 'livre',               // 42 Cano alto
   'sapato.bota': 'livre',               // 43 Bota
   'sapato.galocha': 'livre',            // 44 Galocha
-  'sapato.coturno': 'futuro',           // 45 Coturno
+  'sapato.coturno': 'conquista',           // 45 Coturno
   'sapato.social': 'futuro',            // 46 Sapato social
   'sapato.chinelo': 'conquista',        // 47 Chinelo
   'sapato.meia': 'conquista',           // 48 Chinelo com meia
