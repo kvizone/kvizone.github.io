@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffb11f">
+<meta name="theme-color" content="#8fb4ff">
 <meta name="robots" content="noindex">
 <title>Instale o app da PRISMO</title>
 <meta property="og:title" content="Instale o app da PRISMO">
@@ -13,13 +13,17 @@
 <link rel="manifest" href="/app/app.webmanifest">
 <link rel="icon" href="/app/icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/app/icone-192.png">
-<link rel="stylesheet" href="/app/app.css?v=9">
+<link rel="stylesheet" href="/app/app.css?v=16">
 <style>
-#p{height:100dvh;display:flex;flex-direction:column}
-.cx-i{flex:none;width:100%;max-width:440px;margin:0 auto;padding:28px 24px calc(28px + var(--sb));text-align:center}
-.cx-i p{color:var(--tx2);margin:8px 0 20px}
-.cx-i .bt{width:100%;min-height:56px;font-size:18px}
-.cx-i ol{text-align:left;font-size:16px;line-height:1.4;margin:16px 0 0;padding-left:24px}.cx-i li{margin-top:10px}
+body{overflow:auto}#p{min-height:100dvh;display:flex;flex-direction:column}
+.cel{position:relative;flex:none;height:clamp(190px,38dvh,320px);background:#8fb4ff;overflow:hidden}.cel .vt{position:absolute;left:10px;top:calc(var(--st) + 14px);margin:0;width:48px;height:48px}
+.ap{position:absolute;left:50%;top:max(28px,calc(100% - 276px));width:208px;height:330px;transform:translateX(-50%);border-radius:32px;background:#171614;padding:10px}.ap>div{height:100%;border-radius:23px;background:var(--fundo);padding:30px 16px}
+.ap span{display:block}.qd{display:grid!important;grid-template-columns:repeat(3,1fr);gap:14px}.qd span{height:46px;border-radius:12px;background:#e9dcc7}.ip{width:92px;height:92px;margin:20px auto 0;border-radius:22px;background:#ffb11f;overflow:hidden}.ip img{height:122px;margin:12px auto 0}.nm{text-align:center;font-weight:600;font-size:15px;margin-top:6px}
+.cx-i{flex:1;width:100%;max-width:440px;margin:0 auto;padding:26px 20px calc(20px + var(--sb));display:flex;flex-direction:column;text-align:center}.cx-i h1{font-size:24px}
+.ab{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;padding:4px;border-radius:14px;background:var(--areia)}.ab button{min-height:44px;border-radius:11px;font-weight:600;font-size:16px;text-align:center}.ab [aria-pressed=true]{background:var(--tx);color:var(--fundo)}
+#d{font-size:17px;max-width:300px;margin:28px auto 0}#b{width:100%;min-height:56px;font-size:18px;margin-top:26px}
+.cx-i ol{list-style:none;text-align:left;font-size:17px;line-height:1.35;margin-top:24px;display:grid;gap:16px}.cx-i li{display:flex;align-items:center;gap:14px}.cx-i li svg{flex:none;width:40px;height:40px;fill:none;stroke:var(--az);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.seg{margin-top:auto;padding-top:20px;min-height:64px;display:grid;place-items:center;color:var(--az)}
 </style>
 <script>
 // O Chrome pode avisar cedo que dá para instalar: guarda o aviso antes de tudo
@@ -30,39 +34,41 @@ addEventListener('appinstalled', () => { convite = null; window.pronto?.(); });
 </head>
 <body>
 <main id="p">
-<div class="arte-e"><img class="logo" src="/prismo-logo.svg" alt="PRISMO"><div id="gata" style="display:contents"></div></div>
-<section class="cx-i" aria-live="polite"><h1 id="t">Instale o app</h1><p id="d">Todos os jogos em um só lugar.</p><ol id="passos" hidden></ol><button type="button" class="bt az" id="b">Instalar</button></section>
+<div class="cel"><a class="vt" href="/app/" aria-label="Voltar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 5-7 7 7 7"/></svg></a><div class="ap" aria-hidden="true"><div><span class="qd"><span></span><span></span><span></span></span><span class="ip"><img src="/entrada/p-gata.webp" alt=""></span><span class="nm">PRISMO</span></div></div></div>
+<section class="cx-i"><h1 id="t">Instale o app</h1><div class="ab" id="ab" role="group" aria-label="Escolha o seu celular"><button type="button" data-em="android">Android</button><button type="button" data-em="iphone">iPhone</button></div><div aria-live="polite"><p id="d"></p><ol id="passos" hidden></ol></div><button type="button" class="bt az" id="b">Instalar</button><a class="seg" href="/app/">Continuar no navegador</a></section>
 </main>
 <script type="module">
-import { GATA } from '/app/gata-login.js?v=1';
 const $ = (s) => document.querySelector(s), ua = navigator.userAgent;
-$('#gata').innerHTML = GATA;
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const android = /Android/.test(ua), dentro = android && /; wv\)|Instagram|FBAN|FBAV/.test(ua); // navegador de dentro de outro app: não instala
 const texto = (t, d, b) => { $('#t').textContent = t; $('#d').textContent = d; $('#d').hidden = !d; $('#b').textContent = b; };
-const passos = (l) => { $('#passos').hidden = !l; $('#passos').innerHTML = (l || []).map((x) => `<li>${x}</li>`).join(''); $('#b').hidden = !!l; };
-let acao;
-const normal = () => { passos(); texto('Instale o app', 'Todos os jogos em um só lugar.', 'Instalar'); acao = instalar; };
-const manual = () => {
-  texto('Falta pouco', '', 'Instalar');
-  passos(ios ? ['Abra esta página no Safari', 'Toque em Compartilhar', 'Escolha Adicionar à Tela de Início']
-    : android ? ['Toque nos três pontinhos do navegador', 'Escolha Instalar app ou Adicionar à tela inicial', 'Confirme em Instalar']
-    : ['Abra esta página no Chrome', 'Clique no ícone de instalar, na barra de endereço']);
+const D = { safari: '<circle cx="20" cy="20" r="14"/><path d="m25.500 14.500-3 8-8 3 3-8z"/>', sobe: '<path d="M14 16h-4v17h20V16h-4M20 24V6M14 11.500 20 6l6 5.500"/>', mais: '<rect x="7" y="7" width="26" height="26" rx="7"/><path d="M20 14v12M14 20h12"/>', menu: '<path d="M20 10v.1M20 20v.1M20 30v.1" stroke-width="5"/>', baixa: '<path d="M20 7v18M13 18.500l7 7 7-7M9 32h22"/>', ok: '<path d="m10 21 7 7 14-16"/>' };
+const passos = (l) => { $('#passos').hidden = !l; $('#passos').innerHTML = (l || []).map(([i, x]) => `<li><svg viewBox="0 0 40 40" aria-hidden="true">${D[i]}</svg><span>${x}</span></li>`).join(''); $('#b').hidden = !!l; };
+const q = new URLSearchParams(location.search); let em = ios ? 'iphone' : android ? 'android' : q.get('em') === 'iphone' ? 'iphone' : 'android', acao;
+const marcar = () => document.querySelectorAll('#ab button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.em === em));
+const IPHONE = [['safari', 'Abra esta página no Safari'], ['sobe', 'Toque em Compartilhar'], ['mais', 'Escolha Adicionar à Tela de Início']];
+const normal = () => {
+  marcar();
+  if (em === 'iphone') { texto('Instale o app', '', ''); return passos(IPHONE); }
+  if (!android && !convite) { texto('Instale o app', '', ''); return passos([['baixa', 'Abra prismo.space/app/instalar no Chrome do celular'], ['ok', 'Toque em Instalar e confirme']]); }
+  passos(); if (dentro) { texto('Instale o app', 'A instalação acontece no Chrome.', 'Abrir no Chrome'); acao = () => { location.href = `intent://${location.host}/app/instalar/#Intent;scheme=https;package=com.android.chrome;end`; }; return; }
+  texto('Instale o app', 'Toque em instalar e confirme. O ícone aparece na tela do seu celular.', 'Instalar'); acao = instalar;
 };
+$('#ab').onclick = (e) => { const x = e.target.closest('button'); if (x) { em = x.dataset.em; normal(); } };
+const manual = () => { texto('Falta pouco', '', ''); passos([['menu', 'Toque nos três pontinhos do navegador'], ['mais', 'Escolha Instalar app ou Adicionar à tela inicial'], ['ok', 'Confirme em Instalar']]); };
 async function instalar() {
   if (!convite) return manual();
   const c = convite; convite = null; c.prompt(); const { outcome } = await c.userChoice;
   if (outcome === 'accepted' && acao === instalar) { texto('Instalando', 'O ícone da PRISMO aparece no celular em alguns segundos.', ''); $('#b').hidden = true; }
 }
-window.mudou = () => { if (acao === instalar) normal(); };
-window.pronto = () => { passos(); texto('App instalado', 'Abra pelo ícone da PRISMO na tela do celular.', 'Abrir o app'); acao = abrirApp; $('#b').hidden = !android; };
+window.mudou = () => { if (em === 'android') normal(); };
+window.pronto = () => { passos(); texto('App instalado', 'Abra pelo ícone da PRISMO na tela do celular.', 'Abrir o app'); acao = abrirApp; $('#b').hidden = !android; $('#ab').hidden = true; };
 // Link comum fica no navegador; o intent pede para o Android abrir o app instalado.
 // Se mesmo assim cair no navegador, volta para esta página (?abrir), que manda tocar no ícone, nunca para o jogo no navegador
-const abrirApp = () => { location.href = `intent://prismo.space/app/instalar/?abrir#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${encodeURIComponent('https://prismo.space/app/instalar/?abrir')};end`; };
-$('#b').onclick = () => acao();
+const abrirApp = () => { location.href = `intent://${location.host}/app/instalar/?abrir#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url=${encodeURIComponent(location.origin + '/app/instalar/?abrir')};end`; };
+$('#b').onclick = () => acao?.();
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('/app/');
-else if (new URLSearchParams(location.search).has('abrir')) { passos(); texto('App instalado', 'Feche o navegador e toque no ícone da PRISMO na tela do celular.', ''); $('#b').hidden = true; }
-else if (dentro) { texto('Instale o app', 'A instalação acontece no Chrome.', 'Abrir no Chrome'); acao = () => { location.href = 'intent://prismo.space/app/instalar/#Intent;scheme=https;package=com.android.chrome;end'; }; }
+else if (q.has('abrir')) { $('#ab').hidden = true; passos(); texto('App instalado', 'Feche o navegador e toque no ícone da PRISMO na tela do celular.', ''); $('#b').hidden = true; }
 else normal();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js').catch(() => {});
 </script>
