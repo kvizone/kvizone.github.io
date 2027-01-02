@@ -1,0 +1,219 @@
+rules_version = '2';
+// Regras do banco prismo-jogos (Firebase).
+// Cada jogo grava em jogos/<id-do-jogo>/ranking e jogos/<id-do-jogo>/mural.
+// A Máquina PRISMO usa maquina/estado e pessoas/<uid> (veja lá embaixo).
+// A Wobble Pad também grava desenhos em jogos/wobble-pad/galeria.
+// Todo mundo lê. Só dá pra criar ou atualizar com o formato certo (ranking: 1 registro por nome,
+// sobrescrito a cada partida). Ninguém apaga pelo jogo (para limpar, use o console do Firebase).
+
+service cloud.firestore {
+match /databases/{database}/documents {
+// Ranking: um registro por nome e período, que é sobrescrito a cada partida (vale a última pontuação).
+match /jogos/{jogo}/ranking/{id} {
+allow read: if true;
+allow create, update: if request.resource.data.keys().hasOnly(['nome', 'pontos', 'semana', 'quando'])
+&& request.resource.data.nome is string
+&& request.resource.data.nome.size() > 0
+&& request.resource.data.nome.size() <= 12
+&& request.resource.data.pontos is int
+&& request.resource.data.pontos > 0
+// Tetris não tem teto de pontos na partida, então aceita até 9.999.999. O Gatinete vai até 999.999
+&& (request.resource.data.pontos < 100000 || (jogo.matches('tetris-.*') && request.resource.data.pontos < 10000000) || (jogo.matches('gatinete-fuga-.*') && request.resource.data.pontos < 1000000))
+// Miaudoku: pontos = 90000 menos os segundos; menos de 30s não vale
+&& (!jogo.matches('miaudoku.*') || request.resource.data.pontos <= 89970)
+&& request.resource.data.semana is string
+&& request.resource.data.semana.size() == 10
+&& request.resource.data.quando == request.time;
+allow delete: if false;
+}
+match /jogos/{jogo}/mural/{id} {
+allow read: if true;
+allow create: if request.resource.data.keys().hasOnly(['nome', 'texto', 'quando'])
+&& request.resource.data.nome is string
+&& request.resource.data.nome.size() > 0
+&& request.resource.data.nome.size() <= 12
+&& request.resource.data.texto is string
+&& request.resource.data.texto.size() > 1
+&& request.resource.data.texto.size() <= 90
+&& request.resource.data.quando == request.time;
+allow update, delete: if false;
+}
+// Galeria da Wobble Pad: cada desenho é um GIF pequeno em texto (data URL)
+match /jogos/{jogo}/galeria/{id} {
+allow read: if true;
+allow create: if jogo == 'wobble-pad'
+&& request.resource.data.keys().hasOnly(['nome', 'gif', 'w', 'h', 'quando'])
+&& request.resource.data.nome is string
+&& request.resource.data.nome.size() > 0
+&& request.resource.data.nome.size() <= 12
+&& request.resource.data.gif is string
+&& request.resource.data.gif.size() < 300000
+&& request.resource.data.gif.matches('data:image/gif;base64,[A-Za-z0-9+/=]+')
+&& request.resource.data.w is int && request.resource.data.w > 0 && request.resource.data.w <= 320
+&& request.resource.data.h is int && request.resource.data.h > 0 && request.resource.data.h <= 320
+&& request.resource.data.quando == request.time;
+allow update, delete: if false;
+}
+// Salas da Tacada: partida entre dois aparelhos. O id é o código de 4 letras que uma pessoa passa para a outra.
+// Só dá para abrir uma sala sabendo o código (não dá para listar). A sala para de aceitar jogadas depois de 1 dia.
+match /jogos/{jogo}/salas/{codigo} {
+allow get: if true;
+allow create: if jogo in ['sinuca', 'sinuca-teste']
+&& codigo.matches('[A-Z]{4}')
+&& salaOk(request.resource.data)
+&& request.resource.data.nome2 == ''
+&& request.resource.data.criada == request.time;
+allow update: if salaOk(request.resource.data)
+&& request.resource.data.nome1 == resource.data.nome1
+&& request.resource.data.criada == resource.data.criada
+&& (request.resource.data.nome2 == resource.data.nome2 || resource.data.nome2 == '' || request.resource.data.nome2 == '')
+&& request.time < resource.data.criada + duration.value(1, 'd');
+allow list, delete: if false;
+}
+function salaOk(d) {
+return d.keys().hasOnly(['nome1', 'nome2', 'guia', 'inicio', 'partida', 'taco', 'fim', 'saiu', 'criada'])
+&& d.nome1 is string && d.nome1.size() > 0 && d.nome1.size() <= 12
+&& d.nome2 is string && d.nome2.size() <= 12
+&& d.guia is bool
+&& d.inicio in [0, 1] && d.saiu in [0, 1, 2]
+&& d.partida is int && d.partida >= 0 && d.partida < 1000
+&& d.taco is string && d.taco.size() < 4000
+&& d.fim is string && d.fim.size() < 4000;
+}
+// Nomes reservados: quem tem conta (com e-mail) é dono do nome de usuário. O id é o nome no formato
+// do ranking (sem acento, maiúsculas). Os jogos leem aqui para não deixar outra pessoa usar o nome.
+match /nomes/{k} {
+allow read: if true;
+allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'
+&& request.resource.data.keys().hasOnly(['uid', 'nome'])
+&& request.resource.data.uid == request.auth.uid
+&& request.resource.data.nome is string && request.resource.data.nome.size() <= 12
+&& k.size() > 0 && k.size() <= 12;
+allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+allow update: if false;
+}
+// ===== Máquina PRISMO =====
+// maquina/estado: {estoque: {tipo: n}, jogadas}. Só muda junto com a pessoa, na mesma transação.
+// pessoas/{uid}: fichas, cartela e contadores de cada um. Só a própria pessoa mexe, e só de jeitos previstos.
+// Encher a máquina: pelo console do Firebase.
+function hoje() { return math.floor((request.time.toMillis() - 10800000) / 86400000); }
+function tipoOk(t) { return t in ['madame', 'gata', 'capuz', 'pitu', 'urso', 'gata_natal', 'pitu_natal', 'madame_natal', 'capuz_natal', 'urso_natal'] || t in chegada(); }
+// Bichinhos novos: cada tipo entra na máquina uma vez só, zerado. Para soltar, mude o número pelo console.
+function chegada() { return {'capivara': 0, 'sapo': 0, 'raposa': 0, 'pinguim': 0, 'polvo': 0, 'axolote': 0, 'abelha': 0, 'dino': 0, 'tubarao': 0, 'caranguejo': 0, 'coruja': 0, 'tartaruga': 0, 'preguica': 0, 'avestruz': 0, 'aguia': 0, 'burro': 0, 'borboleta': 0, 'cachorro': 0, 'cabra': 0, 'carneiro': 0, 'camelo': 0, 'cobra': 0, 'coelho': 0, 'cavalo': 0, 'elefante': 0, 'galo': 0, 'gato': 0, 'jacare': 0, 'leao': 0, 'macaco': 0, 'porco': 0, 'pavao': 0, 'peru': 0, 'touro': 0, 'tigre': 0, 'urso_pardo': 0, 'veado': 0, 'vaca': 0}; }
+function chegou(d) { return d.affectedKeys().size() > 0 && d.addedKeys() == d.affectedKeys(); }
+// Até 25/12/2026 (dia 20812 no horário de Brasília) cada pessoa pega 2 por dia; depois, 1.
+function limite() { return hoje() <= 20812 ? 2 : 1; }
+function pegasHoje(d) { return d.pegouDia == hoje() ? d.get('pegasHoje', 1) : 0; }
+function maqAntes() { return get(/databases/$(database)/documents/maquina/estado).data; }
+function maqDepois() { return getAfter(/databases/$(database)/documents/maquina/estado).data; }
+function euAntes() { return get(/databases/$(database)/documents/pessoas/$(request.auth.uid)).data; }
+function euDepois() { return getAfter(/databases/$(database)/documents/pessoas/$(request.auth.uid)).data; }
+function so(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+function apelidoOk(a) { return a is string && a.size() <= 12; }
+
+match /maquina/estado {
+allow read: if true;
+allow update: if request.auth != null && (
+// jogada: +1 no contador geral, junto com a ficha gasta da pessoa
+(so(['jogadas']) && request.resource.data.jogadas == resource.data.jogadas + 1
+&& euDepois().jogadas == euAntes().jogadas + 1)
+||
+// pegada: sai 1 pelúcia do tipo que a pessoa levou
+(so(['estoque']) && request.resource.data.estoque.diff(resource.data.estoque).affectedKeys().hasOnly([euDepois().ultimo])
+&& request.resource.data.estoque[euDepois().ultimo] == resource.data.estoque[euDepois().ultimo] - 1
+&& euDepois().ganhas == euAntes().ganhas + 1)
+||
+// chegada de bichinhos novos
+(so(['estoque']) && chegou(request.resource.data.estoque.diff(resource.data.estoque))
+&& request.resource.data.estoque.diff(chegada()).unchangedKeys().hasAll(request.resource.data.estoque.diff(resource.data.estoque).addedKeys()))
+);
+}
+match /maquina/estado/pegadas/{id} {
+allow read: if true;
+allow create: if request.auth != null
+&& request.resource.data.keys().hasOnly(['apelido', 'tipo', 'quando'])
+&& apelidoOk(request.resource.data.apelido)
+&& request.resource.data.tipo == euDepois().ultimo
+&& euDepois().ganhas == euAntes().ganhas + 1
+&& request.resource.data.quando == request.time;
+}
+match /pessoas/{uid} {
+allow read: if request.auth != null && request.auth.uid == uid;
+allow delete: if request.auth != null && request.auth.uid == uid;
+allow create: if request.auth != null && request.auth.uid == uid
+&& request.resource.data.keys().hasOnly(['apelido', 'avatar', 'fichas', 'recarga', 'jogadas', 'forte', 'ganhas', 'pegouDia', 'ultimo', 'colecao', 'tempo', 'criado'])
+&& apelidoOk(request.resource.data.apelido) && request.resource.data.avatar == ''
+&& request.resource.data.fichas == 5 && request.resource.data.recarga == hoje()
+&& request.resource.data.jogadas == 0 && request.resource.data.forte == false
+&& request.resource.data.ganhas == 0 && request.resource.data.pegouDia == 0
+&& request.resource.data.ultimo == '' && request.resource.data.colecao == {}
+&& request.resource.data.tempo == 0 && request.resource.data.criado == request.time;
+allow update: if request.auth != null && request.auth.uid == uid && (
+// recarga da meia-noite: volta a ter 5 fichas (quem tem mais não perde)
+// (as regras do Firebase não têm max/min, por isso a conta vem em dois casos)
+(so(['fichas', 'recarga']) && resource.data.recarga < hoje() && request.resource.data.recarga == hoje()
+&& ((resource.data.fichas >= 5 && request.resource.data.fichas == resource.data.fichas)
+|| (resource.data.fichas < 5 && request.resource.data.fichas == 5)))
+||
+// jogada: gasta 1 ficha. Garra forte nas 3 primeiras pelúcias ou a cada 3 jogadas da própria pessoa
+(so(['fichas', 'jogadas', 'forte']) && pegasHoje(resource.data) < limite()
+&& resource.data.fichas >= 1 && request.resource.data.fichas == resource.data.fichas - 1
+&& request.resource.data.jogadas == resource.data.jogadas + 1
+&& maqDepois().jogadas == maqAntes().jogadas + 1
+&& request.resource.data.forte == (resource.data.ganhas < 3 || request.resource.data.jogadas % 3 == 0))
+||
+// pegada: só com garra forte, até o limite do dia, e a pelúcia sai da máquina na mesma transação
+(so(['forte', 'ganhas', 'pegouDia', 'pegasHoje', 'ultimo', 'colecao']) && resource.data.forte == true
+&& pegasHoje(resource.data) < limite() && request.resource.data.pegasHoje == pegasHoje(resource.data) + 1
+&& request.resource.data.forte == false
+&& request.resource.data.ganhas == resource.data.ganhas + 1 && request.resource.data.pegouDia == hoje()
+&& tipoOk(request.resource.data.ultimo)
+&& request.resource.data.colecao.diff(resource.data.colecao).affectedKeys().hasOnly([request.resource.data.ultimo])
+&& request.resource.data.colecao[request.resource.data.ultimo] == resource.data.colecao.get(request.resource.data.ultimo, 0) + 1
+&& maqDepois().estoque[request.resource.data.ultimo] == maqAntes().estoque[request.resource.data.ultimo] - 1)
+||
+// tempo de máquina: no máximo 10 min por vez
+(so(['tempo']) && request.resource.data.tempo > resource.data.tempo && request.resource.data.tempo <= resource.data.tempo + 600)
+||
+// apelido: quem ainda não tem escolhe; quem já tem só troca uma vez a cada 30 dias
+(so(['apelido']) && resource.data.apelido == '' && apelidoOk(request.resource.data.apelido))
+||
+(so(['apelido', 'apelidoEm']) && apelidoOk(request.resource.data.apelido) && request.resource.data.apelidoEm == request.time
+&& (!('apelidoEm' in resource.data) || request.time > resource.data.apelidoEm + duration.value(30, 'd')))
+||
+(so(['avatar']) && (request.resource.data.avatar == '' || tipoOk(request.resource.data.avatar)))
+);
+}
+// ===== Aplicativo PRISMO =====
+// cadastros/{uid}: dados do cadastro, dias de desafio (estrelas), medalhas, jogos favoritos e avatar. Só a própria pessoa lê, muda e apaga.
+function curto(v, n) { return v is string && v.size() <= n; }
+function cadastroOk(d) {
+return d.keys().hasOnly(['nome', 'sobrenome', 'nascimento', 'whatsapp', 'pais', 'estado', 'cidade', 'aceite', 'dias', 'medalhas', 'favoritos', 'look', 'foto', 'quando'])
+&& curto(d.get('nome', ''), 40) && curto(d.get('sobrenome', ''), 60) && curto(d.get('whatsapp', ''), 20)
+&& (d.get('nascimento', '') == '' || d.nascimento.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+&& curto(d.get('pais', ''), 60) && curto(d.get('estado', ''), 60) && curto(d.get('cidade', ''), 80)
+&& curto(d.get('aceite', ''), 20)
+&& d.get('dias', []) is list && d.get('dias', []).size() <= 4000
+&& d.get('medalhas', []) is list && d.get('medalhas', []).size() <= 60
+&& d.get('favoritos', []) is list && d.get('favoritos', []).size() <= 200
+// avatar: o visual escolhido e a foto do rosto (imagem pequena em texto)
+&& curto(d.get('look', ''), 600) && curto(d.get('foto', ''), 60000)
+&& (d.get('foto', '') == '' || d.foto.matches('data:image/(webp|png);base64,[A-Za-z0-9+/=]+'))
+&& d.quando == request.time;
+}
+match /cadastros/{uid} {
+allow read, delete: if request.auth != null && request.auth.uid == uid;
+allow create, update: if request.auth != null && request.auth.uid == uid
+&& request.auth.token.firebase.sign_in_provider != 'anonymous'
+&& cadastroOk(request.resource.data);
+}
+// assinaturas/{uid}: quem assina o Premium. Cada pessoa só lê a própria; ninguém escreve pelo aplicativo.
+match /assinaturas/{uid} {
+allow get: if request.auth != null && request.auth.uid == uid;
+allow list, write: if false;
+}
+match /{document=**} {
+allow read, write: if false;
+}
+}
+}

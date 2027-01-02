@@ -2,7 +2,7 @@
 import { ELENCO, ALTURA_CHAO } from './bonecos.js?v=12';
 import { THREE, toon, pelo, malha, casca, tinta, oval, linhaCurva, tubo, bola, par, pinta, assar, matContorno, traco, costura, esferaP } from './base.js?v=12';
 
-import { BLUSAS, CALCAS, SAPATOS, CHAPEUS, BOLSAS, MAOS, INICIAL, ENCAIXES, gordura, PERNA, vesteTronco, vesteBraco, vesteQuadril, vestePerna, pecaSolta } from './roupas.js?v=1';
+import { BLUSAS, CALCAS, SAPATOS, CHAPEUS, BOLSAS, MAOS, INICIAL, ENCAIXES, gordura, PERNA, vesteTronco, vesteBraco, vesteQuadril, vestePerna, pecaSolta } from './roupas.js?v=2';
 export { ENCAIXES, INICIAL };
 
 // o Ursinho da máquina, no corpo de todo mundo

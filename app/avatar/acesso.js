@@ -13,7 +13,7 @@ export const ACESSO = {
   'blusa.raio': 'livre',                // 6 Raio
   'blusa.arcoiris': 'livre',            // 7 Arco-íris
   'blusa.tiedye': 'conquista',             // 8 Tie-dye
-  'blusa.time': 'conquista',            // 9 Camisa da Marta
+  'blusa.time': 'conquista',            // 9 Camisa da Rainha
   'blusa.havaiana': 'futuro',           // 10 Havaiana
   'blusa.xadrez': 'conquista',             // 11 Flanela
   'blusa.social': 'futuro',             // 12 Com gravata

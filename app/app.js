@@ -12,7 +12,7 @@ import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
 import { nomeNoJogo } from './nome-no-jogo.js?v=4';
 import { amigos, telaAmigos } from './amigos.js?v=3';
 import { somLigado, ligarSom } from './som-no-jogo.js?v=2';
-import { DE_GRACA, PRECO, soGraca, livre, marcarAssinante, CADEADO, convite, fechado, telaAssinar } from './plano.js?v=2';
+import { DE_GRACA, PRECO, soGraca, livre, marcarAssinante, CADEADO, convite, fechado, telaAssinar } from './plano.js?v=3';
 import { voltarNoJogo } from './voltar-no-jogo.js?v=2';
 
 const NO_APP = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
@@ -237,7 +237,7 @@ const TERMOS = '2027-01-02';
 const jogosDoFiltro = () => todos().filter((j) => filtro === 'todos' || (filtro === 'gata' ? DA_GATA.includes(chaveJogo(j)) : filtro === 'easy' ? j.easy : filtro === '1' ? j.easy || /^1/.test(j.tag) : filtro === '2' ? /2|grupo/i.test(j.tag) : /grupo/i.test(j.tag)));
 const botaoFav = (j) => { const f = ehFav(j); return `<button class="fv ${f ? 'on' : ''}" data-fav="${esc(chaveJogo(j))}" aria-pressed="${f}" aria-label="${f ? 'Tirar' : 'Guardar'} ${esc(j.nome)} ${f ? 'dos' : 'nos'} favoritos">${I('cora')}</button>`; };
 const cardJogo = (j) => `<div class="m"><button class="ir" data-jogar="${esc(j.url)}">${capa(j)}<b>${esc(j.nome)}</b><small>${esc(sub(j))}</small></button>${!livre(j.url) ? `<span class="nv cad" role="img" aria-label="Para assinantes">${CADEADO}</span>` : j.teste ? '<span class="nv">Teste</span>' : j.novo ? '<span class="nv">Novo</span>' : ''}<span class="lf">${botaoFav(j)}</span></div>`;
-const bolha = (t, img, k, x) => `<button class="s" ${x}><i><img class="${k}" src="${img}" alt=""></i>${/data-jogar/.test(x) && soGraca() ? `<u>${CADEADO}</u>` : ''}<em>${t}</em></button>`;
+const bolha = (t, img, k, x) => `<button class="s" ${x}><i><img class="${k}" src="${img}" alt=""></i>${/data-jogar/.test(x) && !livre(x.split('"')[1]) ? `<u>${CADEADO}</u>` : ''}<em>${t}</em></button>`;
 const AJUDA = WHATS + encodeURIComponent('Oi! Estou no aplicativo da PRISMO e preciso de ajuda.');
 const SAC = () => `<a class="s" href="${AJUDA}" target="_blank" rel="noopener" aria-label="SAC no WhatsApp"><i class="sac"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 14c-10.500 0-18 6.500-18 15 0 4.700 2.300 8.700 6 11.400L16.500 48l8.200-4.500c1.700.4 3.500.5 5.300.5 10.500 0 18-6.500 18-15s-7.500-15-18-15z" fill="#fff6e6"/><g fill="#171614"><ellipse cx="24" cy="29" rx="2.700" ry="4.700"/><ellipse cx="36" cy="29" rx="2.700" ry="4.700"/></g></svg></i><em>SAC</em></a>`;
 const fil = (l, atual, dado, r) => `<div class="fil" role="group" aria-label="${r}">${l.map(([k, n]) => `<button data-${dado}="${k}" class="${atual === k ? 'on' : ''}" aria-pressed="${atual === k}">${n}</button>`).join('')}</div>`;
@@ -510,7 +510,7 @@ const ehSaida = (u) => { try { const x = new URL(u); return (x.origin === locati
 let aberto = null;
 function abrirJogo(url) {
   if ($('#jogo')) return;
-  if (!livre(url)) { const j = todos().find((x) => chaveJogo(x) === url.split('?')[0]), k = /karaoke/.test(url); return janela(j ? fechado(esc(j.nome), capa(j)) : fechado(k ? 'O karaokê' : 'A máquina de bichinhos', `<img class="capa" src="/entrada/${k ? 'karaoke' : 'maquina'}.webp" alt="">`)); }
+  if (!livre(url)) { const j = todos().find((x) => chaveJogo(x) === url.split('?')[0]); return janela(j ? fechado(esc(j.nome), capa(j)) : fechado('O karaokê', '<img class="capa" src="/entrada/karaoke.webp" alt="">')); }
   const u = new URL(url, location.origin); if (DEMO && /jogos/.test(u.pathname)) u.searchParams.set('demo', '');
   // jogo antigo lê "prismo-nome"; jogo com login lê "prismo-meu-nome" (PRISMO_NOMES.meuNome)
   if (eu?.apelido) try { localStorage.setItem('prismo-nome', chaveNome(eu.apelido)); localStorage.setItem('prismo-meu-nome', chaveNome(eu.apelido)); } catch { /* ignora */ }
