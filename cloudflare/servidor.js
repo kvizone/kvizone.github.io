@@ -1,4 +1,6 @@
-// Servidor da PRISMO no Cloudflare. Os arquivos do site saem direto; este código só cuida do /api:
+// Servidor da PRISMO no Cloudflare. Os arquivos do site e do app saem direto, sem passar por aqui. Este código cuida de duas coisas:
+// 1. a ponte: o que ainda mora no GitHub (jogos, portfólio) é buscado lá na hora. Jogo que passar para o Cloudflare deixa de usar a ponte sozinho.
+// 2. o /api:
 //   POST /api/entrar  { convite? }  abre a ficha da pessoa e, se ela veio por um link de amigo, conta o convite
 //   POST /api/kit     { codigo }    troca um código de apoiador pelo kit (cada código vale uma vez)
 //   POST /api/apagar               apaga a ficha quando a pessoa apaga a conta
@@ -74,10 +76,53 @@ async function kit(DB, eu, codigo) {
   await DB.prepare('INSERT OR IGNORE INTO itens (uid, item, quando) VALUES (?, ?, ?)').bind(eu.uid, k.item, Date.now()).run();
 }
 
+/* ===== ponte com o GitHub ===== */
+const NO_GITHUB = ['jogos', 'cat.robot', 'life-snake', 'mimica-v1', 'picking-panic', 'se_vira', 'wordmila', 'karla-vizone']; // repositórios que aparecem no site
+const TIPOS = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', m4a: 'audio/mp4', mp4: 'video/mp4', webm: 'video/webm', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', glb: 'model/gltf-binary', gltf: 'model/gltf+json', wasm: 'application/wasm', pdf: 'application/pdf', txt: 'text/plain; charset=utf-8', xml: 'application/xml' };
+const GUARDA = { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '300-399': 60, '400-499': 30, '500-599': 0 } }; // mudança no GitHub aparece em uns 5 minutos
+let presoAte = 0; // enquanto o GitHub Pages usa o domínio prismo.space, ele devolve tudo para cá: aí a ponte lê o repositório direto
+const pagina404 = () => new Response('<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRISMO</title><style>@font-face{font-family:U;font-weight:800;src:url(/fonte/unbounded-latin-800-normal.woff2)}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;box-sizing:border-box;background:#fff6e6;color:#171614;font:18px/1.4 system-ui,sans-serif}img{height:170px}h1{font:800 26px/1.2 U,sans-serif;margin:20px 0 22px}a{background:#0134a7;color:#fff;font-weight:600;text-decoration:none;padding:14px 32px;border-radius:12px}</style><img src="/entrada/p-gata.webp" alt=""><h1>Essa página não existe</h1><a href="/">Ir para o início</a></html>', { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+async function ponte(pedido, u) {
+  const teste = u.hostname.endsWith('.workers.dev'), partes = u.pathname.split('/'), repo = partes[1];
+  if (!NO_GITHUB.includes(repo) || partes.some((x) => x.startsWith('.') || /%2f|%5c/i.test(x))) return pagina404();
+  if (pedido.method !== 'GET' && pedido.method !== 'HEAD') return new Response('', { status: 405 });
+  if (partes.length === 2) return Response.redirect(u.origin + u.pathname + '/' + u.search, 301);
+  const pede = new Headers(); for (const h of ['range', 'if-none-match', 'if-modified-since']) if (pedido.headers.has(h)) pede.set(h, pedido.headers.get(h));
+  const buscar = (url) => fetch(url, { method: pedido.method, headers: pede, redirect: 'manual', cf: GUARDA });
+  let r = null, caminho = u.pathname;
+  if (Date.now() > presoAte) {
+    r = await buscar('https://kvizone.github.io' + u.pathname).catch(() => null);
+    if (r && r.status >= 300 && r.status < 400 && r.status !== 304) {
+      const l = new URL(r.headers.get('location') || '/', 'https://kvizone.github.io');
+      if (l.hostname === 'kvizone.github.io') return Response.redirect(u.origin + l.pathname + u.search, 301);
+      presoAte = Date.now() + 300e3; r = null;
+    } else if (r && r.status >= 500) r = null;
+  }
+  // o portfólio é montado pelo GitHub e não dá para ler direto do repositório: só existe no GitHub Pages
+  if (!r && repo === 'karla-vizone') r = teste ? await buscar('https://www.prismo.space' + u.pathname) : new Response('', { status: 503 });
+  if (!r) {
+    const cru = (c) => buscar(`https://raw.githubusercontent.com/kvizone/${repo}/main/${c.split('/').slice(2).join('/')}`);
+    if (caminho.endsWith('/')) caminho += 'index.html';
+    r = await cru(caminho);
+    if (r.status === 404 && !/\.[a-z0-9]+$/i.test(caminho)) {
+      if ((await cru(caminho + '/index.html')).ok) return Response.redirect(u.origin + u.pathname + '/' + u.search, 301);
+      caminho += '.html'; r = await cru(caminho);
+    }
+  }
+  if (r.status === 404) return pagina404();
+  if (!r.ok && r.status !== 304 && r.status !== 416) return new Response('Não deu para abrir agora. Tente de novo em instantes.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '10', 'cache-control': 'no-store' } });
+  const h = new Headers({ 'cache-control': 'public, max-age=300', 'content-type': TIPOS[caminho.endsWith('/') ? 'html' : caminho.split('.').pop().toLowerCase()] || r.headers.get('content-type') || 'application/octet-stream' });
+  for (const k of ['etag', 'last-modified', 'content-range', 'accept-ranges']) if (r.headers.has(k)) h.set(k, r.headers.get(k));
+  if (teste) h.set('x-robots-tag', 'noindex');
+  // no endereço de teste, o convite do Stop também precisa funcionar
+  if (teste && u.pathname === '/jogos/stop/jogo.js' && r.status === 200 && pedido.method === 'GET') { h.delete('etag'); return new Response((await r.text()).replace('/prismo\\.space$/', '/prismo\\.space$|workers\\.dev$/'), { headers: h }); }
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
 export default {
   async fetch(pedido, env) {
     const u = new URL(pedido.url);
-    if (!u.pathname.startsWith('/api/')) return env.ASSETS ? env.ASSETS.fetch(pedido) : new Response('Não achamos essa página.', { status: 404 });
+    if (!u.pathname.startsWith('/api/')) return ponte(pedido, u);
     try {
       if (pedido.method !== 'POST') throw new Nao(405, 'Use POST.');
       const eu = await quem(pedido), t = await pedido.text(); if (t.length > 1000) throw new Nao(413, 'Grande demais.');

@@ -4,7 +4,7 @@ import hashlib, json, os, subprocess, sys
 from urllib.parse import quote
 pronto, src = sys.argv[1:3]; aqui = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sha = lambda d: subprocess.check_output(['git', '-C', d, 'rev-parse', 'HEAD'], text=True).strip()
-V = {'jogos': sha(src + '/jogos'), **{r: sha(f'{src}/ext/{r}') for r in os.listdir(src + '/ext')}}
+V = {'jogos': sha(src + '/jogos')}
 L = []
 for d, _, fs in os.walk(pronto):
     for f in fs:
