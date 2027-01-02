@@ -218,8 +218,8 @@ let instalar = null; const instalado = NO_APP;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar = e; if (tela === 'inicio' || tela === 'perfil' && !editando) pintar(); });
 addEventListener('appinstalled', () => { instalar = null; if (tela === 'inicio' || tela === 'perfil' && !editando) pintar(); });
 // no login a faixa entra sem redesenhar a tela, para não apagar o que a pessoa já escreveu
-// Cartão do alto da tela inicial, só no navegador. "Continuar no navegador" esconde; o ícone de baixar continua ao lado do perfil
-const cartaoInstalar = () => instalado || ler('prismo-sem-instalar') ? '' : `<section class="ins"><img class="qrc" src="/entrada/qr.png" alt="Código QR para instalar o app da PRISMO"><span class="ico"><img src="/entrada/p-gata.webp" alt=""></span><div class="ict"><h2>Instale o app</h2><p class="mov">Fica melhor: abre em tela cheia, direto do ícone.</p><p class="comp">Aponte a câmera do celular para o código. Funciona no Android e no iPhone.</p></div><div class="lj"><button class="bt az" data-f="android">Android</button><a class="bt az" href="/app/instalar/?em=iphone">iPhone</a></div><button class="seg" data-f="semInstalar">Continuar no navegador</button></section>`;
+// Cartão do alto da tela inicial, só no navegador: some quando o app está instalado
+const cartaoInstalar = () => instalado ? '' : `<section class="ins"><img class="qrc" src="/entrada/qr.png" alt="Código QR para instalar o app da PRISMO"><span class="ico"><img src="/entrada/p-gata.webp" alt=""></span><div class="ict"><h2>Instale o app</h2><p class="mov">Fica melhor: abre em tela cheia, direto do ícone.</p><p class="comp">Aponte a câmera do celular para o código. Funciona no Android e no iPhone.</p></div><div class="lj"><button class="bt az" data-f="android">Android</button><a class="bt az" href="/app/instalar/?em=iphone">iPhone</a></div></section>`;
 const faixaInstalar = () => (instalar && !instalado ? '<div class="inst"><span>Instale o app</span><button type="button" class="bt pt" data-f="instalar">Instalar</button></div>' : '');
 
 const novo = {}; let completando = false; // dados do cadastro em andamento
@@ -432,7 +432,6 @@ const FAZER = {
   assinar() { if (!jan.open) return ir('assinar'); addEventListener('popstate', () => setTimeout(() => ir('assinar')), { once: true }); fecharJanela(); },
   pagar() { avisar('Prévia: o pagamento ainda não está ligado'); },
   async android() { if (instalar) return FAZER.instalar(); location.href = '/app/instalar/?em=android'; },
-  semInstalar() { guardar('prismo-sem-instalar', 1); pintar(); avisar('Para instalar depois, toque no ícone ao lado do perfil'); },
   async convidar() { const l = amigos.link(); if (!l) return buscarAmigos(true); const d = { title: 'PRISMO', text: 'Vem jogar comigo na PRISMO!', url: l }; if (navigator.share) { try { await navigator.share(d); return; } catch (e) { if (e.name === 'AbortError') return; } } FAZER.copiar(); },
   async copiar() { const l = amigos.link(); if (!l) return; try { await navigator.clipboard.writeText(l); avisar('Link copiado'); } catch { const c = $('#meu-link'); c?.focus(); c?.select(); avisar('Segure no link para copiar'); } },
   async tentarAmigos() { buscarAmigos(true); },
