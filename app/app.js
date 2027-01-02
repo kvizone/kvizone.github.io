@@ -8,7 +8,8 @@ import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar, jogados 
 import { capaEasy } from './capas-easy.js?v=6';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
-import { nomeNoJogo } from './nome-no-jogo.js?v=3';
+import { nomeNoJogo } from './nome-no-jogo.js?v=4';
+import { somLigado, ligarSom } from './som-no-jogo.js?v=2';
 import { voltarNoJogo } from './voltar-no-jogo.js?v=2';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -279,6 +280,7 @@ const TELAS = {
     return `<section id="perfil" class="tela casca">${nav('perfil')}<div class="pagina">${cab('Perfil')}<div class="pf"><button class="foto" data-f="avatar" aria-label="Trocar avatar"><span class="av" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></span>${I('lapis')}</button><div><h2>${esc(eu?.apelido || 'Sem apelido')}</h2><p>${esc(conta?.email || '')}</p></div></div>
     <div class="nu" role="group" aria-label="Conquistas">${n.map(([q, um, mais, ic]) => `<span>${I(ic)}<b>${q}</b>${q === 1 ? um : mais}</span>`).join('')}</div>${faixaInstalar()}
     <div class="dl"><div class="tt"><h2>Meus dados</h2>${editando ? '' : `<button class="lap" data-f="editar" aria-label="Editar meus dados">${I('lapis')}</button>`}</div>${dados}</div>
+    <button class="chave" role="switch" aria-checked="${somLigado()}" data-f="som">Som dos jogos<i></i></button>
     <div class="li"><a href="termos.html" data-doc>Termos de uso</a><a href="privacidade.html" data-doc>Privacidade</a><a href="${AJUDA}" target="_blank" rel="noopener">Falar com a PRISMO</a><button data-f="sair">Sair da conta</button><button class="fr" data-f="apagar">Apagar minha conta</button></div></div></section>`;
   },
 };
@@ -419,6 +421,7 @@ document.addEventListener('change', (e) => {
 const FAZER = {
   async instalar() { if (!instalar) return; instalar.prompt(); await instalar.userChoice; instalar = null; if (tela === 'entrar') faixaNoLogin(); else pintar(); },
   avatar() { const a = avatarDe(eu); janela(`<h2>Escolha seu avatar</h2><div class="ava">${AVATARES.map((t) => `<button data-ava="${t}" class="${t === a ? 'on' : ''}"><i style="background:${corAvatar(t)}"><img src="${imgBichinho(t)}" alt=""></i>${NOMES[t]}</button>`).join('')}</div><button class="bt cl" data-fechar>Fechar</button>`); },
+  som() { const sim = !somLigado(); ligarSom(sim); $('.chave').setAttribute('aria-checked', sim); },
   editar() { limparNovo(); Object.assign(novo, { pais: cad.pais || 'Brasil', estado: cad.estado, cidade: cad.cidade }); editando = true; pintar(); },
   cancelar() { editando = false; limparNovo(); pintar(); },
   sair() { janela('<h2>Sair da conta?</h2><button class="bt az" data-f="sairSim">Sair</button><button class="bt cl" data-fechar style="margin-top:10px">Cancelar</button>'); },

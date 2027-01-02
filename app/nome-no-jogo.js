@@ -1,7 +1,7 @@
 // Dentro do aplicativo os jogos não pedem nome: usam o apelido da conta.
 // Os jogos são os mesmos do site e não sabem disso. Quem esconde o campo e escreve o apelido é o aplicativo, por fora.
 // Jogo novo que use input#nome-jogador ou input#nome já funciona. Outro nome de campo: acrescente nas duas listas.
-import { somNoJogo } from './som-no-jogo.js?v=1';
+import { somNoJogo } from './som-no-jogo.js?v=2';
 const CAMPOS = '#nome-jogador, input#nome, #nome-fim, #player-name, #scrap-name, #playerNameInput, #scrapName, #start-nome, #rel-nome, #nome-artista, #recado-nome';
 const ESTILO = `
 label[for="nome-jogador"], label[for="nome"], label[for="player-name"], label[for="scrap-name"], ${CAMPOS},
