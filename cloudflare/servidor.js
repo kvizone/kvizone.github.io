@@ -98,8 +98,8 @@ async function ponte(pedido, u) {
       presoAte = Date.now() + 300e3; r = null;
     } else if (r && r.status >= 500) r = null;
   }
-  // o portfólio é montado pelo GitHub e não dá para ler direto do repositório: só existe no GitHub Pages
-  if (!r && repo === 'karla-vizone') r = teste ? await buscar('https://www.prismo.space' + u.pathname) : new Response('', { status: 503 });
+  // o portfólio é montado pelo GitHub e não dá para ler direto do repositório: só existe no GitHub Pages. O servidor está ligado como rota, então este pedido passa direto para o GitHub, sem voltar para cá
+  if (!r && repo === 'karla-vizone') r = await buscar('https://www.prismo.space' + u.pathname);
   if (!r) {
     const cru = (c) => buscar(`https://raw.githubusercontent.com/kvizone/${repo}/main/${c.split('/').slice(2).join('/')}`);
     if (caminho.endsWith('/')) caminho += 'index.html';
