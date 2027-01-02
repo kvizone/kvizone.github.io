@@ -292,6 +292,8 @@ export async function bancoFirebase(opcoes = {}) {
     // cadastro do aplicativo (nome, WhatsApp, cidade, estrelas e medalhas): cadastros/<uid>, só a própria pessoa lê e muda
     async cracha() { return auth.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.getIdToken() : null; },   // prova de login para o servidor da PRISMO (/api)
     async lerCadastro() { const s = await fs.getDoc(fs.doc(db, 'cadastros', auth.currentUser.uid)); return s.exists() ? s.data() : null; },
+    // assinatura: só o sistema de pagamento escreve; aqui só lê
+    async lerAssinatura() { const s = await fs.getDoc(fs.doc(db, 'assinaturas', auth.currentUser.uid)); return s.exists() ? s.data() : null; },
     async gravarCadastro(dados) { await auth.currentUser.getIdToken(true).catch(() => {}); await fs.setDoc(fs.doc(db, 'cadastros', auth.currentUser.uid), { ...dados, quando: fs.serverTimestamp() }, { merge: true }); },
     async apagarConta() {
       try {
@@ -376,6 +378,7 @@ export async function bancoDemo() {
     },
     async esqueci(email) { await espera(400); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Recusa('Esse e-mail parece estranho. Confira?'); },
     async lerCadastro() { return structuredClone((D.cadastros ||= {})[D.atual] || null); },
+    async lerAssinatura() { return new URLSearchParams(location.search).has('premium') ? { status: 'ativa', valor: 'R$ 9,90', desde: '2027-01-02', proximo: '2027-02-02' } : null; },
     async gravarCadastro(dados) { (D.cadastros ||= {})[D.atual] = { ...D.cadastros[D.atual], ...dados }; salvar(); },
     async sair() { lembrarMeuNome(''); D.atual = 'anon-' + Date.now(); garantir(); ouvConta.forEach(f => f(conta())); avisar(); },
     async apagarConta() {

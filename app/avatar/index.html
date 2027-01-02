@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Avatar PRISMO</title>
+<meta name="claude:search" content="Tela de personalização de avatar do aplicativo PRISMO. A pessoa escolhe entre pessoinha e bichinho, muda pele, cabelo, blusa, calça, sapato e acessórios, e o boneco 3D comemora quando o visual é salvo.">
+<script type="importmap">{"imports":{"three":"/app/avatar/three.module.min.js"}}</script>
+<style>
+@font-face{font-family:U;font-weight:600;src:url(/fonte/unbounded-latin-600-normal.woff2)format("woff2")}@font-face{font-family:U;font-weight:800;src:url(/fonte/unbounded-latin-800-normal.woff2)format("woff2")}@font-face{font-family:S;font-weight:400 700;src:url(/app/fonte/instrument-sans-latin-wght-normal.woff2)format("woff2")}
+:root{--fundo:#fff6e6;--areia:#f3e8d6;--tx:#171614;--tx2:#6a6055;--az:#0134a7;--ceu:#8fd9f2;--chao:#6cc3e0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{background:var(--fundo);color:var(--tx);font:400 16px/1.4 S,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--az);outline-offset:3px}h1,h2{font-family:U;font-weight:600;line-height:1.2}h1{font-size:18px}h2{font-size:16px}svg{display:block}[hidden]{display:none!important}
+#app{height:100dvh;display:grid;grid-template:minmax(0,1fr) minmax(0,auto)/minmax(0,1fr)}
+#palco{position:relative;overflow:hidden;background:linear-gradient(var(--ceu) 78%,var(--chao) 78%)}#palco canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#palco canvas:active{cursor:grabbing}
+header{position:absolute;inset:0 0 auto;padding:calc(var(--st) + 12px) 16px 0;display:flex;align-items:center;justify-content:space-between;z-index:2}
+.rd{width:48px;height:48px;border-radius:14px;background:var(--fundo);display:grid;place-items:center}.rd svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bt{min-height:48px;padding:0 22px;border-radius:14px;background:var(--az);color:#fff;font-weight:600}.bt:active,.rd:active{opacity:.85}
+#sorte{position:absolute;right:16px;bottom:16px;z-index:2}
+#painel{display:flex;flex-direction:column;padding:16px 16px calc(16px + var(--sb));min-height:0}
+.duo{display:grid;grid-template-columns:1fr 1fr;background:var(--areia);border-radius:16px;padding:4px}.duo button{min-height:46px;border-radius:12px;font-weight:600;color:var(--tx2)}.duo .on{background:var(--tx);color:var(--fundo)}
+.abas{display:flex;gap:22px;margin:8px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;flex:none}.abas::-webkit-scrollbar{display:none}.abas button{min-height:46px;flex:none;font-weight:600;color:var(--tx2);box-shadow:inset 0 0 0 transparent}.abas .on{color:var(--tx);box-shadow:inset 0 -3px var(--tx)}
+#ops{height:min(246px,31dvh);overflow:auto;scrollbar-width:none;margin:12px -16px 0;padding:4px 16px 8px}#ops::-webkit-scrollbar{display:none}section h2{margin:0 0 12px}section+section{margin-top:24px}
+.gr{display:grid;gap:10px;align-items:start;grid-template-columns:repeat(4,minmax(0,1fr))}.pl button{height:64px;border-radius:16px}.cr{display:grid;gap:8px;grid-template-columns:repeat(10,minmax(44px,1fr));overflow-x:auto;scrollbar-width:none;margin:-4px -16px 10px;padding:4px 16px}.cr::-webkit-scrollbar{display:none}.cr button{height:44px;border-radius:13px}
+.pl button,.cr button{position:relative}.pl .on,.cr .on{box-shadow:0 0 0 3px var(--fundo) inset,0 0 0 3px var(--az)}
+.cb button{text-align:center;font-size:13px;line-height:1.15;font-weight:500;border-radius:16px;min-width:0}.cb canvas,.cb i{display:block;width:100%;aspect-ratio:1.1;border-radius:16px;background:var(--areia);margin-bottom:5px}.cad{aspect-ratio:1.1;border-radius:16px;background:var(--areia);display:grid;place-items:center;color:#b3a58c}.cad svg{width:30%;fill:currentColor;stroke:currentColor;stroke-width:2.4}.cad path{fill:none}.cb i{display:grid;place-items:center}.cb i svg{width:30%;stroke:#a4977f;stroke-width:2;fill:none;stroke-linecap:round}.cb .on canvas,.cb .on i{background:var(--ceu);box-shadow:0 0 0 3px var(--az)}.cb .on{font-weight:700}
+.bc{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:700px){.abas{margin:14px 0 0;padding:0;gap:28px;justify-content:center}#ops{height:36dvh;margin-top:18px}#painel{padding:24px 40px calc(20px + var(--sb))}h1{font-size:22px}header{padding:calc(var(--st) + 24px) 32px 0}#sorte{right:32px;bottom:28px}.pl{grid-template-columns:repeat(8,minmax(0,1fr))}.cb,.bc{grid-template-columns:repeat(6,minmax(0,1fr))}.cr{padding:3px;margin:-3px -3px 10px;overflow:visible}.cb button{font-size:14px}.duo{width:100%;max-width:420px;margin:0 auto}}
+@media(min-width:1000px) and (orientation:landscape){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(460px,44%)}#painel{padding:28px 44px 0}#ops{height:auto;flex:1;min-height:0;margin:22px -8px 0;padding:6px 8px 28px}.duo{max-width:none}.abas{justify-content:space-between;gap:12px}.pl{grid-template-columns:repeat(4,minmax(0,1fr))}.cb{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}.bc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:999px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}#painel{padding:12px 16px}#ops{height:auto;flex:1;min-height:0;margin-top:8px}.abas{justify-content:start}.pl button{height:44px}.pl,.cb{grid-template-columns:repeat(4,minmax(0,1fr))}.bc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body><main id="app">
+<div id="palco"><canvas id="tela" aria-label="Seu avatar. Arraste para girar."></canvas>
+<header><button class="rd" id="volta" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Seu avatar</h1><button class="bt" id="salvar">Salvar</button></header>
+<button class="rd" id="sorte" aria-label="Sortear um avatar"><svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 6 10 11 10h4M3 17h3c2 0 3.200-1.600 4.300-3.500M13.500 10.300C14.500 8.400 15.500 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button></div>
+<div id="painel"><div class="duo" id="duo"><button data-t="pessoa">Pessoa</button><button data-t="bicho">Bichinho</button></div><div class="abas" id="abas"></div><div id="ops"></div></div>
+</main>
+<script type="module">
+import { criarAvatar, vida, cenario, PELES, CORES, CABELOS, BICHOS, PADRAO, ENCAIXES, INICIAL, pecaMini, enquadra } from './avatar.js?v=4';
+import { livre } from './acesso.js?v=2';
+const $ = (i) => document.getElementById(i), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// dentro do aplicativo, quem guarda é o app (window.parent.PRISMO_AVATAR); sozinha, a tela guarda no aparelho
+let casa = null; try { casa = parent !== window && parent.PRISMO_AVATAR || null; } catch {}
+const TEM = new Set(casa?.tem || []), minha = (k, id) => livre(k, id) || TEM.has(k + '.' + id);
+let look = { ...PADRAO }; try { look = { ...look, ...JSON.parse((casa ? casa.look : localStorage.getItem('prismo-avatar')) || '{}') }; } catch {}
+if (!CABELOS[look.cabelo]) look.cabelo = PADRAO.cabelo;
+look.veste = { ...INICIAL, ...look.veste }; if (!BICHOS.some(([id]) => id === look.bicho) || !minha('bicho', look.bicho)) look.bicho = PADRAO.bicho; for (const k in INICIAL) if (look.veste[k] && (!ENCAIXES[k][look.veste[k]] || !minha(k, look.veste[k]))) look.veste[k] = INICIAL[k];
+await Promise.all(['800 20px U', '600 20px U'].map((f) => document.fonts.load(f)));
+// ---------- palco ----------
+const { rend, cena, cam, THREE } = cenario($('tela')), alma = vida(calmo); let b, alvo = 0, troca = null; const b3 = () => b.raiz;
+const sombra = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color: 0x3f9fc0 })); sombra.rotation.x = -Math.PI / 2; sombra.position.y = -0.045; sombra.scale.set(0.62, 0.34, 1); cena.add(sombra);
+function monta() { const g = b?.raiz.rotation.y || 0; b?.solta(); b = criarAvatar(look); b.raiz.rotation.y = g; cena.add(b.raiz); }
+function mede() { const r = $('palco').getBoundingClientRect(); rend.setPixelRatio(Math.min(2, devicePixelRatio)); rend.setSize(r.width, r.height, false); cam.aspect = r.width / r.height;
+  const topo = r.width > 700 ? 90 : 70, util = (r.height - topo) / r.height, alt = 2.42 / util, larg = 2.05 / cam.aspect, H = Math.max(alt, larg), d = H / 2 / Math.tan(cam.fov * Math.PI / 360); const cy = 1.0 + H * (r.width > 700 && r.height > 600 ? 0.02 : 0.045); cam.position.set(0, cy + 0.25, d); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); }
+new ResizeObserver(mede).observe($('palco'));
+let ult = 0, manual = false; const quadro = (n) => { const dt = Math.max(0, Math.min(0.05, (n - ult) / 1000 || 0)); ult = n; if (!px) b.raiz.rotation.y += (alvo - b.raiz.rotation.y) * Math.min(1, 5 * dt); alma.passo(b, dt); const k = 1 - Math.min(0.4, (b.giro.position.y - b.base) * 0.8); sombra.scale.set(0.62 * k, 0.34 * k, 1); rend.render(cena, cam); };
+let px = null; const tela = $('tela'); tela.onpointerdown = (e) => { px = [e.clientX, e.clientX]; tela.setPointerCapture(e.pointerId); }; tela.onpointermove = (e) => { if (px) { b.raiz.rotation.y += (e.clientX - px[1]) * 0.012; px[1] = e.clientX; } };
+tela.onpointerup = tela.onpointercancel = (e) => { if (!px) return; px = null; clearTimeout(troca); troca = setTimeout(() => { alvo = Math.round(b.raiz.rotation.y / Math.PI / 2) * Math.PI * 2; }, 1500); alvo = b.raiz.rotation.y; };
+// ---------- miniaturas ----------
+const mini = cenario(document.createElement('canvas'), 20), fila = [], prontas = new Map(); mini.rend.setSize(220, 200, false);
+function miniatura(c, l, peca) { const x = c.getContext('2d'); c.width = 220; c.height = 200; const ch = peca && peca.join(); if (ch && prontas.has(ch)) return x.drawImage(prontas.get(ch), 0, 0);
+  const v = peca ? pecaMini(...peca) : criarAvatar({ ...l, veste: {} }, { soCabeca: true }), o = v.raiz || v; mini.cena.add(o);
+  if (peca) enquadra(mini.cam, o, peca[0], 1.1, peca[1]); else { const h = l.tipo === 'bicho'; mini.cam.aspect = 1.1; mini.cam.position.set(0, h ? 1.25 : 1.09, h ? 4.5 : 5.3); mini.cam.lookAt(0, h ? 1.21 : 1.04, 0); mini.cam.updateProjectionMatrix(); }
+  mini.rend.render(mini.cena, mini.cam); x.drawImage(mini.rend.domElement, 0, 0); v.solta(); if (ch) { const k = document.createElement('canvas'); k.width = 220; k.height = 200; k.getContext('2d').drawImage(c, 0, 0); prontas.set(ch, k); } }
+// ---------- opções ----------
+const ABAS = { pessoa: [['cabelo', 'Cabelo'], ['pele', 'Pele']], bicho: [['bicho', 'Bichinho']] }, ROUPAS = [['blusa', 'Blusa'], ['calca', 'Calça'], ['sapato', 'Sapato'], ['acessorio', 'Acessório']];
+const NADA = '<i><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></i>'; let aba = 'cabelo';
+// as liberadas vêm primeiro; as outras viram um cadeado sem nome nem desenho
+const CADEADO = '<svg viewBox="0 0 24 24"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3" fill="none"/><rect x="5" y="10.500" width="14" height="10" rx="2.500"/></svg>';
+const grade = (k, itens, extra = '') => { const tem = itens.filter(([id]) => minha(k, id) || !(k in INICIAL || k === 'bicho')), falta = itens.length - tem.length; return `<div class="gr cb ${extra}">${tem.map(([id, n]) => `<button data-k="${k}" data-v="${id}">${id ? '<canvas></canvas>' : NADA}${n}</button>`).join('')}${`<div class="cad" role="img" aria-label="Bloqueado">${CADEADO}</div>`.repeat(falta)}</div>`; }, lista = (k) => Object.entries(ENCAIXES[k]).map(([id, p]) => [id, p.nome]);
+const CORPO = { pele: () => `<section><div class="gr pl">${PELES.map((c, i) => `<button data-k="pele" data-v="${i}" aria-label="Pele ${i + 1} de ${PELES.length}" style="background:${c}"></button>`).join('')}</div></section>`,
+  cabelo: () => `<section><div class="cr">${CORES.map(([n, c], i) => `<button data-k="cor" data-v="${i}" aria-label="${n}" title="${n}" style="background:${c}"></button>`).join('')}</div>${grade('cabelo', Object.entries(CABELOS).map(([id, c]) => [id, c.nome]))}</section>`,
+  bicho: () => `<section>${grade('bicho', BICHOS, 'bc')}</section>`, acessorio: () => [['chapeu', 'Chapéus'], ['bolsa', 'Bolsas'], ['mao', 'Na mão']].map(([k, n]) => `<section><h2>${n}</h2>${grade(k, [['', 'Nada'], ...lista(k)])}</section>`).join('') };
+const valor = (k) => String(k in INICIAL ? look.veste[k] : look[k]);
+function opcoes(inteiro) {
+  for (const x of $('duo').children) { x.className = x.dataset.t === look.tipo ? 'on' : ''; x.setAttribute('aria-pressed', x.className === 'on'); }
+  if (inteiro) { const A = [...ABAS[look.tipo], ...ROUPAS]; if (!A.some(([k]) => k === aba)) aba = A[0][0]; $('abas').innerHTML = A.map(([k, n]) => `<button data-a="${k}" class="${k === aba ? 'on' : ''}" aria-pressed="${k === aba}">${n}</button>`).join(''); $('ops').innerHTML = (CORPO[aba] || (() => `<section>${grade(aba, lista(aba))}</section>`))(); $('ops').scrollTop = 0; const o = $('abas').querySelector('.on'); $('abas').scrollLeft = o.offsetLeft - $('abas').clientWidth / 2 + o.offsetWidth / 2; }
+  for (const x of $('ops').querySelectorAll('[data-k]')) { const on = valor(x.dataset.k) === x.dataset.v; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on); }
+}
+function minis() { fila.length = 0; for (const x of $('ops').querySelectorAll('.cb button')) if (x.dataset.v) fila.push([x.firstChild, { ...look, [x.dataset.k]: x.dataset.v }, x.dataset.k in INICIAL ? [x.dataset.k, x.dataset.v] : null]); }
+function muda(k, v) { if (valor(k) === String(v)) return; look = k in INICIAL ? { ...look, veste: { ...look.veste, [k]: v } } : { ...look, [k]: v }; monta(); opcoes(k === 'tipo'); if (k === 'tipo' || k === 'cor') minis(); $('salvar').textContent = 'Salvar'; }
+$('ops').onclick = (e) => { const x = e.target.closest('[data-k]'); if (!x) return; const k = x.dataset.k; muda(k, k === 'pele' || k === 'cor' ? +x.dataset.v : x.dataset.v); };
+$('duo').onclick = (e) => { const t = e.target.dataset.t; if (t && t !== look.tipo) { aba = t === 'bicho' ? 'bicho' : 'cabelo'; muda('tipo', t); } };
+$('abas').onclick = (e) => { if (e.target.dataset.a) { aba = e.target.dataset.a; opcoes(true); minis(); } };
+$('sorte').onclick = () => { const q = (n) => Math.floor(Math.random() * n), bichos = BICHOS.map(([id]) => id).filter((id) => minha('bicho', id)); look = { ...look, pele: q(PELES.length), cor: q(CORES.length), cabelo: Object.keys(CABELOS)[q(12)], bicho: bichos[q(bichos.length)], veste: Object.fromEntries(Object.keys(INICIAL).map((k) => { const o = Object.keys(ENCAIXES[k]).filter((id) => minha(k, id)); return [k, o.length && (INICIAL[k] || q(2)) ? o[q(o.length)] : INICIAL[k]]; })) }; monta(); opcoes(); minis(); $('salvar').textContent = 'Salvar'; };
+// foto do rosto, para o perfil e o topo do aplicativo
+function foto() { const v = criarAvatar(look, { soCabeca: true }), c = document.createElement('canvas'); mini.cena.add(v.raiz); mini.rend.setSize(200, 200, false); mini.cam.aspect = 1; mini.cam.position.set(0, 1.18, 5.2); mini.cam.lookAt(0, 1.12, 0); mini.cam.updateProjectionMatrix(); mini.rend.render(mini.cena, mini.cam); c.width = c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#8fd9f2'; x.fillRect(0, 0, 200, 200); x.drawImage(mini.rend.domElement, 0, 0); v.solta(); mini.rend.setSize(220, 200, false); return c.toDataURL('image/webp', 0.9); }
+$('salvar').onclick = async () => { const b = $('salvar'); const txt = JSON.stringify(look); b.disabled = true;
+  try { if (casa) await casa.salvar(txt, foto()); else localStorage.setItem('prismo-avatar', txt); b.textContent = 'Salvo'; alvo = Math.round(b3().rotation.y / Math.PI / 2) * Math.PI * 2; alma.festa(); } catch { b.textContent = 'Não salvou'; } b.disabled = false; };
+$('volta').onclick = () => casa?.fechar();
+monta(); mede(); opcoes(true); minis();
+rend.setAnimationLoop((n) => { if (!manual) quadro(n); const f = fila.shift(); if (f) miniatura(...f); });
+window.teste = { passo(n) { manual = true; quadro(n); }, aba(a) { aba = a; opcoes(true); minis(); }, poe(l) { look = { ...look, ...l, veste: { ...look.veste, ...l.veste } }; monta(); opcoes(true); minis(); }, pronto: () => !fila.length, festa: () => alma.festa(), foto };
+</script></body></html>

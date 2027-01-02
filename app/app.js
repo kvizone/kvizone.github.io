@@ -3,13 +3,14 @@
 // A lista de jogos sai da página /lista/ (a antiga página principal) e a dos minijogos sai da Easy Prismy: jogo novo lá aparece aqui sozinho.
 // Para testar sem mexer no banco de verdade: /app/?demo
 import { abrirBanco, Recusa, TIPOS_VALIDOS, NOMES, BICHARADA, chaveNome, trocaApelidoEm } from '/jogos/maquina/banco.js?v=32';
-import { imgBichinho, corAvatar, avatarDe, AVATARES } from '/jogos/maquina/conta.js?v=32';
+import { imgBichinho, corAvatar, avatarDe } from '/jogos/maquina/conta.js?v=32';
 import { CATEGORIAS_MEDALHAS, MEDALHAS, desenhoMedalha, vezes, arrumar, jogados } from './medalhas.js?v=3';
 import { capaEasy } from './capas-easy.js?v=6';
 import { arteGata, acordarGata } from './gata-login.js?v=1';
 import { CALENDARIO, pintarCalendario } from './calendario.js?v=1';
-import { nomeNoJogo } from './nome-no-jogo.js?v=3';
-import { amigos, telaAmigos, pecas, pecaDe, TOTAL_PECAS } from './amigos.js?v=1';
+import { nomeNoJogo } from './nome-no-jogo.js?v=4';
+import { amigos, telaAmigos, pecas } from './amigos.js?v=1';
+import { somLigado, ligarSom } from './som-no-jogo.js?v=2';
 import { voltarNoJogo } from './voltar-no-jogo.js?v=2';
 
 const NO_APP = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
@@ -31,14 +32,18 @@ const IC = {
   olho: '<path d="M2.500 12c4.500-7.500 14.500-7.500 19 0-4.500 7.500-14.500 7.500-19 0z"/><circle cx="12" cy="12" r="2.600"/>', baixo: '<path d="m6 9.500 6 6 6-6"/>', volta: '<path d="m14.500 5-7 7 7 7"/>', ok: '<path d="m5.500 12.500 4.500 4.500 9-10"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   baixar: '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>', presente: '<path d="M4.500 9.500h15v4h-15zM6 13.500h12V20H6zM12 9.500V20M12 9.500C8 9.500 7 7.800 7.500 6.300 8.200 4.300 11.500 4.800 12 9.500c.5-4.700 3.800-5.200 4.500-3.200.5 1.500-.5 3.200-4.500 3.200z"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>',
   lapis: '<path d="M4.500 19.500l1-4.300L16.300 4.400a1.700 1.700 0 0 1 2.400 0l.9.900a1.700 1.700 0 0 1 0 2.400L8.800 18.500zM14.300 6.400l3.300 3.300"/>', estrela: '<path d="m12 3.800 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>',
+  coroa: '<path d="M4 18 3 7.500l5 4L12 5l4 6.500 5-4L20 18z"/>', lado: '<path d="m9.500 5 7 7-7 7"/>',
   bicho: '<path d="M5.500 4.500 9 7.200a11 11 0 0 1 6 0l3.500-2.700.3 6.300c1.200 5-1.800 8.700-6.800 8.700s-8-3.700-6.800-8.700z"/><path d="M9.300 12.300v.6M14.700 12.300v.6"/>', medalha: '<circle cx="12" cy="14.500" r="5"/><path d="M9.300 10.300 6.500 4h4l1.500 3.500L13.500 4h4l-2.800 6.300"/>',
 };
 const I = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const VOLTA = I('volta');
 const LOGO = '<img class="logo" src="/prismo-logo.svg" alt="PRISMO">';
 const nav = (qual) => `<nav class="nav" aria-label="Principal">${[['inicio', 'casa', 'Início'], ['favoritos', 'cora', 'Favoritos'], ['ranking', 'taca', 'Ranking'], ['colecao', 'bicho', 'Coleção']].map(([t, i, n]) => `<button data-ir="${t}" class="${t === qual ? 'on' : ''}" ${t === qual ? 'aria-current="page"' : ''}>${I(i)}<em>${n}</em></button>`).join('')}</nav>`;
-const ficha = () => `<span class="ficha" role="img" aria-label="${estrelas()} estrelas">${I('estrela')}${estrelas()}</span>`;
-const topoDir = () => `<span class="dir">${NO_APP ? '' : `<a class="bxa" href="/app/instalar/" aria-label="Instalar o app">${I('baixar')}</a>`}${ficha()}<button class="av" data-ir="perfil" aria-label="Perfil" style="background:${corAvatar(avatarDe(eu))}"><img src="${imgBichinho(avatarDe(eu))}" alt=""></button></span>`;
+// coroa de quem assina: só um sinal, o botão é a foto ao lado
+const selo = () => (premium() ? `<span class="prem" role="img" aria-label="Assinante Premium">${I('coroa')}</span>` : '');
+// avatar montado pela pessoa (foto do rosto); quem ainda não montou continua com o bichinho de antes
+const temFoto = () => /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/.test(cad?.foto || ''), fotoAv = () => (temFoto() ? cad.foto : imgBichinho(avatarDe(eu))), corAv = () => (temFoto() ? '#8fd9f2' : corAvatar(avatarDe(eu)));
+const topoDir = () => `<span class="dir">${NO_APP ? '' : `<a class="bxa" href="/app/instalar/" aria-label="Instalar o app">${I('baixar')}</a>`}${selo()}<button class="av ${temFoto() ? 'ft' : ''}" data-ir="perfil" aria-label="Perfil" style="background:${corAv()}"><img src="${fotoAv()}" alt=""></button></span>`;
 const cab = (t, volta = true) => `<header class="cbp">${volta ? `<button type="button" class="vt" data-voltar aria-label="Voltar">${VOLTA}</button>` : ''}<h1>${t}</h1></header>`;
 
 // Capas do aplicativo: sem o nome do jogo, que já vem escrito embaixo. Jogo sem capa em app/capas usa a do site.
@@ -49,7 +54,7 @@ const capa = (j) => j.arte || (j.easy && capaEasy(j.url)) || `<img class="capa" 
 const SUB = {
   'xeque-miau': 'Xadrez contra a gata', gatinete: 'Fuga sobre rodas', blocos: 'Antes que o chão suba', 'torre-de-lanche': 'Empilhe sem derrubar', 'wobble-pad': 'Desenhos que tremem', 'se-vira': 'Situações hipotéticas', stop: 'Uma letra, dez categorias', paciencia: 'Cartas contra a gata', tacada: 'Sinuca em 3D', 'flap-burger': 'Voe entre as caixas', miaudoku: 'Sudoku em três níveis',
   'campo-minado': 'Ache as minas com a Pitú', 'campo-miado': 'Limpe a caixa de areia', 'cat-robot': 'Pegue pombas, fuja das IAs', 'picking-panic': 'Pedidos contra o relógio', 'life-snake': 'A cobrinha clássica', flechinha: 'Arco, flecha e balões', 'perdidos-no-espaco': 'Mímica em grupo', 'chora-hermano': 'Defenda o gol',
-  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-tuntum': 'Pule no ritmo da música', 'e-escala': 'Toque as cores no ritmo', 'e-pianinho': 'Toque piano no ritmo', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'purr-ball': 'Junte três gatos iguais',
+  'e-queeeeen': 'Uma rainha por cor', 'e-ladrilho': 'Cubra toda a grade', 'e-linguica': 'Um traço só, em ordem', 'e-soneca': 'Ponha todos para dormir', 'e-jujuba': 'Tudo da mesma cor', 'e-borboleta': 'Um lado copia o outro', 'e-chiclete': 'Ligue as cores iguais', 'e-cobogo': 'Encaixe os triângulos', 'e-blocos-2': 'Linhas em 60 segundos', 'e-fry-fly': 'Escape do óleo quente', 'e-buuuuuh': 'Fuja por 50 labirintos', 'e-bololo': 'Junte as formas iguais', 'e-tuntum': 'Pule no ritmo da música', 'e-escala': 'Toque as cores no ritmo', 'e-pianinho': 'Toque piano no ritmo', 'e-toc-da-gata': 'Arrume a fila de bolinhas', 'purr-ball': 'Junte três gatos iguais',
 };
 const sub = (j) => SUB[(j.easy ? 'e-' : '') + apelidoDe(j.nome)] || (j.desc || '').split('. ')[0];
 
@@ -71,33 +76,17 @@ async function buscarConteudo() {
   guardar('app-prismo-conteudo-3', { JOGOS, EASY, HORO });
 }
 
-// Jogos em teste: aparecem só no aplicativo, com a etiqueta "Teste". Quando o jogo ganhar card na Easy Prismy, sai daqui sozinho.
-const EM_TESTE = [{ nome: 'Purr Ball', url: '/jogos/purr-ball/', teste: true }, { nome: 'Toc da gata', url: '/jogos/toc-da-gata/', teste: true }, { nome: 'Tuntum', url: '/jogos/tuntum/', teste: true }, { nome: 'Escala', url: '/jogos/escala/', teste: true }, { nome: 'Pianinho', url: '/jogos/pianinho/', teste: true }].map((j) => j.nome === 'Purr Ball' ? { ...j, tag: '1 player' } : comCapa(j)); // o Purr Ball não é Easy Prismy
-const emTeste = () => EM_TESTE.filter((t) => ![...JOGOS, ...EASY.livre].some((j) => j.url.split('?')[0] === t.url));
+// Jogos oficiais que ainda não têm card no site: aparecem só no aplicativo. Quando o jogo ganhar card lá, sai daqui sozinho.
+// Para pôr um jogo em teste, acrescente teste: true (aparece a etiqueta "Teste").
+// Em ajustes, fora do catálogo desde 02/01/2027: tuntum, escala e pianinho. Para voltarem, é só pôr aqui.
+const SO_NO_APP = [{ nome: 'Purr Ball', url: '/jogos/purr-ball/', tag: '1 player', novo: true }, { ...comCapa({ nome: 'Toc da gata', url: '/jogos/toc-da-gata/' }), novo: true }]; // o Purr Ball não é Easy Prismy
+const soNoApp = () => SO_NO_APP.filter((t) => ![...JOGOS, ...EASY.livre].some((j) => j.url.split('?')[0] === t.url));
 // Capas grandes no alto da tela inicial, chamando para testar os jogos, na ordem de DESTAQUES. Com mais de uma, desliza para o lado.
-// Cada uma some quando o jogo sai do teste ou da lista.
-// Jogo novo do site (com o selo NOVO!) também pode entrar aqui, com a etiqueta "Novo jogo".
-const DESTAQUES = ['/jogos/stop/', '/jogos/purr-ball/', '/jogos/toc-da-gata/', '/jogos/tuntum/', '/jogos/escala/', '/jogos/pianinho/'];
-const BLOCOS = ['#5ce1ff', '#ff622b', '#be78ff', '#3dff8f', '#2f6bff', '#ffc629'];
+const DESTAQUES = ['/jogos/purr-ball/', '/jogos/xeque-miau/', '/jogos/toc-da-gata/', '/jogos/stop/'];
 const ARTE_DESTAQUE = {
   '/jogos/stop/': () => '<img src="capas/stop-destaque.webp?v=2" alt="">',
-  '/jogos/escala/': () => {
-    const peca = (i, y, h, c) => `<rect x="${216 + i * 34.5}" y="${y}" width="30" height="${h}" rx="11" fill="${c}"/><g fill="#0f0b1e"><ellipse cx="${225 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/><ellipse cx="${237 + i * 34.5}" cy="${y + h - 24}" rx="3.2" ry="5.7"/></g>`;
-    return `<svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<rect x="${214.5 + i * 34.5}" y="-10" width="33" height="210" fill="#1d1635"/>`).join('')}<rect x="214.5" y="148" width="171" height="5" rx="2.5" fill="#fff6e6"/>${peca(0, -20, 48, '#ff2e7e')}${peca(1, 36, 48, '#ffc629')}${peca(2, 98, 50, '#5ce1ff')}${peca(3, 98, 50, '#3dff8f')}${peca(4, -20, 96, '#be78ff')}</svg>`;
-  },
-  '/jogos/pianinho/': () => {
-    // o teclado continua para a esquerda, para caber em qualquer largura
-    const brancas = Array.from({ length: 24 }, (_, i) => `<rect x="${338 - i * 46}" y="128" width="43" height="80" rx="9" fill="${i === 0 ? '#5ce1ff' : '#fff6e6'}"/>`).join('');
-    const pretas = Array.from({ length: 23 }, (_, i) => i % 7 === 3 || i % 7 === 6 ? '' : `<rect x="${322 - i * 46}" y="120" width="29" height="42" rx="7" fill="${i === 1 ? '#ff2e7e' : '#0f0b1e'}"/>`).join('');
-    const peca = (x, y, w, c) => `<rect x="${x}" y="${y}" width="${w}" height="48" rx="12" fill="${c}"/><g fill="#0f0b1e"><ellipse cx="${x + w / 2 - 8}" cy="${y + 24}" rx="4" ry="7"/><ellipse cx="${x + w / 2 + 8}" cy="${y + 24}" rx="4" ry="7"/></g>`;
-    return `<svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${brancas}${pretas}${peca(272, 60, 37, '#ff2e7e')}${peca(338, 14, 43, '#5ce1ff')}</svg>`;
-  },
   '/jogos/purr-ball/': () => '<img src="capas/purr-ball-destaque.webp?v=1" alt="">',
-  '/jogos/tuntum/': () => {
-    // o chão continua para a esquerda, para caber em qualquer largura
-    const chao = Array.from({ length: 26 }, (_, i) => `<rect x="${336 - i * 58}" y="${[118, 142, 142, 154, 160][i] ?? 164}" width="53" height="90" rx="12" fill="${BLOCOS[i % 6]}"/>`).join('');
-    return `<svg viewBox="0 0 390 190" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${chao}<rect x="336" y="-30" width="53" height="70" rx="12" fill="#3dff8f"/><g class="pulo"><g transform="rotate(8 277 88)"><path d="M241 88a36 36 0 0 1 72 0v24a10 10 0 0 1-10 10h-52a10 10 0 0 1-10-10z" fill="#ff2e7e"/><g fill="#0f0b1e"><ellipse cx="268" cy="89" rx="6" ry="10.500"/><ellipse cx="292" cy="89" rx="6" ry="10.500"/></g></g></g></svg>`;
-  },
+  '/jogos/xeque-miau/': () => '<img src="capas/xeque-miau-destaque.webp?v=1" alt="">',
   '/jogos/toc-da-gata/': () => {
     const cores = ['#f8135b', '#0134a7', '#53d37e', '#8db4ff', '#f8135b', '#53d37e', '#0134a7', '#8db4ff', '#53d37e', '#f8135b', '#8db4ff', '#0134a7', '#53d37e', '#f8135b', '#0134a7', '#8db4ff'];
     const fila = cores.map((c, i) => { const a = i * Math.PI / 8; return `<circle cx="${(84 * Math.cos(a)).toFixed(1)}" cy="${(84 * Math.sin(a)).toFixed(1)}" r="14" fill="${c}"/>`; }).join('');
@@ -105,15 +94,27 @@ const ARTE_DESTAQUE = {
   },
 };
 function destaque() {
-  const l = DESTAQUES.map((u) => emTeste().find((x) => x.url === u) || JOGOS.find((x) => x.novo && x.url.split('?')[0] === u)).filter(Boolean); if (!l.length) return '';
-  return `<div class="dqs">${l.map((j) => `<button class="dq dq-${apelidoDe(j.nome)}" data-jogar="${esc(j.url)}">${ARTE_DESTAQUE[j.url]?.() || ''}<span><em>${j.teste ? 'Teste' : 'Novo jogo'}</em><h2>${esc(j.nome)}</h2><small>${j.teste ? 'Estamos testando.<br>Venha jogar!' : 'Acabou de chegar.<br>Venha jogar!'}</small></span></button>`).join('')}</div>`;
+  const l = DESTAQUES.map((u) => todos().find((x) => chaveJogo(x) === u)).filter(Boolean); if (!l.length) return '';
+  return `<div class="dqs">${l.map((j) => `<button class="dq dq-${apelidoDe(j.nome)}" data-jogar="${esc(j.url)}">${ARTE_DESTAQUE[chaveJogo(j)]?.() || ''}<span><em>Novo jogo</em><h2>${esc(j.nome)}</h2><small>${esc(sub(j))}</small></span></button>`).join('')}</div>`;
 }
 // todos os jogos juntos, em ordem alfabética
-const todos = () => [...JOGOS, ...EASY.livre, ...emTeste()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+const todos = () => [...JOGOS, ...EASY.livre, ...soNoApp()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
 const chaveJogo = (j) => j.url.split('?')[0];
 const ehFav = (j) => (cad.favoritos || []).includes(chaveJogo(j));
 
 /* ================= conta, estrelas e medalhas ================= */
+/* Assinatura: quem escreve no banco é só o sistema de pagamento (assinaturas/<uid>); o aplicativo só lê.
+   { status: 'ativa' ou 'cancelada', valor: 'R$ 9,90', desde: '2027-01-02', proximo: '2027-02-02', ate: '2027-02-02' (só se cancelou) }
+   Enquanto "link" estiver vazio, o botão de assinar não aparece para ninguém. */
+const ASSINATURA = { valor: 'R$ 9,90', link: '', gerenciar: '' };
+let ass = null;
+const premium = () => ass?.status === 'ativa' || (ass?.status === 'cancelada' && ass.ate >= isoDia(diaAgora()));
+async function carregarAssinatura() { ass = null; try { ass = await prazo(B.lerAssinatura?.() ?? null, 6000) || null; } catch (e) { console.warn('assinatura', e?.code || e); } }
+function assinatura() {
+  const l = (t, v) => (v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : '');
+  if (premium()) return `<div class="dl as"><div class="tt"><h2>${I('coroa')}Premium</h2></div><dl>${l('Valor', `${ass.valor || ASSINATURA.valor} por mês`)}${l('Assinante desde', verData(ass.desde))}${ass.status === 'ativa' ? l('Próximo pagamento', verData(ass.proximo)) : l('Cancelada. Vale até', verData(ass.ate))}</dl>${ASSINATURA.gerenciar || DEMO ? '<button class="bt cl bg" data-f="gerenciar">Gerenciar assinatura</button>' : ''}</div>`;
+  return ASSINATURA.link || DEMO ? `<div class="dl as"><div class="tt"><h2>Assinatura</h2><em>${ASSINATURA.valor} por mês</em></div><p>Todos os jogos, karaokê e roupas exclusivas para o seu avatar.</p><button class="bt az bg" data-f="assinar">Assinar</button></div>` : '';
+}
 let B = null, conta = null, eu = null, cad = {}, semBanco = false; // semBanco: as regras novas ainda não estão no Firebase
 const logado = () => !!conta && !conta.anonima;
 const CH = () => 'app-prismo-' + (conta?.uid || '');
@@ -122,8 +123,8 @@ const estrelas = () => (cad.dias || []).length;
 async function carregarCadastro() {
   cad = ler(CH()) || {}; let la = null; semBanco = false;
   try { la = await prazo(B.lerCadastro(), 7000); } catch (e) { semBanco = true; console.warn('cadastro', e?.code || e); }
-  if (la) { const { quando, ...x } = la; if (cad.falta && cad.favoritos) delete x.favoritos; cad = { ...cad, ...x, dias: unir(cad.dias, x.dias), medalhas: arrumar(unir(cad.medalhas, x.medalhas), {}, null, rankVale) }; }
-  juntarDias(); if (!semBanco && cad.falta) salvarCadastro();
+  if (la) { const { quando, ...x } = la; if (cad.falta && cad.favoritos) delete x.favoritos; if (cad.falta && cad.look) { delete x.look; delete x.foto; } cad = { ...cad, ...x, dias: unir(cad.dias, x.dias), medalhas: arrumar(unir(cad.medalhas, x.medalhas), {}, null, rankVale) }; }
+  juntarDias(); if (!semBanco && cad.falta) salvarCadastro(); await carregarAssinatura();
 }
 const prazo = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('demorou')), ms))]);
 async function salvarCadastro(novo = {}) {
@@ -131,6 +132,8 @@ async function salvarCadastro(novo = {}) {
   try { await prazo(B.gravarCadastro(d), 8000); cad.falta = false; guardar(CH(), cad); semBanco = false; }
   catch (e) {
     console.warn('cadastro', e?.code || e);
+    // regras do banco ainda sem avatar e nascimento: o resto é salvo e os dois ficam no aparelho até a regra nova entrar
+    if (e?.code === 'permission-denied' && (d.look || d.nascimento)) { const { look, foto, nascimento, ...r } = d; try { await prazo(B.gravarCadastro(r), 8000); semBanco = false; return; } catch { /* segue */ } }
     // regras do banco sem "favoritos": o resto é salvo e os favoritos ficam no aparelho até a regra nova entrar
     if (e?.code === 'permission-denied' && d.favoritos) { const { favoritos, ...r } = d; try { await prazo(B.gravarCadastro(r), 8000); semBanco = false; return; } catch { /* segue */ } }
     semBanco = true;
@@ -205,6 +208,7 @@ function pintar(topo) {
 }
 addEventListener('popstate', (e) => {
   if (jan.open) { jan.close(); return; }
+  if ($('#avatar')) { fecharAvatar(false); return; }
   if ($('#jogo')) { fecharJogo(false); return; }
   const t = e.state?.t || (logado() ? 'inicio' : 'entrar'); tela = logado() === FORA.includes(t) && !completando ? (logado() ? 'inicio' : 'entrar') : t; editando = false; pintar(true);
 });
@@ -222,8 +226,8 @@ const cartaoInstalar = () => instalado || ler('prismo-sem-instalar') ? '' : `<se
 const faixaInstalar = () => (instalar && !instalado ? '<div class="inst"><span>Instale o app</span><button type="button" class="bt pt" data-f="instalar">Instalar</button></div>' : '');
 
 const novo = {}; let completando = false; // dados do cadastro em andamento
-const TERMOS = '2026-12-28';
-const jogosDoFiltro = () => todos().filter((j) => filtro === 'todos' || (filtro === 'easy' ? j.easy : filtro === '1' ? j.easy || /^1/.test(j.tag) : filtro === '2' ? /2/.test(j.tag) : /grupo/i.test(j.tag)));
+const TERMOS = '2027-01-02';
+const jogosDoFiltro = () => todos().filter((j) => filtro === 'todos' || (filtro === 'easy' ? j.easy : filtro === '1' ? j.easy || /^1/.test(j.tag) : filtro === '2' ? /2|grupo/i.test(j.tag) : /grupo/i.test(j.tag)));
 const botaoFav = (j) => { const f = ehFav(j); return `<button class="fv ${f ? 'on' : ''}" data-fav="${esc(chaveJogo(j))}" aria-pressed="${f}" aria-label="${f ? 'Tirar' : 'Guardar'} ${esc(j.nome)} ${f ? 'dos' : 'nos'} favoritos">${I('cora')}</button>`; };
 const cardJogo = (j) => `<div class="m"><button class="ir" data-jogar="${esc(j.url)}">${capa(j)}<b>${esc(j.nome)}</b><small>${esc(sub(j))}</small></button>${j.teste ? '<span class="nv">Teste</span>' : j.novo ? '<span class="nv">Novo</span>' : ''}<span class="lf">${botaoFav(j)}</span></div>`;
 const bolha = (t, img, k, x) => `<button class="s" ${x}><i><img class="${k}" src="${img}" alt=""></i><em>${t}</em></button>`;
@@ -231,19 +235,21 @@ const AJUDA = WHATS + encodeURIComponent('Oi! Estou no aplicativo da PRISMO e pr
 const SAC = () => `<a class="s" href="${AJUDA}" target="_blank" rel="noopener" aria-label="SAC no WhatsApp"><i class="sac"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 14c-10.500 0-18 6.500-18 15 0 4.700 2.300 8.700 6 11.400L16.500 48l8.200-4.500c1.700.4 3.500.5 5.300.5 10.500 0 18-6.500 18-15s-7.500-15-18-15z" fill="#fff6e6"/><g fill="#171614"><ellipse cx="24" cy="29" rx="2.700" ry="4.700"/><ellipse cx="36" cy="29" rx="2.700" ry="4.700"/></g></svg></i><em>SAC</em></a>`;
 const fil = (l, atual, dado, r) => `<div class="fil" role="group" aria-label="${r}">${l.map(([k, n]) => `<button data-${dado}="${k}" class="${atual === k ? 'on' : ''}" aria-pressed="${atual === k}">${n}</button>`).join('')}</div>`;
 const EMAIL = campo('email', 'E-mail', 'autocomplete="email" inputmode="email" autocapitalize="none"', 'email');
+// data escrita só com números; as barras entram sozinhas. Guardada como 1990-12-31
+const NASC = campo('nascimento', 'Nascimento', 'autocomplete="bday" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa"');
+const lerData = (t) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t || ''); if (!m) return ''; const d = `${m[3]}-${m[2]}-${m[1]}`, x = new Date(d + 'T12:00:00'); return !isNaN(x) && x.getDate() === +m[1] && x.getMonth() === m[2] - 1 && +m[3] >= 1900 && d < isoDia(diaAgora()) ? d : ''; }, verData = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : '');
 const ZAP = campo('whatsapp', 'WhatsApp (opcional)', 'autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(41) 90000-0000"', 'tel');
 const dataCurta = (d) => d.toLocaleDateString('pt-BR');
 
 const TELAS = {
   entrar: () => form('entrar', `<h1>Bora jogar?</h1>${EMAIL}${campo('senha', 'Senha', 'autocomplete="current-password"', 'password')}<button type="button" class="esq" data-ir="esqueci">Esqueci a senha</button><p class="erro" role="alert"></p><button class="bt az">Entrar</button><button type="button" class="bt cl" data-ir="cadastro">Criar conta</button>`),
   esqueci: () => form('esqueci', `${cab('Nova senha')}${EMAIL}<p class="erro" role="alert"></p><button class="bt az">Enviar link</button>`, true),
-  cadastro: () => form('cadastro', `${cab(completando ? 'Complete sua conta' : 'Crie sua conta')}${campo('apelido', 'Apelido', 'autocomplete="nickname" maxlength="12" placeholder="Aparece no ranking"')}<div class="dois">${campo('nome', 'Nome', 'autocomplete="given-name" maxlength="40" autocapitalize="words"')}${campo('sobrenome', 'Sobrenome', 'autocomplete="family-name" maxlength="60" autocapitalize="words"')}</div>${completando ? '' : `${EMAIL}${campo('senha', 'Senha', 'autocomplete="new-password" placeholder="6 caracteres ou mais"', 'password')}`}${ZAP}${lugar}<label class="tm"><input type="checkbox" id="aceito"><i>${I('ok')}</i><span>Li e aceito os <a href="termos.html" data-doc>termos de uso</a> e a <a href="privacidade.html" data-doc>política de privacidade</a></span></label><p class="erro" role="alert"></p><button class="bt az">${completando ? 'Salvar' : 'Criar conta'}</button>`, true),
+  cadastro: () => form('cadastro', `${cab(completando ? 'Complete sua conta' : 'Crie sua conta')}${campo('apelido', 'Apelido', 'autocomplete="nickname" maxlength="12" placeholder="Aparece no ranking"')}<div class="dois">${campo('nome', 'Nome', 'autocomplete="given-name" maxlength="40" autocapitalize="words"')}${campo('sobrenome', 'Sobrenome', 'autocomplete="family-name" maxlength="60" autocapitalize="words"')}</div>${completando ? '' : `${EMAIL}${campo('senha', 'Senha', 'autocomplete="new-password" placeholder="6 caracteres ou mais"', 'password')}`}<div class="dois">${NASC}${ZAP}</div>${lugar}<label class="tm"><input type="checkbox" id="aceito"><i>${I('ok')}</i><span>Li e aceito os <a href="termos.html" data-doc>termos de uso</a> e a <a href="privacidade.html" data-doc>política de privacidade</a></span></label><p class="erro" role="alert"></p><button class="bt az">${completando ? 'Salvar' : 'Criar conta'}</button>`, true),
 
   inicio: () => {
-    const feitos = EASY.dia.filter((j) => feito(j.id)).length, n = EASY.dia.length;
     return `<section id="inicio" class="tela casca">${nav('inicio')}<div class="pagina"><header class="top">${LOGO}<div class="sto">${bolha('Karaokê', '/karaoke/img/gata.webp', 'g', 'data-jogar="/karaoke/"')}${bolha('Máquina', '/img/maquina.webp', 'q', 'data-jogar="/jogos/maquina/?embed"')}${bolha('Horóscopo', imgBichinho('madame'), '', 'data-ir="horoscopo"')}${SAC()}</div>${topoDir()}</header>${cartaoInstalar()}
-    ${destaque()}${n ? `<button class="dd" data-ir="desafio"><span><h2>Desafio do dia</h2><small>${feitos === n ? 'Completo. Amanhã tem mais' : feitos ? `${feitos} de ${n} completos` : 'Três jogos novos hoje'}</small></span><span class="tres">${EASY.dia.map((j) => j.arte).join('')}</span></button>` : ''}<button class="cv" data-ir="amigos"><img src="/entrada/p-capuz.webp" alt=""><span><h2>Indique amigos</h2><small>Ganhe roupinhas para o seu avatar</small></span>${I('presente')}</button>
-    ${fil([['todos', 'Todos'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<div class="grade">${jogosDoFiltro().map(cardJogo).join('')}</div></div></section>`;
+    ${destaque()}<button class="cv" data-ir="amigos"><img src="/entrada/p-capuz.webp" alt=""><span><h2>Indique amigos</h2><small>Ganhe roupinhas para o seu avatar</small></span>${I('presente')}</button>
+    <div class="filx">${fil([['todos', 'Todos'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<button class="fseta" data-f="maisFiltros" aria-label="Ver mais categorias">${I('lado')}</button></div><div class="grade">${jogosDoFiltro().map(cardJogo).join('')}</div></div></section>`;
   },
   favoritos: () => {
     const l = todos().filter(ehFav);
@@ -255,12 +261,10 @@ const TELAS = {
     return `<section id="desafio" class="tela casca"><div class="pagina">${cab('Desafio do dia')}<div class="dia"><div class="cal">${CALENDARIO}</div><div>${EASY.dia.map((j) => { const p = EASY_PRISMY.partida(j.id), hj = p?.dia === h && p.fim; return `<button class="tj" data-jogar="${j.url}">${j.arte}<div><h3>${esc(j.nome)}</h3><small>${esc(sub(j))}</small></div>${hj ? `<span class="ok">${p.desistiu ? 'Desistiu' : relogio(p.seg)}</span>` : ''}</button>`; }).join('')}${prox ? `<button class="bt az bg" data-jogar="${prox.url}">${algum ? 'Continuar' : 'Começar'}</button>` : ''}</div></div></div></section>`;
   },
   colecao: () => {
-    const abas = [['bichinhos', 'Bichinhos'], ['roupas', 'Roupas'], ['medalhas', 'Medalhas']], tit = (t, a, b) => `<div class="tt"><h2>${t}</h2><em>${a} de ${b}</em></div>`;
+    const abas = [['bichinhos', 'Bichinhos'], ['medalhas', 'Medalhas']], tit = (t, a, b) => `<div class="tt"><h2>${t}</h2><em>${a} de ${b}</em></div>`;
     const bi = (t) => { const n = eu?.colecao?.[t] || 0; return `<div class="bi ${n ? '' : 'nao'}"><i><img src="${imgBichinho(t)}" alt="" loading="lazy"></i>${n > 1 ? `<span class="vz2">${n}x</span>` : ''}<b>${n ? NOMES[t] : '?'}</b></div>`; };
     const grupo = (t, l) => tit(t, l.filter((k) => eu?.colecao?.[k] > 0).length, l.length) + `<div class="g3">${l.map(bi).join('')}</div>`;
-    const a = avatarDe(eu);
     const corpo = abaCol === 'bichinhos' ? grupo('Bichinhos', TIPOS_VALIDOS.filter((t) => !BICHARADA.includes(t))) + grupo('The Animals Game', BICHARADA)
-      : abaCol === 'roupas' ? `<div class="ves" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></div>${tit('Roupas', pecas().length, TOTAL_PECAS)}<div class="g3">${pecas().map(pecaDe).join('')}${'<div class="ro nao"><i>?</i><b>?</b></div>'.repeat(TOTAL_PECAS - pecas().length)}</div>`
       : tit('Medalhas', minhasMedalhas(), MEDALHAS.length) + `<div class="cm">${CATEGORIAS_MEDALHAS.map((l) => `<div class="g3 gm">${l.map(medalha).join('')}</div>`).join('')}</div>`;
     return `<section class="tela casca">${nav('colecao')}<div class="pagina">${cab('Coleção', false)}<div class="abas" role="group" aria-label="Coleção">${abas.map(([k, n]) => `<button data-col="${k}" class="${k === abaCol ? 'on' : ''}" aria-pressed="${k === abaCol}">${n}</button>`).join('')}</div>${corpo}</div></section>`;
   },
@@ -277,13 +281,14 @@ const TELAS = {
     return `<section id="ranking" class="tela casca">${nav('ranking')}<div class="pagina">${cab('Ranking', false)}<div class="lados"><div class="pk">${R.map((x) => { const on = x === r || x.id === r?.id; return `<button data-rank="${x.id}" class="${on ? 'on' : ''}" aria-pressed="${on}">${capa(x.j)}${ehFav(x.j) ? `<i>${I('cora')}</i>` : ''}<span>${esc(x.j.nome)}</span></button>`; }).join('')}</div><div><div class="tt rt"><h2>${esc(r?.j.nome || '')}</h2><em>${{ mes: 'neste mês', semana: 'nesta semana', dia: 'hoje' }[r?.p] || ''}</em>${r ? botaoFav(r.j) : ''}</div>${r?.n ? `<div class="nv3">${fil([['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil']], nivel, 'nivel', 'Nível')}</div>` : ''}<ol class="rk" aria-live="polite"><li class="rec">Carregando...</li></ol></div></div></div></section>`;
   },
   perfil: () => {
-    const a = avatarDe(eu), n = [[estrelas(), 'estrela', 'estrelas', 'estrela'], [pelucias().length, 'bichinho', 'bichinhos', 'bicho'], [minhasMedalhas(), 'medalha', 'medalhas', 'medalha']], trava = trocaApelidoEm(eu);
+    const n = [[estrelas(), 'estrela', 'estrelas', 'estrela'], [pelucias().length, 'bichinho', 'bichinhos', 'bicho'], [minhasMedalhas(), 'medalha', 'medalhas', 'medalha']], trava = trocaApelidoEm(eu);
     const linha = (t, v) => `<div><dt>${t}</dt><dd>${esc(v || 'Não informado')}</dd></div>`, uf = UFS.find((u) => u[0] === cad.estado)?.[1] || cad.estado;
     const dados = editando ? `<form class="form" id="f-dados" novalidate>${campo('apelido', 'Apelido', `maxlength="12" ${trava ? 'disabled' : ''}`).replace('</label>', `<small>${trava ? `Você pode trocar de novo em ${dataCurta(trava)}.` : 'Aparece no ranking. Dá para trocar uma vez por mês.'}</small></label>`)}<div class="dois">${campo('nome', 'Nome', 'maxlength="40" autocapitalize="words"')}${campo('sobrenome', 'Sobrenome', 'maxlength="60" autocapitalize="words"')}</div>${ZAP}${lugar}<p class="erro" role="alert"></p><div class="dois"><button type="button" class="bt cl" data-f="cancelar">Cancelar</button><button class="bt az">Salvar</button></div></form>`
-      : `<dl>${linha('Apelido', eu?.apelido)}${linha('Nome', cad.nome)}${linha('Sobrenome', cad.sobrenome)}${linha('E-mail', conta?.email)}${linha('WhatsApp', cad.whatsapp)}${linha('País', cad.pais)}${linha('Estado', uf)}${linha('Cidade', cad.cidade)}</dl>`;
-    return `<section id="perfil" class="tela casca">${nav('perfil')}<div class="pagina">${cab('Perfil')}<div class="pf"><button class="foto" data-f="avatar" aria-label="Trocar avatar"><span class="av" style="background:${corAvatar(a)}"><img src="${imgBichinho(a)}" alt=""></span>${I('lapis')}</button><div><h2>${esc(eu?.apelido || 'Sem apelido')}</h2><p>${esc(conta?.email || '')}</p></div></div>
-    <div class="nu" role="group" aria-label="Conquistas">${n.map(([q, um, mais, ic]) => `<span>${I(ic)}<b>${q}</b>${q === 1 ? um : mais}</span>`).join('')}</div>${faixaInstalar()}<div class="ac"><button class="bt az" data-ir="amigos">${I('presente')}Indique amigos</button><button class="bt cl" data-f="codigo">Tenho um código</button></div>
+      : `<dl>${linha('Apelido', eu?.apelido)}${linha('Nome', cad.nome)}${linha('Sobrenome', cad.sobrenome)}${linha('Nascimento', verData(cad.nascimento))}${linha('E-mail', conta?.email)}${linha('WhatsApp', cad.whatsapp)}${linha('País', cad.pais)}${linha('Estado', uf)}${linha('Cidade', cad.cidade)}</dl>`;
+    return `<section id="perfil" class="tela casca">${nav('perfil')}<div class="pagina">${cab('Perfil')}<div class="pf"><button class="foto" data-f="avatar" aria-label="Trocar avatar"><span class="av ${temFoto() ? 'ft' : ''}" style="background:${corAv()}"><img src="${fotoAv()}" alt=""></span>${I('lapis')}</button><div><h2>${esc(eu?.apelido || 'Sem apelido')}</h2><p>${esc(conta?.email || '')}</p></div></div>
+    <div class="nu" role="group" aria-label="Conquistas">${n.map(([q, um, mais, ic]) => `<span>${I(ic)}<b>${q}</b>${q === 1 ? um : mais}</span>`).join('')}</div>${faixaInstalar()}${assinatura()}<div class="ac"><button class="bt az" data-ir="amigos">${I('presente')}Indique amigos</button><button class="bt cl" data-f="codigo">Tenho um código</button></div>${pecas().length ? `<p class="gua">${pecas().length === 1 ? 'Você tem 1 prêmio guardado' : `Você tem ${pecas().length} prêmios guardados`} para o seu avatar. Chega em breve.</p>` : ''}
     <div class="dl"><div class="tt"><h2>Meus dados</h2>${editando ? '' : `<button class="lap" data-f="editar" aria-label="Editar meus dados">${I('lapis')}</button>`}</div>${dados}</div>
+    <button class="lig" role="switch" aria-checked="${somLigado()}" data-f="som"><span><b>Som dos jogos</b><small>Vale para todos, menos o karaokê</small></span><i></i></button>
     <div class="li"><a href="termos.html" data-doc>Termos de uso</a><a href="privacidade.html" data-doc>Privacidade</a><a href="${AJUDA}" target="_blank" rel="noopener">Falar com a PRISMO</a><button data-f="sair">Sair da conta</button><button class="fr" data-f="apagar">Apagar minha conta</button></div></div></section>`;
   },
 };
@@ -304,6 +309,8 @@ const TETO = 90000, tempoP = (p) => relogio(TETO - p), numero = (p) => p.toLocal
 const RANKS = {
   'Xeque Miau': { id: 'xeque-miau-tempo', p: 'mes', f: tempoP }, Gatinete: { id: 'gatinete-fuga', p: 'mes' }, Blocos: { id: 'tetris', p: 'mes' }, 'Torre de Lanche': { id: 'torre-de-lanche', p: 'mes' }, 'Paciência': { id: 'paciencia', p: 'mes', f: tempoP }, 'Flap Burger': { id: 'flapburger', p: 'mes' },
   Miaudoku: { id: 'miaudoku', p: 'mes', n: 1, f: tempoP }, 'Campo Minado': { id: 'campo-minado', p: 'mes', n: 1, f: tempoP }, 'Campo Miado': { id: 'campo-miado', p: 'mes', n: 1, f: tempoP }, Flechinha: { id: 'flechinha', p: 'mes' }, 'Chora, Hermano!': { id: 'chora-hermano', p: 'mes' }, 'Purr Ball': { id: 'purr-ball', p: 'mes' },
+  // a Tacada guarda todos os meses na mesma pasta, e ganha quem usa menos tacadas
+  Tacada: { id: 'sinuca', p: 'mes', pasta: 'sinuca', menos: 1, f: (p) => p + (p === 1 ? ' tacada' : ' tacadas') },
 };
 const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP }, Ladrilho: { id: 'ladrilho-desafio', p: 'dia', f: tempoP }, 'Linguiça': { id: 'linguica-desafio', p: 'dia', f: tempoP }, Soneca: { id: 'soneca', p: 'mes' }, Jujuba: { id: 'jujuba', p: 'mes' }, Borboleta: { id: 'borboleta', p: 'mes', f: tempoP }, Chiclete: { id: 'chiclete', p: 'mes' }, 'Cobogó': { id: 'cobogo', p: 'mes' }, 'Bololô': { id: 'bololo', p: 'mes' }, 'Fry Fly': { id: 'fry-fly-fases', p: 'mes', f: (p) => p + (p === 1 ? ' fase' : ' fases') }, 'Toc da gata': { id: 'toc-da-gata', p: 'mes' }, Escala: { id: 'escala', p: 'mes' }, Pianinho: { id: 'pianinho', p: 'mes' }, 'Buuuuuh!': { id: 'buuuuuh', p: 'mes', f: (p) => p > 50 ? 'escapou' : 'fase ' + p },
 };
@@ -315,26 +322,26 @@ const mesAgora = () => isoDia(diaAgora()).slice(0, 7);
 function semanaAgora() { const h = diaAgora(); return isoDia(h - (h + 3) % 7); }
 // Cada linha lida do banco gasta a cota do dia: lê só os 10 primeiros e, se a pessoa não estiver neles, a linha dela e a posição
 const BANCO = 'https://firestore.googleapis.com/v1/projects/prismo-jogos/databases/(default)/documents/jogos/', CHAVE_BANCO = '?key=AIzaSyCWDUfZ_1tgsIdJMxrP-di5BKiy0IPPHO0';
-const pastaRank = (r, nv) => r.p === 'dia' ? `${r.id}-${isoDia(diaAgora())}` : r.p === 'mes' ? `${r.id}${r.n ? '-' + nv : ''}-${mesAgora()}` : r.id;
+const pastaRank = (r, nv) => r.pasta || (r.p === 'dia' ? `${r.id}-${isoDia(diaAgora())}` : r.p === 'mes' ? `${r.id}${r.n ? '-' + nv : ''}-${mesAgora()}` : r.id);
 const onde = (campo, op, value) => ({ fieldFilter: { field: { fieldPath: campo }, op, value } }), juntos = (l) => l.length > 1 ? { compositeFilter: { op: 'AND', filters: l } } : l[0];
-const daSemana = (r) => r.p === 'semana' ? [onde('semana', 'EQUAL', { stringValue: semanaAgora() })] : [];
-const DE = [{ collectionId: 'ranking' }], ORDEM = [{ field: { fieldPath: 'pontos' }, direction: 'DESCENDING' }];
+const daSemana = (r) => r.pasta ? [onde('semana', 'EQUAL', { stringValue: mesAgora() + '-01' })] : r.p === 'semana' ? [onde('semana', 'EQUAL', { stringValue: semanaAgora() })] : [];
+const DE = [{ collectionId: 'ranking' }], ordem = (r) => [{ field: { fieldPath: 'pontos' }, direction: r.menos ? 'ASCENDING' : 'DESCENDING' }];
 async function perguntar(pasta, acao, corpo) { const x = await prazo(fetch(`${BANCO}${pasta}:${acao}${CHAVE_BANCO}`, { method: 'POST', body: JSON.stringify(corpo) }), 12000); if (!x.ok) throw new Error('banco ' + x.status); return x.json(); }
 const linhasRank = (j) => j.filter((d) => d.document).map(({ document: { fields: f } }) => ({ nome: f.nome?.stringValue || '', pontos: Number(f.pontos?.integerValue) || 0, t: Date.parse(f.quando?.timestampValue || 0) || 0 })).filter((d) => d.nome);
 async function lerRank(r, nv = nivel, ate = 10) {
-  if (DEMO) return [['BIA', 89950], ['TOMAS', 89900], ['KARLA', 89800], ['NINA', 89700], ['LEO', 89650], ['RAFA', 89600], ['DUDA', 89500]].map(([nome, pontos]) => ({ nome, pontos: r.f === tempoP ? pontos : Math.round((pontos - 89000) * 2) }));
-  const f = daSemana(r), q = { from: DE, orderBy: ORDEM, limit: ate, ...(f.length ? { where: juntos(f) } : {}) };
-  return linhasRank(await perguntar(pastaRank(r, nv), 'runQuery', { structuredQuery: q })).sort((a, b) => b.pontos - a.pontos || a.t - b.t);
+  if (DEMO) return [['BIA', 89950], ['TOMAS', 89900], ['KARLA', 89800], ['NINA', 89700], ['LEO', 89650], ['RAFA', 89600], ['DUDA', 89500]].map(([nome, pontos]) => ({ nome, pontos: r.f === tempoP ? pontos : r.menos ? Math.round((90040 - pontos) / 5) : Math.round((pontos - 89000) * 2) }));
+  const f = daSemana(r), q = { from: DE, orderBy: ordem(r), limit: ate, ...(f.length ? { where: juntos(f) } : {}) };
+  return linhasRank(await perguntar(pastaRank(r, nv), 'runQuery', { structuredQuery: q })).sort((a, b) => (r.menos ? a.pontos - b.pontos : b.pontos - a.pontos) || a.t - b.t);
 }
 async function meuLugar(r, nv, nome) {
   const pasta = pastaRank(r, nv), minha = linhasRank(await perguntar(pasta, 'runQuery', { structuredQuery: { from: DE, where: juntos([onde('nome', 'EQUAL', { stringValue: nome }), ...daSemana(r)]), limit: 1 } }))[0]; if (!minha) return null;
-  const n = await perguntar(pasta, 'runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: DE, where: juntos([...daSemana(r), onde('pontos', 'GREATER_THAN', { integerValue: String(minha.pontos) })]), orderBy: ORDEM }, aggregations: [{ alias: 'n', count: {} }] } });
+  const n = await perguntar(pasta, 'runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: DE, where: juntos([...daSemana(r), onde('pontos', r.menos ? 'LESS_THAN' : 'GREATER_THAN', { integerValue: String(minha.pontos) })]), orderBy: ordem(r) }, aggregations: [{ alias: 'n', count: {} }] } });
   return { ...minha, pos: Math.max(10, Number(n[0]?.result?.aggregateFields?.n?.integerValue) || 0) };
 }
 // guarda por 5 minutos o que já leu. Sair de um jogo limpa, para o ponto novo aparecer na hora
 const rankLido = new Map();
 function rankDaTela(r, nv, nome) {
-  const k = pastaRank(r, nv) + '|' + nome, g = rankLido.get(k); if (g && Date.now() - g.em < 300000) return g.p;
+  const k = pastaRank(r, nv) + '|' + mesAgora() + '|' + nome, g = rankLido.get(k); if (g && Date.now() - g.em < 300000) return g.p;
   const p = (async () => { const l = await lerRank(r, nv), fora = nome && !DEMO && l.length > 9 && !l.some((x) => chaveNome(x.nome) === nome); return { l, eu1: fora ? await meuLugar(r, nv, nome).catch((e) => { console.warn('posição', e); return null; }) : null }; })();
   rankLido.set(k, { em: Date.now(), p }); p.catch(() => rankLido.delete(k)); return p;
 }
@@ -377,13 +384,14 @@ function erro(t, id, bom) { const e = $('.erro', jan.open ? jan : app); if (e) {
 const limpo = (s) => s.replace(/\s+/g, ' ').trim(), emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const DEPOIS = {
   entrar() { const e = ler('app-prismo-email'); if (e) $('#email').value = e; acordarGata(app); },
-  cadastro() { for (const k of ['apelido', 'nome', 'sobrenome', 'email', 'whatsapp', 'senha']) if ($('#' + k)) $('#' + k).value = novo[k] || ''; montarLugar(); $('#aceito').checked = !!novo.aceito; },
+  cadastro() { for (const k of ['apelido', 'nome', 'sobrenome', 'nascimento', 'email', 'whatsapp', 'senha']) if ($('#' + k)) $('#' + k).value = novo[k] || ''; montarLugar(); $('#aceito').checked = !!novo.aceito; },
+  inicio() { const f = $('.fil'), s = $('.fseta'), v = () => { s.hidden = f.scrollLeft + f.clientWidth > f.scrollWidth - 12; }; f.addEventListener('scroll', v, { passive: true }); v(); },
   ranking: mostrarRank, desafio() { conferirMedalhas(); const h = diaAgora(), k = 'easy-prismy-riscado'; pintarCalendario(cad.dias || [], h, ler(k) !== h, () => guardar(k, h)); },
   perfil() { if (!editando) return; for (const k of ['nome', 'sobrenome', 'whatsapp']) $('#' + k).value = cad[k] || ''; $('#apelido').value = eu?.apelido || ''; montarLugar(); },
 };
-const guardaTela = () => { for (const k of ['nome', 'sobrenome', 'apelido', 'email', 'whatsapp', 'senha', 'pais', 'estado', 'cidade']) if ($('#' + k)) novo[k] = k === 'senha' ? $('#senha').value : V(k); if ($('#aceito')) novo.aceito = $('#aceito').checked; };
+const guardaTela = () => { for (const k of ['nome', 'sobrenome', 'nascimento', 'apelido', 'email', 'whatsapp', 'senha', 'pais', 'estado', 'cidade']) if ($('#' + k)) novo[k] = k === 'senha' ? $('#senha').value : V(k); if ($('#aceito')) novo.aceito = $('#aceito').checked; };
 const ENVIAR = {
-  async kit() { const c = V('kit'); if (c.replace(/[^a-z0-9]/gi, '').length < 8) return erro('Confira o código.', 'kit'); try { await amigos.usarCodigo(B, c); } catch (e) { return erro(e.motivo || 'Não deu certo agora. Tente de novo.', 'kit'); } fecharJanela(); setTimeout(() => { abaCol = 'roupas'; ir('colecao'); avisar('Kit guardado na sua coleção'); }, 120); },
+  async kit() { const c = V('kit'); if (c.replace(/[^a-z0-9]/gi, '').length < 8) return erro('Confira o código.', 'kit'); try { await amigos.usarCodigo(B, c); } catch (e) { return erro(e.motivo || 'Não deu certo agora. Tente de novo.', 'kit'); } fecharJanela(); setTimeout(() => { pintar(); avisar('Kit guardado para o seu avatar'); }, 120); },
   async entrar() {
     const email = V('email'), senha = $('#senha').value; if (!emailOk(email)) return erro('Confira o e-mail.', 'email'); if (!senha) return erro('Escreva sua senha.', 'senha');
     const antes = eu; eu = null; try { await B.entrar(email, senha); } catch (e) { eu = antes; throw e; } if (DEMO) eu = B.eu(); guardar('app-prismo-email', email); await entrou();
@@ -392,10 +400,11 @@ const ENVIAR = {
   async cadastro() {
     guardaTela(); const ap = limpo(novo.apelido).slice(0, 12), z = novo.whatsapp.replace(/\D/g, '');
     if (!chaveNome(ap)) return erro('Escolha um apelido com letras ou números.', 'apelido'); if (!limpo(novo.nome)) return erro('Escreva seu nome.', 'nome'); if (!limpo(novo.sobrenome)) return erro('Escreva seu sobrenome.', 'sobrenome');
+    const nasc = lerData(novo.nascimento);
     if (!completando) { if (!emailOk(novo.email)) return erro('Confira o e-mail.', 'email'); if (novo.senha.length < 6) return erro('A senha precisa ter 6 caracteres ou mais.', 'senha'); }
-    if (z && z.length < 8) return erro('Confira o WhatsApp ou deixe em branco.', 'whatsapp'); if (!novo.estado) return erro('Escolha seu estado.', 'estado'); if (!novo.cidade) return erro('Escolha sua cidade.', 'cidade'); if (!novo.aceito) return erro('Para continuar, aceite os termos e a política de privacidade.');
+    if (!nasc) return erro('Confira a data de nascimento. Exemplo: 31/12/1990.', 'nascimento'); if (z && z.length < 8) return erro('Confira o WhatsApp ou deixe em branco.', 'whatsapp'); if (!novo.estado) return erro('Escolha seu estado.', 'estado'); if (!novo.cidade) return erro('Escolha sua cidade.', 'cidade'); if (!novo.aceito) return erro('Para continuar, aceite os termos e a política de privacidade.');
     if (!DEMO && chaveNome(ap) !== chaveNome(eu?.apelido) && !(await prazo(PRISMO_NOMES.checar(ap), 5000).catch(() => ({ livre: true }))).livre) return erro('Esse apelido já tem dono. Escolha outro.', 'apelido');
-    const d = { nome: limpo(novo.nome), sobrenome: limpo(novo.sobrenome), whatsapp: novo.whatsapp, pais: novo.pais, estado: novo.estado, cidade: novo.cidade, aceite: TERMOS };
+    const d = { nome: limpo(novo.nome), sobrenome: limpo(novo.sobrenome), nascimento: nasc, whatsapp: novo.whatsapp, pais: novo.pais, estado: novo.estado, cidade: novo.cidade, aceite: TERMOS };
     if (completando) { if (ap !== eu?.apelido) await B.mudarApelido(ap); await salvarCadastro(d); completando = false; limparNovo(); return comecar(); }
     ocupado = true;
     try { await B.criarConta(novo.email, novo.senha, ap); }
@@ -416,6 +425,7 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault(); const k = e.target.id.slice(2); if (enviando || !ENVIAR[k]) return; const b = $('.bt.az', e.target); enviando = true; if (b) b.disabled = true; erro('');
   try { await ENVIAR[k](); } catch (x) { console.warn(x); erro(x instanceof Recusa ? x.motivo : 'Não deu certo agora. Tente de novo.'); } finally { enviando = false; if (b) b.disabled = false; }
 });
+document.addEventListener('input', (e) => { if (e.target.id !== 'nascimento') return; const n = e.target.value.replace(/\D/g, '').slice(0, 8), apagou = e.inputType?.startsWith('delete'); e.target.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n + (n.length === 2 && !apagou ? '/' : ''); });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'pais') { guardaTela(); novo.estado = novo.cidade = ''; montarLugar(); }
   else if (e.target.id === 'estado' && e.target.matches('select')) { novo.estado = e.target.value; novo.cidade = ''; e.target.classList.toggle('vz', !novo.estado); montarCidades(); }
@@ -430,7 +440,12 @@ const FAZER = {
   async tentarAmigos() { buscarAmigos(true); },
   codigo() { janela(`<h2>Tenho um código</h2><form id="f-kit" class="form" novalidate>${campo('kit', 'Código', 'maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"')}<p class="erro" role="alert"></p><button class="bt az">Usar código</button><button type="button" class="bt cl" data-fechar>Cancelar</button></form>`); },
   async instalar() { if (!instalar) return; instalar.prompt(); await instalar.userChoice; instalar = null; if (tela !== 'entrar') pintar(); },
-  avatar() { const a = avatarDe(eu); janela(`<h2>Escolha seu avatar</h2><div class="ava">${AVATARES.map((t) => `<button data-ava="${t}" class="${t === a ? 'on' : ''}"><i style="background:${corAvatar(t)}"><img src="${imgBichinho(t)}" alt=""></i>${NOMES[t]}</button>`).join('')}</div><button class="bt cl" data-fechar>Fechar</button>`); },
+  maisFiltros() { const f = $('.fil'); f.scrollBy({ left: f.clientWidth * 0.7, behavior: 'smooth' }); },
+  som() { ligarSom(!somLigado()); $('.lig').setAttribute('aria-checked', somLigado()); },
+  assinar() { if (ASSINATURA.link) open(ASSINATURA.link, '_blank', 'noopener'); else avisar('A assinatura ainda não está à venda'); },
+  gerenciar() { if (ASSINATURA.gerenciar) open(ASSINATURA.gerenciar, '_blank', 'noopener'); else avisar('Ainda não dá para gerenciar por aqui'); },
+  criarAvatar() { const abre = () => { removeEventListener('popstate', abre); if (!$('#avatar')) setTimeout(abrirAvatar, 30); }; addEventListener('popstate', abre); fecharJanela(); },
+  avatar() { abrirAvatar(); },
   editar() { limparNovo(); Object.assign(novo, { pais: cad.pais || 'Brasil', estado: cad.estado, cidade: cad.cidade }); editando = true; pintar(); },
   cancelar() { editando = false; limparNovo(); pintar(); },
   sair() { janela('<h2>Sair da conta?</h2><button class="bt az" data-f="sairSim">Sair</button><button class="bt cl" data-fechar style="margin-top:10px">Cancelar</button>'); },
@@ -455,9 +470,17 @@ document.addEventListener('click', async (e) => {
   else if (d.rank) { const x = $('.pk').scrollLeft; jogoRank = d.rank; pintar(); $('.pk').scrollLeft = x; } else if (d.nivel) { const x = $('.pk').scrollLeft; nivel = d.nivel; pintar(); $('.pk').scrollLeft = x; }
   else if (d.olho) { const i = $('#' + d.olho), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.setAttribute('aria-label', v ? 'Esconder senha' : 'Mostrar senha'); b.style.color = v ? '#0134a7' : ''; }
   else if (d.med) abrirMedalha(d.med); else if ('fechar' in d) fecharJanela(); else if (d.f) FAZER[d.f]();
-  else if (d.ava) { fecharJanela(); try { await B.mudarAvatar(d.ava); } catch { avisar('Não deu para trocar agora'); } }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#jogo')) fecharJogo(); });
+
+/* ================= avatar: a tela de montar o visual abre por cima do aplicativo ================= */
+// a tela (app/avatar/) lê o visual daqui e devolve o que a pessoa salvou, junto com a foto do rosto
+function abrirAvatar() {
+  if ($('#avatar')) return;
+  window.PRISMO_AVATAR = { look: cad.look || '', tem: cad.pecas || [], fechar: () => fecharAvatar(), async salvar(look, foto) { await salvarCadastro({ look, foto }); } };
+  const d = document.createElement('div'); d.id = 'avatar'; const f = document.createElement('iframe'); f.title = 'Seu avatar'; f.src = '/app/avatar/?v=1'; d.append(f); document.body.append(d); app.inert = true; history.pushState({ avatar: 1 }, ''); f.addEventListener('load', () => f.focus());
+}
+function fecharAvatar(voltar = true) { const d = $('#avatar'); if (!d) return; d.remove(); app.inert = false; if (voltar && history.state?.avatar) history.back(); pintar(); }
 
 /* ================= jogo: abre por cima do aplicativo ================= */
 // quando o jogo manda a pessoa "para o site", o aplicativo fecha o jogo e volta para a tela em que ela estava
@@ -507,22 +530,27 @@ const esperar = async (f, ms) => { const t = Date.now(); while (!f() && Date.now
 async function entrou() {
   ocupado = true; conta = B.conta(); await esperar(() => eu, 7000); await carregarCadastro(); ocupado = false;
   // conta feita no site: pede só o que falta. Se o banco ainda não aceita o cadastro, deixa jogar
-  if (!semBanco && !cad.aceite) { completando = true; limparNovo(); Object.assign(novo, { nome: cad.nome, sobrenome: cad.sobrenome, apelido: eu?.apelido || '', whatsapp: cad.whatsapp || '', pais: cad.pais || 'Brasil', estado: cad.estado, cidade: cad.cidade }); return ir('cadastro', false); }
+  if (!semBanco && (!cad.aceite || !cad.nascimento)) { completando = true; limparNovo(); Object.assign(novo, { nome: cad.nome, sobrenome: cad.sobrenome, apelido: eu?.apelido || '', nascimento: verData(cad.nascimento), whatsapp: cad.whatsapp || '', pais: cad.pais || 'Brasil', estado: cad.estado, cidade: cad.cidade }); return ir('cadastro', false); }
   comecar();
 }
 function comecar() {
   history.replaceState({ t: 'inicio' }, ''); tela = 'inicio'; pintar(true); conferirMedalhas(); try { localStorage.setItem('prismo-entrou', '1'); } catch { /* ignora */ }
-  buscarAmigos(); if (destino) { const u = destino; destino = null; abrirJogo(u); }
+  buscarAmigos(); if (destino) { const u = destino; destino = null; abrirJogo(u); } else setTimeout(convidarAvatar, 1400);
 }
 // ficha no servidor da PRISMO: link de convite, amigos que entraram e peças ganhas
 async function buscarAmigos(avisa) {
   const de = conta?.uid; try { await amigos.buscar(B, de); } catch (e) { console.warn('amigos', e); if (avisa) avisar('Não deu para conectar. Tente de novo.'); }
-  if (conta?.uid === de && !$('#jogo') && !jan.open && (tela === 'amigos' || tela === 'colecao' && abaCol === 'roupas')) pintar();
+  if (conta?.uid === de && !$('#jogo') && !jan.open && (tela === 'amigos' || tela === 'perfil' && !editando)) pintar();
 }
 // quem tocou em um jogo na página de entrada cai nele depois do login
 const LEVA = { stop: '/jogos/stop/', 'purr-ball': '/jogos/purr-ball/', cobogo: '/jogos/cobogo/', bololo: '/jogos/bololo/', karaoke: '/karaoke/', maquina: '/jogos/maquina/?embed' };
 const P0 = new URLSearchParams(location.search); let destino = Object.hasOwn(LEVA, P0.get('jogar') || '') ? LEVA[P0.get('jogar')] : null;
 { const c = (P0.get('c') || '').toUpperCase(); if (/^[A-Z0-9]{6}$/.test(c)) try { localStorage.setItem('prismo-convite', c); } catch { /* ignora */ } if (P0.has('jogar') || P0.has('c')) history.replaceState(history.state, '', DEMO ? '?demo' : location.pathname); }
+// convite para montar o avatar: uma vez por conta, só para quem ainda não montou
+function convidarAvatar() {
+  const k = 'app-prismo-convite-avatar-' + conta?.uid; if (!logado() || cad.look || ler(k) || jan.open || $('#jogo') || $('#avatar') || tela !== 'inicio') return; guardar(k, 1);
+  janela('<div class="cvt"><img src="capas/convite-avatar.webp?v=1" alt="Três avatares da PRISMO com roupas diferentes"><h2>Agora você tem um avatar</h2><p>Escolha cabelo, roupa e acessório, ou vire um bichinho.</p><button class="bt az" data-f="criarAvatar">Criar meu avatar</button><button class="bt" data-fechar>Depois</button></div>');
+}
 const chegou = Date.now(), pronta = () => setTimeout(() => $('#abre').classList.add('fim'), Math.max(0, 1100 - (Date.now() - chegou))); // dá tempo de ver a gata dançar
 async function abrir() {
   $('#abre-b').hidden = true; $('#abre-t').textContent = '';
