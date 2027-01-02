@@ -99,7 +99,11 @@ function destaque() {
   return `<div class="dqs">${l.map((j) => `<button class="dq dq-${apelidoDe(j.nome)}" data-jogar="${esc(j.url)}">${ARTE_DESTAQUE[chaveJogo(j)]?.() || ''}<span><em>Novo jogo</em><h2>${esc(j.nome)}</h2><small>${esc(sub(j))}</small></span></button>`).join('')}</div>`;
 }
 // todos os jogos juntos, em ordem alfabética
-const todos = () => [...JOGOS, ...EASY.livre, ...soNoApp()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+// Os primeiros da lista, nesta ordem. Os outros ficam em ordem alfabética
+const PRIMEIROS = ['/jogos/gatinete/', '/jogos/sinuca/', '/jogos/paciencia/', '/jogos/torre-de-lanche/', '/jogos/xeque-miau/'];
+const DA_GATA = [...PRIMEIROS.filter((u) => !/torre/.test(u)), '/jogos/campo-miado/', '/cat.robot/', '/jogos/miaudoku/', '/jogos/purr-ball/', '/jogos/stop/', '/jogos/toc-da-gata/'];
+const lugarDe = (j) => { const i = PRIMEIROS.indexOf(chaveJogo(j)); return i < 0 ? 99 : i; };
+const todos = () => [...JOGOS, ...EASY.livre, ...soNoApp()].sort((a, b) => lugarDe(a) - lugarDe(b) || a.nome.localeCompare(b.nome, 'pt'));
 const chaveJogo = (j) => j.url.split('?')[0];
 const ehFav = (j) => (cad.favoritos || []).includes(chaveJogo(j));
 
@@ -229,7 +233,7 @@ const faixaBaixar = () => instalado || semFaixa() ? '' : `<div class="bx"><i><im
 
 const novo = {}; let completando = false; // dados do cadastro em andamento
 const TERMOS = '2027-01-02';
-const jogosDoFiltro = () => todos().filter((j) => filtro === 'todos' || (filtro === 'easy' ? j.easy : filtro === '1' ? j.easy || /^1/.test(j.tag) : filtro === '2' ? /2|grupo/i.test(j.tag) : /grupo/i.test(j.tag)));
+const jogosDoFiltro = () => todos().filter((j) => filtro === 'todos' || (filtro === 'gata' ? DA_GATA.includes(chaveJogo(j)) : filtro === 'easy' ? j.easy : filtro === '1' ? j.easy || /^1/.test(j.tag) : filtro === '2' ? /2|grupo/i.test(j.tag) : /grupo/i.test(j.tag)));
 const botaoFav = (j) => { const f = ehFav(j); return `<button class="fv ${f ? 'on' : ''}" data-fav="${esc(chaveJogo(j))}" aria-pressed="${f}" aria-label="${f ? 'Tirar' : 'Guardar'} ${esc(j.nome)} ${f ? 'dos' : 'nos'} favoritos">${I('cora')}</button>`; };
 const cardJogo = (j) => `<div class="m"><button class="ir" data-jogar="${esc(j.url)}">${capa(j)}<b>${esc(j.nome)}</b><small>${esc(sub(j))}</small></button>${!livre(j.url) ? `<span class="nv cad" role="img" aria-label="Para assinantes">${CADEADO}</span>` : j.teste ? '<span class="nv">Teste</span>' : j.novo ? '<span class="nv">Novo</span>' : ''}<span class="lf">${botaoFav(j)}</span></div>`;
 const bolha = (t, img, k, x) => `<button class="s" ${x}><i><img class="${k}" src="${img}" alt=""></i>${/data-jogar/.test(x) && soGraca() ? `<u>${CADEADO}</u>` : ''}<em>${t}</em></button>`;
@@ -247,15 +251,24 @@ const INDIQUE = () => `<button class="cv" data-ir="amigos"><img src="/entrada/p-
 // quem não assina: os jogos de graça primeiro, depois a assinatura e os jogos fechados
 const inicioGraca = () => `<div class="tt"><h2>Jogue de graça</h2></div><div class="grade gra">${DE_GRACA.map((u) => todos().find((j) => chaveJogo(j) === u)).filter(Boolean).map(cardJogo).join('')}</div>${convite()}${INDIQUE()}<div class="tt"><h2>Para assinantes</h2></div>`;
 
+const ACEITE = `<label class="tm"><input type="checkbox" id="aceito"><i>${I('ok')}</i><span>Li e aceito os <a href="termos.html" data-doc>termos de uso</a> e a <a href="privacidade.html" data-doc>política de privacidade</a></span></label>`;
+// menor de 18: aparece mais uma caixa, e o aceite fica guardado com "+resp" no fim
+const RESP = `<label class="tm" id="cx-resp" hidden><input type="checkbox" id="resp"><i>${I('ok')}</i><span>Meu responsável leu os termos e a política de privacidade e autorizou esta conta</span></label>`;
+const idade = (d) => { const h = isoDia(diaAgora()); return +h.slice(0, 4) - +d.slice(0, 4) - (h.slice(5) < d.slice(5) ? 1 : 0); };
+const menor = (t) => { const d = lerData(t); return !!d && idade(d) < 18; };
+const atualizando = () => completando && !!(cad.aceite && cad.nome && cad.sobrenome && cad.estado && cad.cidade && eu?.apelido);
+const verResp = () => { const c = $('#cx-resp'); if (c) c.hidden = !menor($('#nascimento').value); };
+
 const TELAS = {
   entrar: () => form('entrar', `<h1>Bora jogar?</h1>${EMAIL}${campo('senha', 'Senha', 'autocomplete="current-password"', 'password')}<button type="button" class="esq" data-ir="esqueci">Esqueci a senha</button><p class="erro" role="alert"></p><button class="bt az">Entrar</button><button type="button" class="bt cl" data-ir="cadastro">Criar conta</button>`),
   esqueci: () => form('esqueci', `${cab('Nova senha')}${EMAIL}<p class="erro" role="alert"></p><button class="bt az">Enviar link</button>`, true),
-  cadastro: () => form('cadastro', `${cab(completando ? 'Complete sua conta' : 'Crie sua conta')}${campo('apelido', 'Apelido', 'autocomplete="nickname" maxlength="12" placeholder="Aparece no ranking"')}<div class="dois">${campo('nome', 'Nome', 'autocomplete="given-name" maxlength="40" autocapitalize="words"')}${campo('sobrenome', 'Sobrenome', 'autocomplete="family-name" maxlength="60" autocapitalize="words"')}</div>${completando ? '' : `${EMAIL}${campo('senha', 'Senha', 'autocomplete="new-password" placeholder="6 caracteres ou mais"', 'password')}`}<div class="dois">${NASC}${ZAP}</div>${lugar}<label class="tm"><input type="checkbox" id="aceito"><i>${I('ok')}</i><span>Li e aceito os <a href="termos.html" data-doc>termos de uso</a> e a <a href="privacidade.html" data-doc>política de privacidade</a></span></label><p class="erro" role="alert"></p><button class="bt az">${completando ? 'Salvar' : 'Criar conta'}</button>`, true),
+  // quem já tem conta completa só informa o que falta (o nascimento) e aceita os termos novos
+  cadastro: () => atualizando() ? form('cadastro', `${cab('Atualize seu cadastro')}<div class="cena-a atu"><img src="/entrada/p-pitu.webp" alt=""><img src="/entrada/p-gata.webp" alt=""><img src="/entrada/p-madame.webp" alt=""></div><p class="atp">Para continuar jogando, informe sua data de nascimento. É só desta vez.</p>${NASC}${cad.whatsapp ? '' : ZAP}${RESP}${ACEITE}<p class="erro" role="alert"></p><button class="bt az">Salvar e continuar</button>`, true) : form('cadastro', `${cab(completando ? 'Complete sua conta' : 'Crie sua conta')}${campo('apelido', 'Apelido', 'autocomplete="nickname" maxlength="12" placeholder="Aparece no ranking"')}<div class="dois">${campo('nome', 'Nome', 'autocomplete="given-name" maxlength="40" autocapitalize="words"')}${campo('sobrenome', 'Sobrenome', 'autocomplete="family-name" maxlength="60" autocapitalize="words"')}</div>${completando ? '' : `${EMAIL}${campo('senha', 'Senha', 'autocomplete="new-password" placeholder="6 caracteres ou mais"', 'password')}`}<div class="dois">${NASC}${ZAP}</div>${lugar}${RESP}${ACEITE}<p class="erro" role="alert"></p><button class="bt az">${completando ? 'Salvar' : 'Criar conta'}</button>`, true),
 
   inicio: () => {
     return `<section id="inicio" class="tela casca">${nav('inicio')}<div class="pagina">${faixaBaixar()}<header class="top">${LOGO}<div class="sto">${bolha('Karaokê', '/karaoke/img/gata.webp', 'g', 'data-jogar="/karaoke/"')}${bolha('Máquina', '/img/maquina.webp', 'q', 'data-jogar="/jogos/maquina/?embed"')}${bolha('Horóscopo', imgBichinho('madame'), '', 'data-ir="horoscopo"')}${SAC()}</div>${topoDir()}</header>
     ${soGraca() ? inicioGraca() : destaque() + INDIQUE()}
-    <div class="filx">${fil([['todos', 'Todos'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<button class="fseta" data-f="maisFiltros" aria-label="Ver mais categorias">${I('lado')}</button></div><div class="grade">${jogosDoFiltro().filter((j) => !soGraca() || !livre(j.url)).map(cardJogo).join('')}</div></div></section>`;
+    <div class="filx">${fil([['todos', 'Todos'], ['gata', 'Jogos da gata'], ['easy', 'Easy Prismy'], ['1', '1 player'], ['2', '2 players'], ['g', 'Em grupo']], filtro, 'fil', 'Filtrar jogos')}<button class="fseta" data-f="maisFiltros" aria-label="Ver mais categorias">${I('lado')}</button></div><div class="grade">${jogosDoFiltro().filter((j) => !soGraca() || !livre(j.url)).map(cardJogo).join('')}</div></div></section>`;
   },
   favoritos: () => {
     const l = todos().filter(ehFav);
@@ -323,7 +336,7 @@ const RANKS_EASY = { 'Queeeeen!': { id: 'queeeeen-desafio', p: 'dia', f: tempoP 
 };
 const EASY_POR_URL = { '/jogos/tetris2/': { id: 'tetris2', p: 'mes' } };
 // favoritos primeiro, depois em ordem alfabética
-const listaRank = () => todos().map((j) => { const r = j.easy ? EASY_POR_URL[chaveJogo(j)] || RANKS_EASY[j.nome] : RANKS[j.nome]; return r && { j, ...r }; }).filter(Boolean).sort((a, b) => ehFav(b.j) - ehFav(a.j));
+const listaRank = () => todos().map((j) => { const r = j.easy ? EASY_POR_URL[chaveJogo(j)] || RANKS_EASY[j.nome] : RANKS[j.nome]; return r && { j, ...r }; }).filter(Boolean).sort((a, b) => ehFav(b.j) - ehFav(a.j) || a.j.nome.localeCompare(b.j.nome, 'pt'));
 const rankAtual = () => { const R = listaRank(); return R.find((x) => x.id === jogoRank) || R[0]; };
 const mesAgora = () => isoDia(diaAgora()).slice(0, 7);
 function semanaAgora() { const h = diaAgora(); return isoDia(h - (h + 3) % 7); }
@@ -391,12 +404,12 @@ function erro(t, id, bom) { const e = $('.erro', jan.open ? jan : app); if (e) {
 const limpo = (s) => s.replace(/\s+/g, ' ').trim(), emailOk = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const DEPOIS = {
   entrar() { const e = ler('app-prismo-email'); if (e) $('#email').value = e; acordarGata(app); },
-  cadastro() { for (const k of ['apelido', 'nome', 'sobrenome', 'nascimento', 'email', 'whatsapp', 'senha']) if ($('#' + k)) $('#' + k).value = novo[k] || ''; montarLugar(); $('#aceito').checked = !!novo.aceito; },
+  cadastro() { for (const k of ['apelido', 'nome', 'sobrenome', 'nascimento', 'email', 'whatsapp', 'senha']) if ($('#' + k)) $('#' + k).value = novo[k] || ''; montarLugar(); $('#aceito').checked = !!novo.aceito; $('#resp').checked = !!novo.resp; verResp(); },
   inicio() { const f = $('.fil'), s = $('.fseta'), v = () => { s.hidden = f.scrollLeft + f.clientWidth > f.scrollWidth - 12; }; f.addEventListener('scroll', v, { passive: true }); v(); },
   ranking: mostrarRank, desafio() { conferirMedalhas(); const h = diaAgora(), k = 'easy-prismy-riscado'; pintarCalendario(cad.dias || [], h, ler(k) !== h, () => guardar(k, h)); },
   perfil() { if (!editando) return; for (const k of ['nome', 'sobrenome', 'whatsapp']) $('#' + k).value = cad[k] || ''; $('#apelido').value = eu?.apelido || ''; montarLugar(); },
 };
-const guardaTela = () => { for (const k of ['nome', 'sobrenome', 'nascimento', 'apelido', 'email', 'whatsapp', 'senha', 'pais', 'estado', 'cidade']) if ($('#' + k)) novo[k] = k === 'senha' ? $('#senha').value : V(k); if ($('#aceito')) novo.aceito = $('#aceito').checked; };
+const guardaTela = () => { for (const k of ['nome', 'sobrenome', 'nascimento', 'apelido', 'email', 'whatsapp', 'senha', 'pais', 'estado', 'cidade']) if ($('#' + k)) novo[k] = k === 'senha' ? $('#senha').value : V(k); if ($('#aceito')) { novo.aceito = $('#aceito').checked; novo.resp = $('#resp').checked; } };
 const ENVIAR = {
   async entrar() {
     const email = V('email'), senha = $('#senha').value; if (!emailOk(email)) return erro('Confira o e-mail.', 'email'); if (!senha) return erro('Escreva sua senha.', 'senha');
@@ -408,9 +421,9 @@ const ENVIAR = {
     if (!chaveNome(ap)) return erro('Escolha um apelido com letras ou números.', 'apelido'); if (!limpo(novo.nome)) return erro('Escreva seu nome.', 'nome'); if (!limpo(novo.sobrenome)) return erro('Escreva seu sobrenome.', 'sobrenome');
     const nasc = lerData(novo.nascimento);
     if (!completando) { if (!emailOk(novo.email)) return erro('Confira o e-mail.', 'email'); if (novo.senha.length < 6) return erro('A senha precisa ter 6 caracteres ou mais.', 'senha'); }
-    if (!nasc) return erro('Confira a data de nascimento. Exemplo: 31/12/1990.', 'nascimento'); if (z && z.length < 8) return erro('Confira o WhatsApp ou deixe em branco.', 'whatsapp'); if (!novo.estado) return erro('Escolha seu estado.', 'estado'); if (!novo.cidade) return erro('Escolha sua cidade.', 'cidade'); if (!novo.aceito) return erro('Para continuar, aceite os termos e a política de privacidade.');
+    if (!nasc) return erro('Confira a data de nascimento. Exemplo: 31/12/1990.', 'nascimento'); if (z && z.length < 8) return erro('Confira o WhatsApp ou deixe em branco.', 'whatsapp'); if (!novo.estado) return erro('Escolha seu estado.', 'estado'); if (!novo.cidade) return erro('Escolha sua cidade.', 'cidade'); if (!novo.aceito) return erro('Para continuar, aceite os termos e a política de privacidade.'); if (menor(novo.nascimento) && !novo.resp) return erro('Você tem menos de 18 anos. Peça para o seu responsável ler e autorizar.');
     if (!DEMO && chaveNome(ap) !== chaveNome(eu?.apelido) && !(await prazo(PRISMO_NOMES.checar(ap), 5000).catch(() => ({ livre: true }))).livre) return erro('Esse apelido já tem dono. Escolha outro.', 'apelido');
-    const d = { nome: limpo(novo.nome), sobrenome: limpo(novo.sobrenome), nascimento: nasc, whatsapp: novo.whatsapp, pais: novo.pais, estado: novo.estado, cidade: novo.cidade, aceite: TERMOS };
+    const d = { nome: limpo(novo.nome), sobrenome: limpo(novo.sobrenome), nascimento: nasc, whatsapp: novo.whatsapp, pais: novo.pais, estado: novo.estado, cidade: novo.cidade, aceite: TERMOS + (menor(novo.nascimento) ? '+resp' : '') };
     if (completando) { if (ap !== eu?.apelido) await B.mudarApelido(ap); await salvarCadastro(d); completando = false; limparNovo(); return comecar(); }
     ocupado = true;
     try { await B.criarConta(novo.email, novo.senha, ap); }
@@ -431,7 +444,7 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault(); const k = e.target.id.slice(2); if (enviando || !ENVIAR[k]) return; const b = $('.bt.az', e.target); enviando = true; if (b) b.disabled = true; erro('');
   try { await ENVIAR[k](); } catch (x) { console.warn(x); erro(x instanceof Recusa ? x.motivo : 'Não deu certo agora. Tente de novo.'); } finally { enviando = false; if (b) b.disabled = false; }
 });
-document.addEventListener('input', (e) => { if (e.target.id !== 'nascimento') return; const n = e.target.value.replace(/\D/g, '').slice(0, 8), apagou = e.inputType?.startsWith('delete'); e.target.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n + (n.length === 2 && !apagou ? '/' : ''); });
+document.addEventListener('input', (e) => { if (e.target.id !== 'nascimento') return; const n = e.target.value.replace(/\D/g, '').slice(0, 8), apagou = e.inputType?.startsWith('delete'); e.target.value = n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n + (n.length === 2 && !apagou ? '/' : '');  verResp(); });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'pais') { guardaTela(); novo.estado = novo.cidade = ''; montarLugar(); }
   else if (e.target.id === 'estado' && e.target.matches('select')) { novo.estado = e.target.value; novo.cidade = ''; e.target.classList.toggle('vz', !novo.estado); montarCidades(); }
