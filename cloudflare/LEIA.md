@@ -12,7 +12,9 @@
 - `firestore.rules`: regras publicadas no Firebase (projeto prismo-jogos). Mudou lá, mude aqui.
 - `conferir.py`: conferência automática antes de cada envio. Com erro, não envie.
 
-## Oficial e teste
+## Oficial e teste (planejado, ainda não está ligado)
+Hoje só existe o `prismo`, que atende os dois endereços com o banco `prismo`. A separação abaixo espera o ok da Karla. Ordem: criar o `prismo-oficial`, conferir, trocar a rota, e só por último ligar o `prismo` ao banco de teste.
+
 | | Servidor | Endereço | Banco D1 |
 |---|---|---|---|
 | Teste | `prismo` | https://prismo.prismo-studio.workers.dev | `prismo-teste` |
