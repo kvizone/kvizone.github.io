@@ -230,7 +230,7 @@ addEventListener('appinstalled', () => { instalar = null; if (tela === 'inicio' 
 // no login a faixa entra sem redesenhar a tela, para não apagar o que a pessoa já escreveu
 // Faixa no topo da tela inicial, só para quem abriu no navegador. O X esconde até a próxima visita
 const semFaixa = () => { try { return !!sessionStorage.getItem('prismo-sem-faixa'); } catch { return false; } };
-const faixaBaixar = () => instalado || semFaixa() ? '' : `<div class="bx"><i><img src="/entrada/p-gata.webp" alt=""></i><span><b>Instale o app</b><small>Tenha uma melhor experiência baixando o app</small></span><button class="bt" data-f="baixar">Baixar</button><button class="bxx" data-f="fecharFaixa" aria-label="Fechar">${I('x')}</button></div>`;
+const faixaBaixar = () => instalado || semFaixa() ? '' : `<div class="bx"><i><img src="/entrada/p-gata.webp" alt=""></i><span><b>Instale o app</b><small>Tenha uma melhor experiência</small></span><button class="bt" data-f="baixar">Baixar</button><button class="bxx" data-f="fecharFaixa" aria-label="Fechar">${I('x')}</button></div>`;
 
 const novo = {}; let completando = false; // dados do cadastro em andamento
 const TERMOS = '2027-01-02';
